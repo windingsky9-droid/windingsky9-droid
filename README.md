@@ -37,8 +37,25 @@ A GitHub Action redraws this every morning from real planet positions. Click it 
 
 <table>
   <tr>
-    <td width="50%"><img src="assets/math/lorenz.jpg" alt="Two runs of the Lorenz system that start one billionth apart: one pastel tube, then a pearl-white tube peeling away from it after the gold bead where they split" title="The butterfly is literal."><br><b>Two Lorenz runs, 10⁻⁹ apart.</b> Same equations, RK4 at dt = 0.002. They stay within one unit of each other until t ≈ 32.1 (the glowing bead), then go their own way.</td>
-    <td width="50%"><img src="assets/math/knot.jpg" alt="The T(3,7) torus knot seen from above: a candy-coloured tube forming a seven-petal rosette" title="Can't untie it. That's proven."><br><b>The T(3,7) torus knot.</b> Three turns around the axis, seven through the hole. It crosses itself 14 times, and no drawing of it gets by with fewer.</td>
+    <td width="50%" valign="top"><img src="assets/math/lorenz.jpg" alt="Two runs of the Lorenz system that start one billionth apart: one pastel tube, then a pearl-white tube peeling away from it after the gold bead where they split" title="The butterfly is literal."><br><b>Two Lorenz runs, 10⁻⁹ apart.</b> Same equations, RK4 at dt = 0.002. They stay within one unit of each other until t ≈ 32.1 (the glowing bead), then go their own way.</td>
+    <td width="50%" valign="top"><img src="assets/math/knot.jpg" alt="The T(3,7) torus knot seen from above: a candy-coloured tube forming a seven-petal rosette" title="Can't untie it. That's proven."><br><b>The T(3,7) torus knot.</b> Three turns around the axis, seven through the hole. It crosses itself 14 times, and no drawing of it gets by with fewer.</td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="assets/math/complex.jpg" width="100%" alt="A rainbow-coloured slab whose top surface is the graph of a complex function: two sharp spikes, three ringed wells, and colours that cycle around each of them" title="Two spikes, three holes, one theorem.">
+</p>
+
+**The landscape of f(z) = (z² − 1)(z − 2 − i)² / (z² + 2 + 2i).** Height is the size of f and colour is its angle. The two spikes are its poles and the wells are its zeros; the many-ringed well is a double zero, and every ring marks f doubling in size. Go once round the rim and the colours cycle exactly twice: 4 zeros minus 2 poles.
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="assets/math/klein.jpg" alt="A Klein bottle made of iridescent soap film floating in a starry sky, its neck curving back down through its own wall" title="Holds nothing. Perfectly."><br><b>A Klein bottle in soap film.</b> One surface and no inside: pour water in and it comes out on the outside. The neck only passes through the wall because three dimensions are too few to hold it.</td>
+    <td width="50%" valign="top"><img src="assets/math/menger.jpg" alt="A level-3 Menger sponge balanced on one corner, shaded from mint at the bottom to gold at the top, riddled with square holes at three sizes" title="Mostly holes, all of them on purpose."><br><b>A level-3 Menger sponge.</b> 8,000 cubes, with 11,683 cut away and 40.6% of the block left. Keep carving forever and the volume drops to zero while the surface area becomes infinite. It's 2.727-dimensional.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="assets/math/zodiac.jpg" alt="A gold armillary sphere around a glowing sun, with a blue zodiac band carrying the twelve sign glyphs" title="Astronomy and astrology, same ring."><br><b>A zodiac armillary.</b> The blue band is tilted 23.44° from the gold equator ring, the real tilt of Earth's axis. Twelve signs, 30° each, with the sun in the middle.</td>
+    <td width="50%" valign="top"><img src="assets/math/mobius.jpg" alt="A checkerboard twisted into a Möbius strip, with a file of pearl and gold pawns that stand upright at the front and hang upside down at the far side" title="Good luck castling."><br><b>Chess on a Möbius strip.</b> Eleven pawns march down one file of a 132-square board without crossing an edge, yet the far ones hang upside down. The board has one side and one edge.</td>
   </tr>
 </table>
 

@@ -1,16 +1,18 @@
-"""Math, path-traced: the Hopf fibration, a Lorenz attractor, a T(3,7) torus knot and the profile avatar.
+"""Math, path-traced: the Hopf fibration, a Lorenz attractor, a T(3,7) torus knot, a zodiac armillary,
+chess on a Mobius strip, a Klein bottle, a complex-function landscape, a Menger sponge and the profile avatar.
 
 Rendered with Blender's Cycles:
     blender -b -P scripts/math_renders.py -- <scene> <out.png> [width height samples]
-Scenes: hopf, lorenz, knot, avatar
+Scenes: hopf, lorenz, knot, zodiac, mobius, klein, complex, menger, avatar
 """
 import colorsys
 import json
 import math
 import sys
 
+import bmesh
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Quaternion, Vector
 
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 SCENE = argv[0] if argv else "hopf"
@@ -196,6 +198,29 @@ def sphere(loc, r, mat, scale=(1, 1, 1), rot=None, seg=48):
 
 
 PALETTE = [hexc(c) for c in ("#7cf0c8", "#8fd3ff", "#b9a4ff", "#ff9ec7", "#ffcf6e")]
+VIVID = [hexc(c) for c in ("#3fe3b4", "#4cb6ff", "#9b7bff", "#ff6db0", "#ffc24f")]  # the same hues, deeper
+
+
+def punchy():
+    """AgX's more saturated look, for the scenes whose colour carries the maths."""
+    for look in ("AgX - Punchy", "Punchy"):
+        try:
+            bpy.context.scene.view_settings.look = look
+            return
+        except TypeError:
+            pass
+
+
+def glow(threshold=1.2, size=7):
+    """Compositor fog glow, so emissive things bloom a little."""
+    sc = bpy.context.scene
+    sc.use_nodes = True
+    nt = sc.node_tree
+    nt.nodes.clear()
+    rl, gl, out = nt.nodes.new("CompositorNodeRLayers"), nt.nodes.new("CompositorNodeGlare"), nt.nodes.new("CompositorNodeComposite")
+    gl.glare_type, gl.quality, gl.threshold, gl.size = "FOG_GLOW", "HIGH", threshold, size
+    nt.links.new(rl.outputs["Image"], gl.inputs["Image"])
+    nt.links.new(gl.outputs["Image"], out.inputs["Image"])
 
 
 # ---------- the Hopf fibration ----------
@@ -360,7 +385,376 @@ def scene_avatar():
     return {}
 
 
-facts = {"hopf": scene_hopf, "lorenz": scene_lorenz, "knot": scene_knot, "avatar": scene_avatar}
+# ---------- shared builders for the second set ----------
+def mesh_object(name, verts, faces, mats=(), mat_index=None, smooth=True):
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(verts, [], faces)
+    if mat_index is not None:
+        me.polygons.foreach_set("material_index", mat_index)
+    me.update()
+    for m in mats:
+        me.materials.append(m)
+    ob = link(bpy.data.objects.new(name, me))
+    if smooth:
+        me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
+        me.update()
+    return ob
+
+
+def crisp(ob, angle=30):
+    """Keep hard edges hard on a smooth-shaded object (after any solidify)."""
+    es = ob.modifiers.new("Crisp", "EDGE_SPLIT")
+    es.split_angle = math.radians(angle)
+    return ob
+
+
+def basis(x, y, z):
+    """Euler rotation whose local X, Y, Z axes point along the given world vectors."""
+    return Matrix((x, y, z)).transposed().to_euler()
+
+
+def ring(radius, thick, mat, rot=(0, 0, 0), parent=None):
+    bpy.ops.mesh.primitive_torus_add(major_radius=radius, minor_radius=thick, major_segments=256,
+                                     minor_segments=18, rotation=rot)
+    ob = bpy.context.active_object
+    bpy.ops.object.shade_smooth()
+    ob.data.materials.append(mat)
+    ob.parent = parent
+    return ob
+
+
+# ---------- the zodiac astrolabe ----------
+GLYPHS = "♈♉♊♋♌♍♎♏♐♑♒♓"
+OBLIQUITY = 23.44
+
+
+def scene_zodiac():
+    world(hexc("#05060f"), hexc("#1d1446"), stars=2.0)
+    font = bpy.data.fonts.load("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf")
+    gold = material(hexc("#f3c76f"), rough=0.18, coat=0.3, metal=1.0)
+    pale = material(hexc("#ffe2a6"), rough=0.28, coat=0.3, metal=1.0)
+    lapis = material(hexc("#1b2766"), rough=0.3, coat=1.0)
+    glyph_glow = material(hexc("#ffcf6e"), rough=0.3, emit=2.2)
+
+    root = link(bpy.data.objects.new("Armillary", None))
+    root.rotation_euler = (math.radians(-10), math.radians(-23), 0)
+    ring(2.0, 0.034, gold, parent=root)                                   # celestial equator
+    ring(2.5, 0.03, pale, rot=(math.pi / 2, 0, 0), parent=root)           # solstitial colure
+    ring(2.5, 0.03, pale, rot=(math.pi / 2, 0, math.pi / 2), parent=root) # equinoctial colure
+    tube([(0, 0, -2.85), (0, 0, 2.85)], 0.024, gold).parent = root        # polar axis
+    for s in (-1, 1):
+        sphere((0, 0, 2.9 * s), 0.075, gold).parent = root
+    for k in range(24):                                                    # an hour mark every 15 degrees
+        a = TAU * k / 24
+        tube([(1.93 * math.cos(a), 1.93 * math.sin(a), 0), (2.07 * math.cos(a), 2.07 * math.sin(a), 0)],
+             0.011 if k % 6 else 0.019, pale).parent = root
+
+    ecl = link(bpy.data.objects.new("Ecliptic", None))
+    ecl.parent = root
+    ecl.rotation_euler = (math.radians(OBLIQUITY), 0, 0)
+    rb, hb = 2.22, 0.46
+    bpy.ops.mesh.primitive_cylinder_add(radius=rb, depth=hb, vertices=256, end_fill_type="NOTHING")
+    belt = bpy.context.active_object
+    bpy.ops.object.shade_smooth()
+    sol = belt.modifiers.new("Solid", "SOLIDIFY")
+    sol.thickness, sol.offset = 0.04, 0
+    crisp(belt)
+    belt.data.materials.append(lapis)
+    belt.parent = ecl
+    for s in (-1, 1):
+        ring(rb, 0.022, gold, parent=ecl).location = (0, 0, s * hb / 2)
+    up = Vector((0, 0, 1))
+    for k, ch in enumerate(GLYPHS):
+        a = math.radians(30 * k)
+        tube([(rb * 1.012 * math.cos(a), rb * 1.012 * math.sin(a), z) for z in (-hb / 2, hb / 2)], 0.008, gold).parent = ecl
+        th = math.radians(30 * k + 15)                                     # the middle of the sign
+        radial = Vector((math.cos(th), math.sin(th), 0))
+        cu = bpy.data.curves.new("Glyph", "FONT")
+        cu.body, cu.font, cu.size = ch, font, 0.43
+        cu.extrude, cu.bevel_depth = 0.012, 0.003
+        cu.align_x, cu.align_y = "CENTER", "CENTER"
+        cu.materials.append(glyph_glow)
+        g = link(bpy.data.objects.new("Glyph", cu))
+        g.location = radial * (rb + 0.034)
+        g.rotation_euler = basis(up.cross(radial), up, radial)
+        g.parent = ecl
+
+    sphere((0, 0, 0), 0.36, material(hexc("#ffb54d"), emit=6.0), seg=64)  # the sun at the centre
+    glow(threshold=1.4, size=8)
+    camera((3.1, -13.2, 3.1), (0, 0, -0.08), lens=46, fstop=8.0)
+    area((-6, -7, 6), 2400, hexc("#ffe0c2"), 7)
+    area((7, -4, 1), 1400, hexc("#b8e6ff"), 5)
+    area((0, 6, 6), 900, hexc("#d7c4ff"), 6)
+    return {"signs": len(GLYPHS), "degrees_each": 360 // len(GLYPHS), "obliquity_deg": OBLIQUITY}
+
+
+# ---------- chess on a Mobius strip ----------
+def mobius_point(u, v, R):
+    c = math.cos(u / 2)
+    return Vector(((R + v * c) * math.cos(u), (R + v * c) * math.sin(u), v * math.sin(u / 2)))
+
+
+def mobius_frame(u, v, R, e=1e-4):
+    p = mobius_point(u, v, R)
+    pu = (mobius_point(u + e, v, R) - mobius_point(u - e, v, R)) / (2 * e)
+    pv = (mobius_point(u, v + e, R) - mobius_point(u, v - e, R)) / (2 * e)
+    n = pu.cross(pv).normalized()
+    t = pu.normalized()
+    return p, t, n.cross(t), n
+
+
+def lathe(profile, mat, segs=72):
+    n = len(profile)
+    verts = [(r * math.cos(TAU * k / segs), r * math.sin(TAU * k / segs), z) for k in range(segs) for r, z in profile]
+    faces = [(k * n + i, (k + 1) % segs * n + i, (k + 1) % segs * n + i + 1, k * n + i + 1)
+             for k in range(segs) for i in range(n - 1)]
+    bm = bmesh.new()
+    vs = [bm.verts.new(v) for v in verts]
+    for f in faces:
+        try:
+            bm.faces.new([vs[i] for i in f])
+        except ValueError:
+            pass
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-7)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new("Lathe")
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(mat)
+    me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
+    return crisp(link(bpy.data.objects.new("Lathe", me)), 40)
+
+
+PAWN = ([(0.0, 0.0), (0.135, 0.0), (0.135, 0.022), (0.122, 0.034), (0.122, 0.046), (0.1, 0.056),
+         (0.082, 0.076), (0.066, 0.11), (0.056, 0.15), (0.05, 0.175), (0.079, 0.186), (0.079, 0.2),
+         (0.05, 0.208), (0.037, 0.212)]
+        + [(0.068 * math.cos(math.radians(a)), 0.27 + 0.068 * math.sin(math.radians(a)))
+           for a in range(-55, 91, 10)] + [(0.0, 0.338)])
+
+
+def scene_mobius():
+    world(hexc("#05060f"), hexc("#170f38"), stars=1.8)
+    N, ACROSS, SU, SV, R = 33, 4, 4, 2, 2.0     # an odd count around, so the checks still alternate across the seam
+    w = ACROSS * (TAU * R / N) / 2              # half-width: squares come out square along the centre line
+    nu, nv = N * SU, ACROSS * SV
+    verts = [tuple(mobius_point(TAU * i / nu, -w + 2 * w * j / nv, R)) for i in range(nu + 1) for j in range(nv + 1)]
+    idx = lambda i, j: i * (nv + 1) + j
+    faces, mats = [], []
+    for i in range(nu):
+        for j in range(nv):
+            faces.append((idx(i, j), idx(i + 1, j), idx(i + 1, j + 1), idx(i, j + 1)))
+            mats.append((i // SU + j // SV) % 2)
+    light = material(hexc("#efe8ff"), rough=0.28, coat=0.8)
+    dark = material(hexc("#2b2358"), rough=0.3, coat=0.9)
+    gold = material(hexc("#f3c76f"), rough=0.2, coat=0.3, metal=1.0)
+    strip = mesh_object("Mobius", verts, faces, (light, dark, gold, gold), mats)
+    sol = strip.modifiers.new("Solid", "SOLIDIFY")
+    sol.thickness, sol.offset, sol.use_even_offset = 0.06, 0.0, True   # centred, so both ends of the band line up
+    sol.material_offset_rim = 2
+    crisp(strip)
+
+    pearl = material(hexc("#fff4e4"), rough=0.22, coat=1.0)
+    tilt, track = [], 3                          # one file of pawns, every third square of a single track
+    for i in range(1, N, 3):
+        u = TAU * (i + 0.5) / N
+        v = -w + (track + 0.5) * 2 * w / ACROSS
+        p, x, y, n = mobius_frame(u, v, R)
+        pawn = lathe([(r * 1.2, z * 1.2) for r, z in PAWN], pearl if (i + track) % 2 else gold)
+        pawn.location = p + n * 0.03
+        pawn.rotation_euler = basis(x, y, n)
+        tilt.append(round(n.z, 2))
+    camera((8.4, -2.9, 2.7), (0.1, 0.05, 0.2), lens=46, fstop=7.1)
+    area((-4, -7, 6), 1700, hexc("#ffe0ef"), 6)
+    area((8, 1, -3), 1100, hexc("#b8e6ff"), 6)
+    area((0, 7, 5), 800, hexc("#d7c4ff"), 6)
+    return {"squares": N * ACROSS, "sides": 1, "edges": 1, "pawns": len(tilt), "pawn_up_z": tilt}
+
+
+# ---------- a Klein bottle in soap film ----------
+def klein(u, v):
+    cu, su, cv, sv = math.cos(u), math.sin(u), math.cos(v), math.sin(v)
+    x = -2 / 15 * cu * (3 * cv - 30 * su + 90 * cu ** 4 * su - 60 * cu ** 6 * su + 5 * cu * cv * su)
+    y = -1 / 15 * su * (3 * cv - 3 * cu ** 2 * cv - 48 * cu ** 4 * cv + 48 * cu ** 6 * cv - 60 * su + 5 * cu * cv * su
+                        - 5 * cu ** 3 * cv * su - 80 * cu ** 5 * cv * su + 80 * cu ** 7 * cv * su)
+    z = 2 / 15 * (3 + 5 * cu * su) * sv
+    return x, y, z
+
+
+def soap_film():
+    """A free-standing film: no refraction (IOR 1), thin-film colour, and a pastel glow at grazing angles."""
+    m = material((1, 1, 1), rough=0.0, coat=0.0, glass=1.0, ior=1.0)
+    N, L = m.node_tree.nodes, m.node_tree.links
+    b = N["Principled BSDF"]
+    film = []
+    for name, val in (("Thin Film Thickness", 480.0), ("Thin Film IOR", 1.33)):
+        if name in b.inputs:
+            b.inputs[name].default_value = val
+            film.append(name)
+    lw = N.new("ShaderNodeLayerWeight")
+    lw.inputs["Blend"].default_value = 0.35
+    cr = N.new("ShaderNodeValToRGB")
+    els = cr.color_ramp.elements
+    els[0].position, els[0].color = 0.45, (0, 0, 0, 1)
+    els[1].position, els[1].color = 1.0, (*hexc("#7cf0c8"), 1)
+    for pos, col in ((0.7, "#ff9ec7"), (0.86, "#b9a4ff")):
+        e = els.new(pos)
+        e.color = (*hexc(col), 1)
+    L.new(lw.outputs["Facing"], cr.inputs["Fac"])
+    em = N.new("ShaderNodeEmission")
+    em.inputs["Strength"].default_value = 1.6
+    L.new(cr.outputs["Color"], em.inputs["Color"])
+    add = N.new("ShaderNodeAddShader")
+    L.new(b.outputs[0], add.inputs[0])
+    L.new(em.outputs[0], add.inputs[1])
+    L.new(add.outputs[0], N["Material Output"].inputs["Surface"])
+    return m, film
+
+
+def scene_klein():
+    sc = bpy.context.scene
+    sc.cycles.max_bounces = sc.cycles.transmission_bounces = 24
+    sc.cycles.transparent_max_bounces = 32
+    world(hexc("#05060f"), hexc("#1d1446"), stars=2.2)
+    nu, nv, k = 260, 96, 0.9
+    verts = []
+    for i in range(nu + 1):                    # the u = pi row is kept apart from u = 0: the join flips the surface
+        for j in range(nv):
+            x, y, z = klein(math.pi * i / nu, TAU * j / nv)
+            verts.append((x * k, -z * k, (y - 2.1) * k))
+    faces = [(i * nv + j, (i + 1) * nv + j, (i + 1) * nv + (j + 1) % nv, i * nv + (j + 1) % nv)
+             for i in range(nu) for j in range(nv)]
+    film, used = soap_film()
+    bottle = mesh_object("Klein", verts, faces, (film,))
+    bottle.rotation_euler = (0, 0, math.radians(-28))
+    camera((3.2, -10.6, 1.4), (0.2, 0, 0.0), lens=48, fstop=9.0)
+    area((-5, -5, 5), 1500, hexc("#ffd9ef"), 8)
+    area((6, -3, -2), 1100, hexc("#a9e8ff"), 7)
+    area((1, 6, 6), 900, hexc("#c9b8ff"), 8)
+    return {"surfaces": 1, "inside": 0, "film": used}
+
+
+# ---------- the landscape of a complex function ----------
+def f_complex(z):
+    return (z * z - 1) * (z - (2 + 1j)) ** 2 / (z * z + (2 + 2j))
+
+
+def scene_complex():
+    world(hexc("#05060f"), hexc("#160f36"), stars=1.6)
+    n, span, floor = 360, 3.0, -0.95
+    cyc = VIVID + [VIVID[0]]
+    verts, cols, phases = [], [], []
+    for j in range(n + 1):
+        for i in range(n + 1):
+            x, y = -span + 2 * span * i / n, -span + 2 * span * j / n
+            w = f_complex(complex(x, y))
+            lm = math.log(abs(w)) if abs(w) > 1e-12 else -40.0
+            cap = 1.65 if lm > 0 else 0.8
+            h = cap * math.tanh(0.45 * lm / cap)              # poles rise, zeros sink, both softly capped
+            ph = (math.atan2(w.imag, w.real) / TAU) % 1.0
+            shade = 0.6 + 0.4 * ((lm / math.log(2)) % 1.0)     # a ring each time |f| doubles
+            r, g, b = ramp(cyc, ph)
+            verts.append((x, y, h))
+            cols.append((r * shade, g * shade, b * shade, 1.0))
+            phases.append(math.atan2(w.imag, w.real))
+    idx = lambda i, j: j * (n + 1) + i
+    faces = [(idx(i, j), idx(i + 1, j), idx(i + 1, j + 1), idx(i, j + 1)) for j in range(n) for i in range(n)]
+    rim = ([idx(i, 0) for i in range(n)] + [idx(n, j) for j in range(n)]
+           + [idx(i, n) for i in range(n, 0, -1)] + [idx(0, j) for j in range(n, 0, -1)])   # counter-clockwise
+    base = len(verts)
+    for k, a in enumerate(rim):                                 # walls down to a flat floor
+        verts.append((verts[a][0], verts[a][1], floor))
+        cols.append(tuple(c * 0.55 for c in cols[a][:3]) + (1.0,))
+    for k, a in enumerate(rim):
+        b = rim[(k + 1) % len(rim)]
+        faces.append((a, base + k, base + (k + 1) % len(rim), b))
+    faces.append(tuple(base + k for k in range(len(rim) - 1, -1, -1)))
+    winding = 0.0
+    for k, a in enumerate(rim):
+        d = phases[rim[(k + 1) % len(rim)]] - phases[a]
+        winding += (d + math.pi) % TAU - math.pi
+
+    m = material((1, 1, 1), rough=0.42, coat=0.25)
+    N, L = m.node_tree.nodes, m.node_tree.links
+    at = N.new("ShaderNodeAttribute")
+    at.attribute_name = "Col"
+    bsdf = N["Principled BSDF"]
+    L.new(at.outputs["Color"], bsdf.inputs["Base Color"])
+    L.new(at.outputs["Color"], bsdf.inputs["Emission Color"])
+    bsdf.inputs["Emission Strength"].default_value = 0.08
+    slab = mesh_object("Landscape", verts, faces, (m,))
+    attr = slab.data.color_attributes.new("Col", "FLOAT_COLOR", "POINT")
+    attr.data.foreach_set("color", [c for col in cols for c in col])
+    crisp(slab, 50)
+    punchy()
+    camera((9.6, -11.3, 9.2), (0.2, -0.1, -0.3), lens=44, fstop=11.0)
+    area((-5, -6, 7), 1150, hexc("#ffe6f2"), 7)
+    area((8, 2, 5), 650, hexc("#b8e6ff"), 6)
+    area((-2, 8, 4), 500, hexc("#d7c4ff"), 6)
+    return {"zeros": "1, -1, 2+i (double)", "poles": 2, "winding": round(winding / TAU, 3)}
+
+
+# ---------- a level-3 Menger sponge standing on a corner ----------
+def scene_menger(level=3, side=3.0):
+    world(hexc("#05060f"), hexc("#1a1240"), stars=1.8)
+    cells = [(0, 0, 0)]
+    for _ in range(level):
+        cells = [(3 * x + dx, 3 * y + dy, 3 * z + dz) for x, y, z in cells
+                 for dx in range(3) for dy in range(3) for dz in range(3)
+                 if (dx == 1) + (dy == 1) + (dz == 1) < 2]
+    filled, g = set(cells), 3 ** level
+    s = side / g
+    vid, verts, faces = {}, [], []
+
+    def v(x, y, z):
+        if (x, y, z) not in vid:
+            vid[(x, y, z)] = len(verts)
+            verts.append(((x - g / 2) * s, (y - g / 2) * s, (z - g / 2) * s))
+        return vid[(x, y, z)]
+
+    sides = (((-1, 0, 0), ((0, 0, 0), (0, 0, 1), (0, 1, 1), (0, 1, 0))), ((1, 0, 0), ((1, 0, 0), (1, 1, 0), (1, 1, 1), (1, 0, 1))),
+             ((0, -1, 0), ((0, 0, 0), (1, 0, 0), (1, 0, 1), (0, 0, 1))), ((0, 1, 0), ((0, 1, 0), (0, 1, 1), (1, 1, 1), (1, 1, 0))),
+             ((0, 0, -1), ((0, 0, 0), (0, 1, 0), (1, 1, 0), (1, 0, 0))), ((0, 0, 1), ((0, 0, 1), (1, 0, 1), (1, 1, 1), (0, 1, 1))))
+    for x, y, z in cells:
+        for (dx, dy, dz), quad in sides:
+            if (x + dx, y + dy, z + dz) not in filled:          # only faces that can be seen
+                faces.append(tuple(v(x + a, y + b, z + c) for a, b, c in quad))
+    m = material((1, 1, 1), rough=0.3, coat=0.6)
+    N, L = m.node_tree.nodes, m.node_tree.links
+    tc, dot = N.new("ShaderNodeTexCoord"), N.new("ShaderNodeVectorMath")
+    dot.operation = "DOT_PRODUCT"
+    dot.inputs[1].default_value = (1 / 3, 1 / 3, 1 / 3)
+    L.new(tc.outputs["Generated"], dot.inputs[0])
+    cr = N.new("ShaderNodeValToRGB")
+    els = cr.color_ramp.elements
+    els[0].position, els[0].color = 0.08, (*VIVID[0], 1)
+    els[1].position, els[1].color = 0.92, (*VIVID[4], 1)
+    for pos, col in zip((0.3, 0.5, 0.72), VIVID[1:4]):
+        e = els.new(pos)
+        e.color = (*col, 1)
+    L.new(dot.outputs["Value"], cr.inputs["Fac"])
+    bsdf = N["Principled BSDF"]
+    L.new(cr.outputs["Color"], bsdf.inputs["Base Color"])
+    L.new(cr.outputs["Color"], bsdf.inputs["Emission Color"])
+    bsdf.inputs["Emission Strength"].default_value = 0.05
+    bev = N.new("ShaderNodeBevel")
+    bev.inputs["Radius"].default_value = 0.012
+    L.new(bev.outputs["Normal"], bsdf.inputs["Normal"])
+    sponge = mesh_object("Menger", verts, faces, (m,), smooth=False)
+    sponge.rotation_mode = "QUATERNION"
+    sponge.rotation_quaternion = (Quaternion((0, 0, 1), math.radians(18))
+                                  @ Vector((1, 1, 1)).normalized().rotation_difference(Vector((0, 0, 1))))
+    punchy()
+    camera((5.2, -10.4, 1.2), (0, 0, 0.05), lens=44, fstop=10.0)
+    area((-5, -6, 6), 1900, hexc("#ffe6f2"), 6)
+    area((7, -2, 2), 1200, hexc("#b8e6ff"), 6)
+    area((0, 7, 5), 900, hexc("#d7c4ff"), 6)
+    return {"cubes": len(cells), "removed": g ** 3 - len(cells), "volume_left": round(len(cells) / g ** 3, 4),
+            "faces": len(faces), "dimension": round(math.log(20) / math.log(3), 4)}
+
+
+facts = {"hopf": scene_hopf, "lorenz": scene_lorenz, "knot": scene_knot, "avatar": scene_avatar,
+         "zodiac": scene_zodiac, "mobius": scene_mobius, "klein": scene_klein, "complex": scene_complex,
+         "menger": scene_menger}
 sc = setup()
 info = facts[SCENE]()
 print("FACTS", json.dumps({SCENE: info}))
