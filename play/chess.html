@@ -311,7 +311,9 @@ Chess.prototype.load=function(fen){var a=fen.trim().split(/\s+/);this.b=new Arra
   this.turn=a[1]||'w';this.cast=(a[2]&&a[2]!=='-')?a[2]:'';this.ep=(a[3]&&a[3]!=='-')?sqIdx(a[3]):-1;this.half=+a[4]||0;this.full=+a[5]||1;this.hist=[];this.keys=[this.key()]};
 Chess.prototype.fen=function(){var s='';for(var r=7;r>=0;r--){var e=0;for(var f=0;f<8;f++){var p=this.b[r*8+f];if(!p)e++;else{if(e){s+=e;e=0}s+=p}}if(e)s+=e;if(r)s+='/'}
   return s+' '+this.turn+' '+(this.cast||'-')+' '+(this.ep>=0?sqName(this.ep):'-')+' '+this.half+' '+this.full};
-Chess.prototype.key=function(){return this.fen().split(' ').slice(0,4).join(' ')};
+Chess.prototype.key=function(){var f=this.fen().split(' '),ep=f[3];
+  if(ep!=='-'){var ok=false,ms=this.moves();for(var i=0;i<ms.length;i++)if(ms[i].flag==='e'){ok=true;break}if(!ok)ep='-'}  // FIDE: same position means same possible moves
+  return f[0]+' '+f[1]+' '+f[2]+' '+ep};
 Chess.prototype.clone=function(){var c=new Chess(this.fen());c.keys=this.keys.slice();return c};
 Chess.prototype.attacked=function(sq,by){var b=this.b,f=sq&7,r=sq>>3,i,ff,rr,p;
   var pr=by==='w'?r-1:r+1,pp=by==='w'?'P':'p';
@@ -669,7 +671,7 @@ function spoken(sq){return FILES[sq&7].toUpperCase()+' '+((sq>>3)+1)}
 function newGame(){SFX.ensure();if(G.tick)clearInterval(G.tick);var side=S.side==='r'?(Math.random()<.5?'w':'b'):S.side;G.user=side;G.over=null;G.thinking=false;G.idx=null;G.line='';
   B.pos=new Chess();B.view=null;B.last=null;B.sel=-1;B.pre=null;B.arrows=[];B.marks={};B.orient=S.mode==='friend'?'w':side;G.snaps=[{fen:B.pos.fen(),last:null,san:null,tags:[]}];
   var oc=document.querySelector('#board .over');if(oc)oc.remove();
-  var tc=S.tc==='0'?null:S.tc.split('+').map(Number);G.clock=tc?{w:tc[0]*1000,b:tc[0]*1000,inc:tc[1]*1000,last:0,on:null}:null;
+  var tc=S.tc==='0'?null:S.tc.split('+').map(Number);G.clock=tc?{w:tc[0]*1000,b:tc[0]*1000,inc:tc[1]*1000,last:0,on:null}:null;if(G.clock)G.snaps[0].clock={w:G.clock.w,b:G.clock.b};
   B.render();strips();movesList();$('log').innerHTML='';logLine('BATTLE','The armies of '+empire('w')+' and '+empire('b')+' meet.');setEval(0);
   B.flash('TO BATTLE',empire('w')+' ✕ '+empire('b'));SFX.horn([[D3,.42],[A3,.42],[D4,.9]]);setTimeout(function(){SFX.march()},1300);VOICE.say(pick(CRIES.start),true);if(S.music)MUSIC.start();
   if(G.clock){G.clock.on='w';G.clock.last=performance.now();G.tick=setInterval(clockTick,100)}
@@ -697,6 +699,7 @@ function userMove(m){if(G.over)return;if(G.idx!==null)goto(G.snaps.length);commi
 function commit(m,byUser){var san=B.pos.san(m);var line=G.line;B.pos.play(m);G.line=(line?line+' ':'')+toUci(m);var tags=readTactics(B.pos,m);m.san=san;
   G.snaps.push({fen:B.pos.fen(),last:{from:m.from,to:m.to},san:san,tags:tags});B.animate(m);
   if(G.clock&&G.clock.on){var c=G.clock,now=performance.now();c[c.on]-=now-c.last;c[c.on]+=c.inc;c.on=B.pos.turn;c.last=now}
+  if(G.clock)G.snaps[G.snaps.length-1].clock={w:G.clock.w,b:G.clock.b};
   react(m,tags);strips();movesList();evalSoon();
   var st=B.pos.status();if(st==='checkmate')return endGame(colorOf(m.piece),'mate');if(st)return endGame(null,st);
   if(S.mode==='ai'&&B.pos.turn!==G.user)setTimeout(aiMove,Math.max(260,S.anim*1000+80));
@@ -736,7 +739,9 @@ $('lvl').oninput=function(){S.level=+this.value;$('lvlName').textContent=levelNa
 $('side').onchange=function(){S.side=this.value;save()};$('tc').onchange=function(){S.tc=this.value;save()};
 $('newGame').onclick=newGame;
 $('undo').onclick=function(){if(G.thinking||G.snaps.length<2)return;var n=(S.mode==='ai'&&B.pos.turn===G.user&&G.snaps.length>2)?2:1;if(S.mode==='ai'&&B.pos.turn!==G.user)n=1;
-  for(var i=0;i<n;i++){B.pos.undo();G.snaps.pop();G.line=G.line.split(' ').slice(0,-1).join(' ')}var oc=document.querySelector('#board .over');if(oc)oc.remove();G.over=null;G.idx=null;B.view=null;B.last=G.snaps[G.snaps.length-1].last;B.sel=-1;B.pre=null;B.render();strips();movesList();evalSoon();
+  for(var i=0;i<n;i++){B.pos.undo();G.snaps.pop();G.line=G.line.split(' ').slice(0,-1).join(' ')}var oc=document.querySelector('#board .over');if(oc)oc.remove();G.over=null;G.idx=null;
+  if(G.clock){var cs=G.snaps[G.snaps.length-1].clock;if(cs){G.clock.w=cs.w;G.clock.b=cs.b}G.clock.on=B.pos.turn;G.clock.last=performance.now();if(G.tick)clearInterval(G.tick);G.tick=setInterval(clockTick,100)}
+  B.view=null;B.last=G.snaps[G.snaps.length-1].last;B.sel=-1;B.pre=null;B.render();strips();movesList();evalSoon();
   if(S.mode==='ai'&&B.pos.turn!==G.user)setTimeout(aiMove,400)};
 $('flip').onclick=function(){B.orient=B.orient==='w'?'b':'w';B.render();strips();setEval(0);evalSoon()};
 $('hint').onclick=function(){if(G.over||(S.mode==='ai'&&B.pos.turn!==G.user))return;var fen=B.pos.fen();$('hint').disabled=true;ask({mode:'eval',fen:fen,depth:4,time:1200}).then(function(r){$('hint').disabled=false;if(!r.uci||B.pos.fen()!==fen)return;var m=B.pos.fromUci(r.uci);
@@ -778,28 +783,28 @@ function applyPreset(id){var p=PRESETS.find(function(x){return x.id===id});if(!p
 function changed(){save();B.render();PZB.render();strips();drawArmory();pzStrips()}
 
 /* ---------- puzzles from WindingSkyy games ---------- */
-var PZ=(DATA.puzzles||[]),pzI=0,pzState={},solved=store('solved')||{};
-var PZB=new Board($('pzBoard'),{canMove:function(p){return p&&colorOf(p)===PZB.pos.turn&&!pzState.done},isPremove:function(){return false},onMove:function(m){pzMove(m)}});
+var PZ=(DATA.puzzles||[]),pzI=0,pzState={},solved=store('solved')||{},pzGen=0;
+var PZB=new Board($('pzBoard'),{canMove:function(p){return p&&colorOf(p)===PZB.pos.turn&&!pzState.done&&!pzState.busy},isPremove:function(){return false},onMove:function(m){pzMove(m)}});
 function pzStrips(){if(!PZ.length)return;var p=PZ[pzI],me=p.fen.split(' ')[1];$('pzBot').innerHTML='<div class="who"><div class="badge">'+pieceSVG(S[me].fam,'k',S[me].pal)+'</div><div><div class="nm">WindingSkyy</div><div class="emp">YOUR MOVE · '+(me==='w'?'WHITE':'BLACK')+'</div></div></div>';
   $('pzTop').innerHTML='<div class="who"><div class="badge">'+pieceSVG(S[me==='w'?'b':'w'].fam,'k',S[me==='w'?'b':'w'].pal)+'</div><div><div class="nm">Opponent · '+(p.opp||'?')+'</div><div class="emp">JUST SLIPPED</div></div></div>'}
 function pzList(){$('pzList').innerHTML=PZ.map(function(p,i){return '<button data-i="'+i+'" class="'+(i===pzI?'cur ':'')+(solved[p.url+p.best]?'ok':'')+'" title="'+esc(p.kind)+'">'+(i+1)+'</button>'}).join('');$('pzScore').textContent=Object.keys(solved).length+' / '+PZ.length+' solved'}
 $('pzList').addEventListener('click',function(e){var b=e.target.closest('button');if(b)loadPz(+b.dataset.i)});
 function fmtDate(t){try{return new Date(t*1000).toLocaleDateString(undefined,{month:'short',year:'numeric'})}catch(e){return ''}}
-function loadPz(i){if(!PZ.length){$('pzMsg').textContent='No puzzles in this build.';return}pzI=(i+PZ.length)%PZ.length;var p=PZ[pzI];pzState={tries:0,done:false};
+function loadPz(i){if(!PZ.length){$('pzMsg').textContent='No puzzles in this build.';return}pzI=(i+PZ.length)%PZ.length;var p=PZ[pzI];pzState={tries:0,done:false};pzGen++;
   PZB.pos=new Chess(p.fen);PZB.view=null;PZB.last=null;PZB.sel=-1;PZB.arrows=[];PZB.marks={};PZB.orient=p.fen.split(' ')[1];PZB.render();pzStrips();pzList();
   $('pzMeta').textContent=fmtDate(p.end)+' · you '+(p.my||'?')+' vs '+(p.opp||'?');$('pzLink').href=p.url;
   $('pzMsg').innerHTML='Your opponent just went wrong. <b>'+(p.kind==='mate'?'There is a forced mate.':'Find the move that wins material or the game.')+'</b>'}
-function pzMove(m){var p=PZ[pzI],u=toUci(m);PZB.pos.play(m);PZB.animate(m);
+function pzMove(m){var p=PZ[pzI],u=toUci(m),gen=pzGen;PZB.pos.play(m);PZB.animate(m);
   if(u===p.best||u.slice(0,4)===p.best.slice(0,4)){pzWin(m,false);return}
-  var fen0=p.fen;ask({mode:'eval',fen:fen0,depth:3,time:700}).then(function(best){var tmp=new Chess(fen0),mm=tmp.fromUci(u);tmp.make(mm);ask({mode:'eval',fen:tmp.fen(),depth:2,time:500}).then(function(r){var mine=-r.score;
+  pzState.busy=true;var fen0=p.fen;ask({mode:'eval',fen:fen0,depth:3,time:700}).then(function(best){if(gen!==pzGen)return;var tmp=new Chess(fen0),mm=tmp.fromUci(u);tmp.make(mm);ask({mode:'eval',fen:tmp.fen(),depth:2,time:500}).then(function(r){if(gen!==pzGen)return;var mine=-r.score;
     if(tmp.status()==='checkmate'||(mine>=200&&mine>=best.score-90)){pzWin(m,true)}else{pzState.tries++;SFX.thud();PZB.shake();$('pzMsg').innerHTML='<b>Not that one.</b> '+(pzState.tries>1?'Hint: the key move is a '+(p.kind==='quiet'?'quiet move':p.kind)+'.':'Look for checks, captures and threats first.');
-      setTimeout(function(){PZB.pos.undo();PZB.last=null;PZB.render()},650)}})})}
+      setTimeout(function(){if(gen!==pzGen)return;PZB.pos.undo();PZB.last=null;pzState.busy=false;PZB.render()},650)}})})}
 function pzWin(m,alt){var p=PZ[pzI];pzState.done=true;solved[p.url+p.best]=1;store('solved',solved);pzList();SFX.clash(true);setTimeout(function(){SFX.horn([[D4,.18],[A4,.18],[D5,.7]],.16);SFX.roar(1.4,.8)},150);
   PZB.flash(alt?'ALSO WINS':'FOUND IT',p.best_san);VOICE.say(pick(['Well struck!','That is the blow!','Victory was there. Now you see it!']),true);
   $('pzMsg').innerHTML=(alt?'<b>That works too.</b> Stockfish preferred <b>'+esc(p.best_san)+'</b>. ':'<b>Correct: '+esc(p.best_san)+'.</b> ')+'In the game you played <b>'+esc(p.played)+'</b> and let about '+Math.round(p.gain)+' points of winning chances slip.'}
 $('pzNext').onclick=function(){loadPz(pzI+1)};$('pzRetry').onclick=function(){loadPz(pzI)};
 $('pzHint').onclick=function(){var p=PZ[pzI];if(!p)return;var f=sqIdx(p.best.slice(0,2));PZB.marks={};PZB.marks[f]=1;PZB.render();$('pzMsg').innerHTML='The marked piece makes the winning move. It is a <b>'+(p.kind==='quiet'?'quiet move':p.kind)+'</b>.'};
-$('pzShow').onclick=function(){var p=PZ[pzI];if(!p||pzState.done)return;var m=PZB.pos.fromUci(p.best);if(!m)return;PZB.arrows=[[m.from,m.to,'g']];PZB.drawOverlay();setTimeout(function(){PZB.arrows=[];PZB.pos.play(m);PZB.animate(m);pzState.done=true;
+$('pzShow').onclick=function(){var p=PZ[pzI],gen=pzGen;if(!p||pzState.done||pzState.busy)return;var m=PZB.pos.fromUci(p.best);if(!m)return;pzState.busy=true;PZB.arrows=[[m.from,m.to,'g']];PZB.drawOverlay();setTimeout(function(){if(gen!==pzGen)return;PZB.arrows=[];PZB.pos.play(m);PZB.animate(m);pzState.done=true;
   $('pzMsg').innerHTML='The shot was <b>'+esc(p.best_san)+'</b>. In the game you played <b>'+esc(p.played)+'</b>. Try the next one.'},700)};
 
 /* ---------- scouting report ---------- */
