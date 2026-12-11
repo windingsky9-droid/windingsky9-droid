@@ -27,6 +27,23 @@ A GitHub Action redraws this every morning from real planet positions. Click it 
 
 <img src="assets/skills.svg" width="100%" alt="My skills drawn as four constellations. The Backend: Python, Flask, REST/JSON, pytest, Gunicorn, Docker. The Renderer: three.js, WebGL2, GLSL, JavaScript, HDR bloom, HTML/CSS. The Automaton: GitHub Actions, Playwright, CI checks, AI/MCP APIs, CodeQL. The Astrolabe: zodiac math, ephemerides, Kepler orbits, PyEphem checks, a real star catalogue." title="Bigger star, more coffee.">
 
+## Math, path-traced
+
+<p align="center">
+  <img src="assets/math/hopf.jpg" width="100%" alt="The Hopf fibration, path-traced in Blender: 40 pastel rings on three nested tori, every ring linked with every other ring exactly once" title="Four dimensions, flattened to three, flattened again to your screen.">
+</p>
+
+**The Hopf fibration.** Each ring is a single point of an ordinary sphere, lifted into four dimensions and projected back down. No two rings touch, and every pair is linked exactly once.
+
+<table>
+  <tr>
+    <td width="50%"><img src="assets/math/lorenz.jpg" alt="Two runs of the Lorenz system that start one billionth apart: one pastel tube, then a pearl-white tube peeling away from it after the gold bead where they split" title="The butterfly is literal."><br><b>Two Lorenz runs, 10⁻⁹ apart.</b> Same equations, RK4 at dt = 0.002. They stay within one unit of each other until t ≈ 32.1 (the glowing bead), then go their own way.</td>
+    <td width="50%"><img src="assets/math/knot.jpg" alt="The T(3,7) torus knot seen from above: a candy-coloured tube forming a seven-petal rosette" title="Can't untie it. That's proven."><br><b>The T(3,7) torus knot.</b> Three turns around the axis, seven through the hole. It crosses itself 14 times, and no drawing of it gets by with fewer.</td>
+  </tr>
+</table>
+
+<sub>Rendered in Blender's Cycles from <a href="scripts/math_renders.py">scripts/math_renders.py</a>. The numbers in these captions come out of the same script.</sub>
+
 ## Things I've built
 
 Every picture below is a screenshot of code that runs in your browser right now. Click one to open it live.
