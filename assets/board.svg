@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 920" width="1280" height="920" role="img" aria-labelledby="t d">
 <title id="t">What I&#x27;ve shipped and what&#x27;s cooking</title>
-<desc id="d">Shipped: Celestial Observatory V15, Sky Wheel, Halo Tactical Command Center V12, Market Observatory, Cargo Profit Engine, Sushir 3D Studio. Cooking: Add the Duo Display build log, making-of, installers and a visual README; Add Winding Sky real-time 3D render showcase; Add a copyable GPT code walkthrough prompt; Harden live comparison handling and add OMEN/VS Code verification; Show the source and tests in two dashboard code panels; Give the project a clearer front door; Add CodeQL and Dependabot security automation</desc>
+<desc id="d">Shipped: Celestial Observatory V15, Sky Wheel, Halo Tactical Command Center V12, Market Observatory, Cargo Profit Engine, Sushir 3D Studio. Cooking: Turn the README into a live showcase and fix the Halo pages; Add the Duo Display build log, making-of, installers and a visual README; Add Winding Sky real-time 3D render showcase; Add a copyable GPT code walkthrough prompt; Harden live comparison handling and add OMEN/VS Code verification; Show the source and tests in two dashboard code panels; Give the project a clearer front door</desc>
 <defs>
 <radialGradient id="bg" cx="68%" cy="30%" r="95%"><stop offset="0" stop-color="#0d1536"/><stop offset="1" stop-color="#02040c"/></radialGradient>
 <clipPath id="card"><rect width="1280" height="920" rx="28"/></clipPath>
@@ -32,7 +32,7 @@
 <circle cx="1007.4" cy="31.2" r="1.75" fill="#ffffff" opacity="0.54" class=""/>
 <text x="56.0" y="70.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="17" font-weight="500" fill="#ffd88a" text-anchor="start" letter-spacing="4">WORK BOARD  ·  COOKING COLUMN READS MY OPEN PULL REQUESTS</text>
 <text x="54.0" y="130.0" font-family="Georgia, 'Times New Roman', 'DejaVu Serif', serif" font-size="48" font-weight="400" fill="#eef2ff" text-anchor="start" >Shipped, and still cooking</text>
-<text x="56.0" y="172.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="21" font-weight="400" fill="#aab4d6" text-anchor="start" >18 open pull requests in Ssushhii right now. Updated every morning.</text>
+<text x="56.0" y="172.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="21" font-weight="400" fill="#aab4d6" text-anchor="start" >19 open pull requests in Ssushhii right now. Updated every morning.</text>
 <circle cx="65" cy="210" r="8" fill="#5ef0c8"/>
 <text x="84.0" y="216.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="17" font-weight="500" fill="#5ef0c8" text-anchor="start" letter-spacing="3">SHIPPED</text>
 <circle cx="667" cy="210" r="8" fill="#ff906c" class="s s2"/>
@@ -69,32 +69,32 @@
 <text x="602.0" y="729.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="15" font-weight="600" fill="#5ef0c8" text-anchor="end" >site</text>
 <rect x="658" y="236" width="566" height="78" rx="16" fill="rgba(255,255,255,0.045)" stroke="rgba(226,233,255,0.14)"/>
 <rect x="658" y="236" width="5" height="78" rx="2.5" fill="#ff906c"/>
-<text x="682.0" y="269.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="21" font-weight="600" fill="#eef2ff" text-anchor="start" >Add the Duo Display build log, making-of, i…</text>
-<text x="682.0" y="296.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="17" font-weight="400" fill="#aab4d6" text-anchor="start" >#21 · draft · opened 2w ago</text>
+<text x="682.0" y="269.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="21" font-weight="600" fill="#eef2ff" text-anchor="start" >Turn the README into a live showcase and fi…</text>
+<text x="682.0" y="296.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="17" font-weight="400" fill="#aab4d6" text-anchor="start" >#22 · draft · opened 2w ago</text>
 <rect x="658" y="328" width="566" height="78" rx="16" fill="rgba(255,255,255,0.045)" stroke="rgba(226,233,255,0.14)"/>
 <rect x="658" y="328" width="5" height="78" rx="2.5" fill="#ff906c"/>
-<text x="682.0" y="361.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="21" font-weight="600" fill="#eef2ff" text-anchor="start" >Add Winding Sky real-time 3D render showcase</text>
-<text x="682.0" y="388.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="17" font-weight="400" fill="#aab4d6" text-anchor="start" >#20 · draft · opened 3w ago</text>
+<text x="682.0" y="361.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="21" font-weight="600" fill="#eef2ff" text-anchor="start" >Add the Duo Display build log, making-of, i…</text>
+<text x="682.0" y="388.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="17" font-weight="400" fill="#aab4d6" text-anchor="start" >#21 · draft · opened 5w ago</text>
 <rect x="658" y="420" width="566" height="78" rx="16" fill="rgba(255,255,255,0.045)" stroke="rgba(226,233,255,0.14)"/>
-<rect x="658" y="420" width="5" height="78" rx="2.5" fill="#ffd88a"/>
-<text x="682.0" y="453.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="21" font-weight="600" fill="#eef2ff" text-anchor="start" >Add a copyable GPT code walkthrough prompt</text>
-<text x="682.0" y="480.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="17" font-weight="400" fill="#aab4d6" text-anchor="start" >#18 · ready for review · opened 4w ago</text>
+<rect x="658" y="420" width="5" height="78" rx="2.5" fill="#ff906c"/>
+<text x="682.0" y="453.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="21" font-weight="600" fill="#eef2ff" text-anchor="start" >Add Winding Sky real-time 3D render showcase</text>
+<text x="682.0" y="480.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="17" font-weight="400" fill="#aab4d6" text-anchor="start" >#20 · draft · opened 6w ago</text>
 <rect x="658" y="512" width="566" height="78" rx="16" fill="rgba(255,255,255,0.045)" stroke="rgba(226,233,255,0.14)"/>
-<rect x="658" y="512" width="5" height="78" rx="2.5" fill="#ff906c"/>
-<text x="682.0" y="545.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="21" font-weight="600" fill="#eef2ff" text-anchor="start" >Harden live comparison handling and add OME…</text>
-<text x="682.0" y="572.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="17" font-weight="400" fill="#aab4d6" text-anchor="start" >#19 · draft · opened 4w ago</text>
+<rect x="658" y="512" width="5" height="78" rx="2.5" fill="#ffd88a"/>
+<text x="682.0" y="545.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="21" font-weight="600" fill="#eef2ff" text-anchor="start" >Add a copyable GPT code walkthrough prompt</text>
+<text x="682.0" y="572.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="17" font-weight="400" fill="#aab4d6" text-anchor="start" >#18 · ready for review · opened 7w ago</text>
 <rect x="658" y="604" width="566" height="78" rx="16" fill="rgba(255,255,255,0.045)" stroke="rgba(226,233,255,0.14)"/>
-<rect x="658" y="604" width="5" height="78" rx="2.5" fill="#ffd88a"/>
-<text x="682.0" y="637.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="21" font-weight="600" fill="#eef2ff" text-anchor="start" >Show the source and tests in two dashboard…</text>
-<text x="682.0" y="664.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="17" font-weight="400" fill="#aab4d6" text-anchor="start" >#17 · ready for review · opened 4w ago</text>
+<rect x="658" y="604" width="5" height="78" rx="2.5" fill="#ff906c"/>
+<text x="682.0" y="637.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="21" font-weight="600" fill="#eef2ff" text-anchor="start" >Harden live comparison handling and add OME…</text>
+<text x="682.0" y="664.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="17" font-weight="400" fill="#aab4d6" text-anchor="start" >#19 · draft · opened 7w ago</text>
 <rect x="658" y="696" width="566" height="78" rx="16" fill="rgba(255,255,255,0.045)" stroke="rgba(226,233,255,0.14)"/>
 <rect x="658" y="696" width="5" height="78" rx="2.5" fill="#ffd88a"/>
-<text x="682.0" y="729.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="21" font-weight="600" fill="#eef2ff" text-anchor="start" >Give the project a clearer front door</text>
-<text x="682.0" y="756.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="17" font-weight="400" fill="#aab4d6" text-anchor="start" >#16 · ready for review · opened 4w ago</text>
+<text x="682.0" y="729.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="21" font-weight="600" fill="#eef2ff" text-anchor="start" >Show the source and tests in two dashboard…</text>
+<text x="682.0" y="756.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="17" font-weight="400" fill="#aab4d6" text-anchor="start" >#17 · ready for review · opened 7w ago</text>
 <rect x="658" y="788" width="566" height="78" rx="16" fill="rgba(255,255,255,0.045)" stroke="rgba(226,233,255,0.14)"/>
 <rect x="658" y="788" width="5" height="78" rx="2.5" fill="#ffd88a"/>
-<text x="682.0" y="821.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="21" font-weight="600" fill="#eef2ff" text-anchor="start" >Add CodeQL and Dependabot security automati…</text>
-<text x="682.0" y="848.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="17" font-weight="400" fill="#aab4d6" text-anchor="start" >#15 · ready for review · opened 4w ago</text>
+<text x="682.0" y="821.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="21" font-weight="600" fill="#eef2ff" text-anchor="start" >Give the project a clearer front door</text>
+<text x="682.0" y="848.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="17" font-weight="400" fill="#aab4d6" text-anchor="start" >#16 · ready for review · opened 7w ago</text>
 </g>
 <rect x=".5" y=".5" width="1279" height="919" rx="28" fill="none" stroke="rgba(255,255,255,0.10)"/>
 </svg>
