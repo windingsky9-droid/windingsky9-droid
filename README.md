@@ -23,6 +23,23 @@
 
 A GitHub Action redraws this every morning from real planet positions. Click it to open the full Sky Wheel at this exact moment.
 
+## Sushi & Ismael, with my GitHub in orbit
+
+<a href="https://raw.githack.com/windingsky9-droid/windingsky9-droid/main/play/github.html">
+  <img src="assets/github-orrery-replay.webp" width="100%" alt="A 3D star system replaying my GitHub history: two stars, Sushi in ice-blue and Ismael in gold, at the centre; my repos as planets orbiting both with pull-request moons; and a gold zodiac wheel where commit columns rise day by day as the date runs from August to today" title="Press Replay on the live page to watch it grow.">
+</a>
+
+**Two stars, one system.** Sushi (ice-blue and lime) and Ismael (gold and rose) orbit each other like a binary star, joined by a lilac double helix. Every repo is a planet circling them both, striped with its own languages. Pull requests are its moons, gold once merged. Each commit stands on a zodiac year wheel at the degree the Sun held that day.
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><a href="https://raw.githack.com/windingsky9-droid/windingsky9-droid/main/play/github.html"><img src="assets/github-orrery.jpg" alt="The whole system: the binary star in its gold armillary, two repo planets with their moons, and the year wheel with commit columns from Leo to Sagittarius and a beam marking today"></a><br><b>The whole system.</b> Every commit on the wheel, every pull request a moon.</td>
+    <td width="50%" valign="top"><a href="https://raw.githack.com/windingsky9-droid/windingsky9-droid/main/play/github.html"><img src="assets/github-orrery-pair.jpg" alt="Close up: Ismael, a gold star with a rose halo, and Sushi, an ice-blue star with a lime halo, joined by a glowing double helix inside gold rings"></a><br><b>Up close.</b> Equal mass and a slightly eccentric orbit: a little closer, a little further, always back.</td>
+  </tr>
+</table>
+
+**[▶ Fly through it live](https://raw.githack.com/windingsky9-droid/windingsky9-droid/main/play/github.html)**, press **Replay** to watch it grow from the first commit, or click a star to see what everything means. It reads fresh data from the GitHub API, and [a script](scripts/github_orrery.py) bakes a snapshot into [the page](play/github.html) every morning so it also works offline.
+
 ## What I know
 
 <img src="assets/skills.svg" width="100%" alt="My skills drawn as four constellations. The Backend: Python, Flask, REST/JSON, pytest, Gunicorn, Docker. The Renderer: three.js, WebGL2, GLSL, JavaScript, HDR bloom, HTML/CSS. The Automaton: GitHub Actions, Playwright, CI checks, AI/MCP APIs, CodeQL. The Astrolabe: zodiac math, ephemerides, Kepler orbits, PyEphem checks, a real star catalogue." title="Bigger star, more coffee.">
@@ -317,4 +334,4 @@ What Stockfish 16 found when it graded 1,987 of my games:
 
 Small Flask/API fixes can start at **$40 USD**, subject to confirming the exact issue and scope first.
 
-<sub>This profile redraws its sky, chess card and work board every morning. The scripts live in <a href="scripts">scripts/</a>, and the header is a real three.js scene rendered frame by frame.</sub>
+<sub>This profile redraws its sky, chess card, work board and orrery every morning. The scripts live in <a href="scripts">scripts/</a>, and the header is a real three.js scene rendered frame by frame.</sub>
