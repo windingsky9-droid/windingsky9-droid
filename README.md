@@ -38,7 +38,7 @@ A GitHub Action redraws this every morning from real planet positions. Click it 
   </tr>
 </table>
 
-**[▶ Fly through it live](https://raw.githack.com/windingsky9-droid/windingsky9-droid/main/play/github.html)**, press **Replay** to watch it grow from the first commit, or click a star to see what everything means. It reads fresh data from the GitHub API, and [a script](scripts/github_orrery.py) bakes a snapshot into [the page](play/github.html) every morning so it also works offline.
+**[▶ Fly through it live](https://raw.githack.com/windingsky9-droid/windingsky9-droid/main/play/github.html)**. On your first visit a guided tour flies you to each part with a one-line caption, then replays everything from the first commit. Press **✦ Tour** (or **T**) any time to see it again, or **[watch the one-minute tour film](https://raw.githack.com/windingsky9-droid/windingsky9-droid/main/assets/github-orrery-tour.mp4)**. It reads fresh data from the GitHub API, and [a script](scripts/github_orrery.py) bakes a snapshot into [the page](play/github.html) every morning so it also works offline.
 
 ## What I know
 

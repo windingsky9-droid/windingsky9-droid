@@ -111,6 +111,24 @@ svg.spark { width: 100%; height: 46px; display: block; }
 
 body.clean #hud, body.clean #legend, body.clean #timeline, body.clean #card, body.clean #bar > :not(#clean) { opacity: 0; pointer-events: none; }
 body.shot #bar, body.shot #timeline, body.shot #loader { display: none; }
+
+/* guided tour: letterboxed cinema mode with a caption in the lower bar */
+#bar { z-index: 6; }
+#bar .tonly { display: none; }
+body.touring #bar .tonly { display: inline-block; }
+body.touring #bar .ntour { display: none; }
+#tc-n { font: 600 11px/1 var(--mono); color: var(--dim); padding: 0 4px; letter-spacing: .08em; }
+.lb { position: fixed; left: 0; right: 0; height: clamp(44px, 11vh, 120px); background: #000; z-index: 3; pointer-events: none; transform: scaleY(0); }
+#lb-top { top: 0; transform-origin: top; }
+#lb-bot { bottom: 0; transform-origin: bottom; }
+#lb-bot::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 90px; background: linear-gradient(to top, rgba(0, 0, 0, .7), transparent); }
+#tourcap { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 4; width: min(820px, calc(100vw - 28px)); text-align: center; pointer-events: none; opacity: 0; text-shadow: 0 2px 14px #000, 0 0 4px #000; }
+#tourcap h2 { margin: 6px 0 5px; font-size: clamp(19px, 2.5vw, 30px); line-height: 1.15; font-weight: 750; letter-spacing: -.012em; }
+#tourcap h2 .glyph { color: var(--gold-hi); }
+#tourcap p { margin: 0 auto; max-width: 680px; color: #cdd3f0; font-size: clamp(12.5px, 1.2vw, 15px); line-height: 1.45; }
+#tourcap p .glyph { color: var(--gold); }
+body.touring #hud, body.touring #legend, body.touring #timeline, body.touring #card { opacity: 0; pointer-events: none; }
+body.film #bar, body.film #loader, body.film #hud, body.film #legend, body.film #timeline { display: none; }
 @media (max-width: 1180px) { #legend { display: none; } #timeline { width: min(560px, calc(100vw - 36px)); } }
 @media (max-width: 760px) {
   #hud { padding: 13px; top: 10px; left: 10px; width: calc(100vw - 20px); }
@@ -136,14 +154,22 @@ body.shot #bar, body.shot #timeline, body.shot #loader { display: none; }
 </header>
 
 <div id="bar">
-  <span class="badge glass" id="badge"><i></i>loading</span>
-  <button class="btn primary" id="replay" title="Rebuild my history day by day (Space)">▶ Replay</button>
-  <button class="btn" id="about" title="What everything means (?)">What is this?</button>
-  <button class="btn" id="home" title="Back to the whole system (Esc)">Home</button>
-  <button class="btn" id="clean" title="Hide the panels (H)">Hide UI</button>
-  <button class="btn" id="save" title="Save this frame as a PNG wallpaper (S)">Save PNG</button>
-  <a class="btn" href="https://github.com/windingsky9-droid" target="_blank" rel="noopener">GitHub ↗</a>
+  <span class="badge glass ntour" id="badge"><i></i>loading</span>
+  <button class="btn tonly" id="tc-prev" title="Previous stop (←)">←</button>
+  <span class="tonly" id="tc-n"></span>
+  <button class="btn tonly" id="tc-next" title="Next stop (→)">→</button>
+  <button class="btn primary" id="tourbtn" title="Fly through everything with captions (T)">✦ Tour</button>
+  <button class="btn ntour" id="replay" title="Rebuild my history day by day (Space)">▶ Replay</button>
+  <button class="btn ntour" id="about" title="What everything means (?)">What is this?</button>
+  <button class="btn ntour" id="home" title="Back to the whole system (Esc)">Home</button>
+  <button class="btn ntour" id="clean" title="Hide the panels (H)">Hide UI</button>
+  <button class="btn ntour" id="save" title="Save this frame as a PNG wallpaper (S)">Save PNG</button>
+  <a class="btn ntour" href="https://github.com/windingsky9-droid" target="_blank" rel="noopener">GitHub ↗</a>
 </div>
+
+<div class="lb" id="lb-top"></div>
+<div class="lb" id="lb-bot"></div>
+<div id="tourcap" aria-live="polite"><div class="kicker" id="tc-k"></div><h2 id="tc-h"></h2><p id="tc-p"></p></div>
 
 <aside id="card" class="glass" aria-live="polite"></aside>
 <div id="tip" class="glass" role="tooltip"></div>
@@ -153,7 +179,7 @@ body.shot #bar, body.shot #timeline, body.shot #loader { display: none; }
   <div class="row"><span class="dot merged"></span>merged pull request</div>
   <div class="row"><span class="dot open"></span>open pull request</div>
   <div class="row"><span class="dot closed"></span>closed without merging</div>
-  <div class="row" style="color:var(--faint)">drag to orbit · scroll to zoom · click a planet</div>
+  <div class="row" style="color:var(--faint)">drag to orbit · scroll to zoom · click a planet · T for the tour</div>
 </div>
 
 <div id="timeline" class="glass">
@@ -171,6 +197,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
@@ -184,7 +211,11 @@ const SHOT = Q.get('shot');            // fixed framing for README renders
 const MANUAL = Q.has('manual');        // frames are driven by window.__render(t)
 const OFFLINE = Q.has('offline') || !!SHOT;
 const STILL = Q.has('still') || !!SHOT;
+const TOUR = Q.has('tour');            // start the guided tour at once
+const FILM = Q.has('film');            // tour captions only, no buttons (for recording)
+const LOOK = !Q.has('nolook');         // the film look: vignette, grain, a little lens fringe
 if (SHOT) document.body.classList.add('shot');
+if (FILM) document.body.classList.add('film');
 
 const $ = s => document.querySelector(s);
 const DAY = 86400000, D2R = Math.PI / 180, TAU = Math.PI * 2;
@@ -296,6 +327,23 @@ composer.addPass(new RenderPass(scene, camera));
 const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.62, 0.45, 0.86);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
+// the film look, after tone mapping: lens fringe toward the edges, a soft vignette and fine moving grain
+const film = new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uGrain: { value: Q.has('nograin') ? 0 : 0.03 }, uRes: { value: new THREE.Vector2(innerWidth, innerHeight).multiplyScalar(renderer.getPixelRatio()) } },
+  vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float uTime; uniform float uGrain; uniform vec2 uRes; varying vec2 vUv;
+    float h(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+    void main() {
+      vec2 c = vUv - 0.5; float r2 = dot(c, c);
+      vec2 off = c * r2 * 0.014;
+      vec3 col = vec3(texture2D(tDiffuse, vUv + off).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - off).b);
+      col *= mix(1.0, 0.66, smoothstep(0.1, 0.62, r2 * 1.3));
+      float g = h(floor(vUv * uRes) + floor(fract(uTime * 7.31) * 97.0)) - 0.5;
+      col += g * uGrain * (1.0 - 0.55 * dot(col, vec3(0.333)));
+      gl_FragColor = vec4(col, 1.0);
+    }`,
+});
+if (LOOK) composer.addPass(film);
 
 const labels = new CSS2DRenderer({ element: $('#labels') });
 labels.setSize(innerWidth, innerHeight);
@@ -454,7 +502,7 @@ const BOND_VERT = `attribute float aU; attribute float aS; uniform vec3 uA; unif
     float pulse = max(go, back);
     vC = mix(mix(uC1, uMid, smoothstep(0.0, 0.5, aU)), uC2, smoothstep(0.5, 1.0, aU)) * (0.32 + 1.0 * pulse);
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
-    gl_PointSize = (1.8 + 2.4 * pulse) * uPR * 110.0 / -mv.z;
+    gl_PointSize = min((1.8 + 2.4 * pulse) * 110.0 / -mv.z, 2.6 + 3.4 * pulse) * uPR;
     gl_Position = projectionMatrix * mv;
   }`;
 function bondGeometry(n, rungs) {
@@ -531,7 +579,7 @@ function planetMaterial(repo, seed) {
         vec3 col = bands(t) * (0.72 + 0.5 * fbm(vec3(lat * 40.0, p.x * 3.0, p.z * 3.0 + uSeed)));
         vec3 N = normalize(vN), V = normalize(cameraPosition - vW);
         float n1 = dot(N, normalize(uS1 - vW)), n2 = dot(N, normalize(uS2 - vW));
-        vec3 c = col * (0.03 + 0.62 * (uL1 * smoothstep(-0.18, 0.8, n1) + uL2 * smoothstep(-0.18, 0.8, n2)));
+        vec3 c = col * (0.085 + 0.62 * (uL1 * smoothstep(-0.18, 0.8, n1) + uL2 * smoothstep(-0.18, 0.8, n2)));
         float day = smoothstep(-0.35, 0.55, n1) + smoothstep(-0.35, 0.55, n2);
         c += uAtmo * pow(1.0 - max(dot(N, V), 0.0), 2.4) * (0.12 + 0.55 * day);
         gl_FragColor = vec4(c * uDim, 1.0);
@@ -646,7 +694,7 @@ function disposeSystem() {
   SYS = null;
 }
 
-function buildSystem() {
+function buildSystem(glide) {
   disposeSystem();
   const group = new THREE.Group(), bodies = [], pickables = [...PAIR.map(p => p.mesh), centre];
   let R = 0, prevReach = 0;
@@ -751,7 +799,7 @@ function buildSystem() {
 
   scene.add(group);
   SYS = { group, bodies, pickables, days, columns, inner, outer, track, arc, hand, nowEl, lastCur: null };
-  homeView(true);
+  homeView(!glide);
 }
 
 // ---------------------------------------------------------------- time: replay and the state of the system on any date
@@ -781,7 +829,8 @@ function applyTime(cur) {
     b.holder.visible = b.label.visible = born > 0;
     b.trail.material.uniforms.uBase.value = 0.08 * born;
     b.label.position.set(0, r + 0.75, 0);
-    if (b.shown !== n) { b.shown = n; b.el.querySelector('.mt').textContent = b.repo.fork ? 'fork' : `${plural(n, 'commit')} · ${plural(b.moons.filter(m => m.p.created <= cur).length, 'PR')}`; }
+    const prs = b.moons.filter(m => m.p.created <= cur).length;
+    if (b.shown !== n * 1000 + prs) { b.shown = n * 1000 + prs; b.el.querySelector('.mt').textContent = b.repo.fork ? 'fork' : `${plural(n, 'commit')} · ${plural(prs, 'PR')}`; }
     for (const m of b.moons) {
       m.moon.visible = m.p.created <= cur;
       const done = m.p.closed !== null && m.p.closed <= cur;
@@ -851,7 +900,8 @@ function showAbout() {
       <li><span class="dot open"></span><span class="t"><b>Moons</b> are pull requests: cyan while open, gold once merged, grey if closed.</span></li>
       <li><span class="colkey" style="height:9px"></span><span class="t"><b>The wheel</b> is the last 365 days laid around the zodiac. Each column is one day's commits, standing where the Sun was that day. Taller and warmer means more.</span></li>
       <li><span class="dot merged"></span><span class="t"><b>The beam</b> points at today. Press <b>Replay</b> to watch it all grow from the first commit.</span></li>
-    </ul>`;
+    </ul>
+    <p class="desc" style="margin:14px 0 0">New here? Press <b>✦ Tour</b> (or <b>T</b>) and the camera flies you to each part with a one-line caption.</p>`;
   card.classList.add('on');
   card.querySelector('.x').onclick = () => card.classList.remove('on');
 }
@@ -886,10 +936,159 @@ function spark(r) {
 
 function updateViewOffset() {
   const w = innerWidth, h = innerHeight;
-  const want = w < 1100 || SHOT === 'top' ? 0 : focus ? 180 : -Math.min(170, w * 0.09);
+  const want = tour.on || w < 1100 || SHOT === 'top' ? 0 : focus ? 180 : -Math.min(170, w * 0.09);
   shift += (want - shift) * 0.08;
   if (Math.abs(shift) < 0.5 && want === 0) { camera.clearViewOffset(); return; }
   camera.setViewOffset(w, h, shift, 0, w, h);
+}
+
+// ---------------------------------------------------------------- the guided tour: fly to each part, say what it means
+// Each stop names a camera pose that may follow a moving body. The camera cranes from wherever it is to the
+// stop's pose over TRANS seconds, then stays with it. Everything is timed from the frame clock, so a tour
+// recorded frame by frame in ?manual mode comes out the same as one watched live.
+const tour = { on: false, i: -1, t0: 0, stepT0: 0, out: -1, steps: [], fromPos: new THREE.Vector3(), fromTgt: new THREE.Vector3(), lift: 0 };
+const TRANS = 2.4;
+const pose = { pos: new THREE.Vector3(), tgt: new THREE.Vector3() };
+const capEl = $('#tourcap'), lbEls = [$('#lb-top'), $('#lb-bot')];
+let pendingLive = null, lbShown = -1;
+const azOf = v => Math.atan2(-v.z, v.x);
+function orbitAround(target, az, elev, dist, out) {
+  return out.set(Math.cos(az) * Math.cos(elev), Math.sin(elev), -Math.sin(az) * Math.cos(elev)).multiplyScalar(dist).add(target);
+}
+function setRings(b, op) { if (b) b.moons.forEach(m => { m.ring.material.opacity = op; }); }
+
+function buildTour() {
+  const own = SYS.bodies.filter(b => !b.repo.fork).sort((a, b) => b.repo.commits.length - a.repo.commits.length).slice(0, 3);
+  const fit = Math.pow(Math.max(1, 1.45 / camera.aspect), 0.9);   // tall screens stand further back
+  const steps = [{
+    k: 'The pair', h: `${PAIR[0].name} and ${PAIR[1].name}`, dur: 8,
+    p: `Two stars with the same pull, so neither orbits the other. They circle one shared centre every ${BIN_P} seconds, joined by a lilac double helix: a little closer, a little further, always back.`,
+    begin(s, t) { const [hx, hy] = pairAt(t); s.az = Math.atan2(hy, hx) + Math.PI / 2; },
+    pose(t, s, o) { o.tgt.set(0, 0.3, 0); orbitAround(o.tgt, s.az + 0.07 * (t - s.t0), 0.42, 15.5 * fit, o.pos); },
+  }];
+  own.forEach((b, n) => {
+    const r = b.repo, tot = r.bytes.reduce((s, x) => s + x[1], 0) || 1;
+    const langs = r.bytes.slice(0, 3).map(([l, v]) => `${esc(l)} ${Math.max(1, Math.round(100 * v / tot))}%`).join(', ');
+    steps.push({
+      k: n === 0 ? 'Every planet is a repo' : 'Another planet', h: esc(r.name), dur: 7,
+      p: `${plural(r.commits.length, 'commit')} and ${plural(r.pulls.length, 'pull request')} since ${fmt(r.createdMs)}. Its stripes are its languages${langs ? `: ${langs}` : ''}.`,
+      pose(t, s, o) { const P = b.holder.position; o.tgt.copy(P).multiplyScalar(0.88); orbitAround(P, azOf(P) + 1.45 + 0.03 * (t - s.t0), 0.3, (b.reach * 2.5 + 4) * fit, o.pos); },
+    });
+  });
+  const bp = [...own].sort((a, b) => b.repo.pulls.length - a.repo.pulls.length)[0];
+  if (bp && bp.repo.pulls.length) {
+    const pr = bp.repo.pulls, mg = pr.filter(p => p.state === 'merged').length, op = pr.filter(p => p.state === 'open').length, cl = pr.length - mg - op;
+    steps.push({
+      k: 'Moons are pull requests', h: `${plural(pr.length, 'moon')} around ${esc(bp.repo.name)}`, dur: 7, rings: bp,
+      p: `Gold once merged, cyan while open, grey if closed. ${mg} merged, ${op} still open${cl ? `, ${cl} closed` : ''}.`,
+      pose(t, s, o) { o.tgt.copy(bp.holder.position); orbitAround(o.tgt, azOf(o.tgt) - 1.1 + 0.05 * (t - s.t0), 0.8, (bp.reach * 2.1 + 3) * fit, o.pos); },
+    });
+  }
+  const busy = SYS.days.reduce((a, d) => (d.n > (a ? a.n : 0) ? d : a), null);
+  if (busy) steps.push({
+    k: 'The ring is your year', h: `Busiest day: ${fmt(busy.t, { day: 'numeric', month: 'long' })}`, dur: 7.5,
+    p: `Each column is a day you coded, standing where the Sun was that day. Taller and warmer means more. This one is ${plural(busy.n, 'commit')}.`,
+    pose(t, s, o) {
+      const lon = busy.lon * D2R, back = lon - 0.46 * fit + 0.012 * (t - s.t0), rr = SYS.track - 2.4;
+      o.tgt.set(busy.p.x, busy.h * 0.42, busy.p.z);
+      o.pos.set(rr * Math.cos(back), 3.4 + busy.h * 0.45, -rr * Math.sin(back));
+    },
+  });
+  const ts = M.topSign;
+  steps.push({
+    k: 'The beam is today', h: `Today · ${degSign(M.now)}`, dur: 6.5,
+    p: M.all.length ? `You code most under ${cap(SIGNS[ts])} ${glyphSVG(ts)}: ${M.signs[ts]} of ${M.all.length} commits landed while the Sun was there.` : 'The beam turns with the Sun, one degree a day.',
+    pose(t, s, o) {
+      const a = sunLon(M.now) * D2R, tr = SYS.track, back = a + 0.32 + 0.01 * (t - s.t0), rr = tr - 16 * fit;
+      o.tgt.set(tr * Math.cos(a), 3.4, -tr * Math.sin(a));
+      o.pos.set(rr * Math.cos(back), 9.5, -rr * Math.sin(back));
+    },
+  });
+  steps.push({
+    k: 'Watch it grow', h: `From your first commit to today`, p: '', dur: 12.5, replay: true, live: true,
+    begin(s) { s.az = sunLon(M.all.length ? M.all[Math.floor(M.all.length * 0.6)].t : M.now) * D2R - 0.55; },
+    pose(t, s, o) {
+      const R = SYS.outer, az = s.az + 0.018 * (t - s.t0);
+      o.tgt.set(0, -R * 0.07, 0);
+      o.pos.set(Math.cos(az) * R * 1.85, R * 1.05, -Math.sin(az) * R * 1.85).multiplyScalar(fit);
+    },
+  });
+  return steps;
+}
+
+function gotoStep(i, t) {
+  const prev = tour.steps[tour.i];
+  if (prev && prev.rings) setRings(prev.rings, 0);
+  tour.i = i; tour.stepT0 = t;
+  tour.fromPos.copy(camera.position); tour.fromTgt.copy(controls.target);
+  const s = tour.steps[i];
+  s.t0 = t; if (s.begin) s.begin(s, t);
+  s.pose(t, s, pose);
+  const hd = Math.hypot(pose.pos.x - tour.fromPos.x, pose.pos.z - tour.fromPos.z), dy = Math.abs(pose.pos.y - tour.fromPos.y);
+  tour.lift = Math.min(14, Math.max(0, hd * 0.2 - dy * 0.3));
+  if (s.rings) setRings(s.rings, 0.26);
+  if (s.replay) { replay.on = true; replay.start = t; replay.dur = s.dur - 2.6; replay.p = 0; }
+  else if (replay.on || replay.p < 1) stopReplay();
+  $('#tc-k').textContent = s.k; $('#tc-h').innerHTML = s.h; $('#tc-p').innerHTML = s.p;
+  $('#tc-n').textContent = `${i + 1} / ${tour.steps.length}`;
+}
+
+function startTour() {
+  if (!SYS || !M) return;
+  focusOn(null); tipEl.classList.remove('on');
+  tour.steps = buildTour(); tour.on = true; tour.t0 = clockT; tour.out = -1; tour.i = -1;
+  controls.autoRotate = false; home.t = 1; zoomEase = 0;
+  document.body.classList.add('touring');
+  $('#tourbtn').textContent = '■ End tour';
+  gotoStep(0, clockT);
+}
+
+function endTour(finished) {
+  if (!tour.on) return;
+  const s = tour.steps[tour.i];
+  if (s && s.rings) setRings(s.rings, 0);
+  tour.on = false; tour.out = clockT;
+  document.body.classList.remove('touring');
+  $('#tourbtn').textContent = '✦ Tour';
+  capEl.style.opacity = 0;
+  if (replay.on && !finished) stopReplay();
+  if (finished) { controls.autoRotate = !SHOT; } else idleAt = clockT;
+  try { localStorage.setItem('gh-orrery:toured', '1'); } catch { /* storage blocked */ }
+  if (pendingLive) { const live = pendingLive; pendingLive = null; use(live, true, true); }
+}
+
+function stepTour(d) {
+  if (!tour.on) return;
+  const i = Math.max(0, Math.min(tour.steps.length - 1, tour.i + d));
+  if (i !== tour.i) gotoStep(i, clockT);
+}
+
+// drives the camera and caption for one frame; false once the tour has ended
+function tourFrame(t) {
+  let s = tour.steps[tour.i];
+  if (t - tour.stepT0 >= s.dur) {
+    if (tour.i + 1 >= tour.steps.length) { endTour(true); return false; }
+    gotoStep(tour.i + 1, t); s = tour.steps[tour.i];
+  }
+  const e = t - tour.stepT0, k = ease(clamp01(e / TRANS));
+  s.pose(t, s, pose);
+  camera.position.lerpVectors(tour.fromPos, pose.pos, k);
+  camera.position.y += Math.sin(Math.PI * k) * tour.lift;
+  controls.target.lerpVectors(tour.fromTgt, pose.tgt, k);
+  if (s.live) $('#tc-p').innerHTML = `${$('#tl-date').innerHTML} · ${esc($('#tl-count').textContent)}`;
+  const a = clamp01((e - 0.6) / 0.7) * clamp01((s.dur - e) / 0.45);
+  capEl.style.opacity = a.toFixed(3);
+  capEl.style.transform = `translate(-50%, ${((1 - a) * 10).toFixed(1)}px)`;
+  return true;
+}
+
+// the letterbox slides in with the tour and out after it
+function letterbox(t) {
+  const k = tour.on ? ease(clamp01((t - tour.t0) / 1.2)) : tour.out >= 0 ? 1 - ease(clamp01((t - tour.out) / 0.9)) : 0;
+  const v = Math.round(k * 1000) / 1000;
+  if (v === lbShown) return;
+  lbShown = v;
+  for (const el of lbEls) el.style.transform = `scaleY(${v})`;
 }
 
 // ---------------------------------------------------------------- picking and tooltips
@@ -964,22 +1163,26 @@ function frame(t) {
     }
     SYS.hand.children[1].scale.setScalar(1.4 + 0.35 * Math.sin(t * 3));
   }
-  // camera: glide home, or follow the focused planet
-  if (home.t < 1) { home.t = Math.min(1, home.t + dt / 1.6); camera.position.lerpVectors(home.from, home.to, ease(home.t)); }
-  const prevT = controls.target.clone();
-  const want = focus ? focus.holder.position : target0;
-  controls.target.lerp(want, focus ? 0.12 : 0.06);
-  camera.position.add(v3.subVectors(controls.target, prevT));
-  if (zoomEase > 0) {
-    zoomEase -= dt;
-    const off = v3.subVectors(camera.position, controls.target), len = off.length();
-    const goal = focus ? focus.reach * 3.4 + 4 : len;
-    off.setLength(len + (goal - len) * 0.06); camera.position.copy(controls.target).add(off);
+  // camera: the tour drives it, or glide home, or follow the focused planet
+  if (!(tour.on && SYS && tourFrame(t))) {
+    if (home.t < 1) { home.t = Math.min(1, home.t + dt / 1.6); camera.position.lerpVectors(home.from, home.to, ease(home.t)); }
+    const prevT = controls.target.clone();
+    const want = focus ? focus.holder.position : target0;
+    controls.target.lerp(want, focus ? 0.12 : 0.06);
+    camera.position.add(v3.subVectors(controls.target, prevT));
+    if (zoomEase > 0) {
+      zoomEase -= dt;
+      const off = v3.subVectors(camera.position, controls.target), len = off.length();
+      const goal = focus ? focus.reach * 3.4 + 4 : len;
+      off.setLength(len + (goal - len) * 0.06); camera.position.copy(controls.target).add(off);
+    }
+    if (!controls.autoRotate && !SHOT && !focus && clockT - idleAt > 12) controls.autoRotate = true;
   }
-  if (!controls.autoRotate && !SHOT && !focus && clockT - idleAt > 12) controls.autoRotate = true;
+  letterbox(t);
+  film.uniforms.uTime.value = t;
   updateViewOffset();
   controls.update();
-  if (needPick && !replay.on) { needPick = false; const h = pick(); if (h?.kind !== hover?.kind || h?.index !== hover?.index || h?.i !== hover?.i || h?.pr !== hover?.pr) hover = h; showTip(h); }
+  if (needPick && !replay.on && !tour.on) { needPick = false; const h = pick(); if (h?.kind !== hover?.kind || h?.index !== hover?.index || h?.i !== hover?.i || h?.pr !== hover?.pr) hover = h; showTip(h); }
   composer.render();
   labels.render(scene, camera);
   if (!started) { started = true; $('#loader').classList.add('off'); }
@@ -987,10 +1190,10 @@ function frame(t) {
 
 // ---------------------------------------------------------------- data: snapshot first, then live from GitHub
 function setBadge(text, live) { const b = $('#badge'); b.innerHTML = `<i></i>${text}`; b.classList.toggle('live', !!live); }
-function use(data, live) {
+function use(data, live, glide) {
   M = model(data);
   renderStats(M);
-  buildSystem();
+  buildSystem(glide);
   setBadge(live ? 'LIVE · GitHub API' : `SNAPSHOT · ${data.generated ? fmt(Date.parse(data.generated)) : 'baked'}`, live);
 }
 const size = d => d.repos.reduce((s, r) => s + r.commits.length + r.pulls.length, 0) + d.repos.length;
@@ -1025,11 +1228,16 @@ function resize() {
   camera.aspect = w / h; camera.updateProjectionMatrix();
   renderer.setSize(w, h, false); composer.setSize(w, h); labels.setSize(w, h);
   stars.material.uniforms.uPR.value = BOND_U.uPR.value = renderer.getPixelRatio();
+  film.uniforms.uRes.value.set(w, h).multiplyScalar(renderer.getPixelRatio());
 }
 addEventListener('resize', resize);
 $('#replay').onclick = () => replay.on ? stopReplay() : startReplay();
 $('#about').onclick = () => $('#card').classList.contains('on') && $('#card h2')?.textContent === 'Two stars, one system' ? $('#card').classList.remove('on') : showAbout();
-$('#home').onclick = () => { focusOn(null); stopReplay(); homeView(false); };
+$('#home').onclick = () => { endTour(false); focusOn(null); stopReplay(); homeView(false); };
+$('#tourbtn').onclick = () => tour.on ? endTour(false) : startTour();
+$('#tc-prev').onclick = () => stepTour(-1);
+$('#tc-next').onclick = () => stepTour(1);
+controls.addEventListener('start', () => { if (tour.on) endTour(false); });   // grabbing the view hands it back to you
 $('#clean').onclick = () => { document.body.classList.toggle('clean'); $('#clean').textContent = document.body.classList.contains('clean') ? 'Show UI' : 'Hide UI'; };
 $('#save').onclick = () => {
   composer.render();
@@ -1037,7 +1245,10 @@ $('#save').onclick = () => {
 };
 addEventListener('keydown', e => {
   if (e.target.closest && e.target.closest('input, textarea')) return;
-  if (e.code === 'Space') { e.preventDefault(); $('#replay').click(); }
+  if (e.code === 'Space') { e.preventDefault(); if (tour.on) stepTour(1); else $('#replay').click(); }
+  if (e.key === 't' || e.key === 'T') $('#tourbtn').click();
+  if (tour.on && e.key === 'ArrowRight') stepTour(1);
+  if (tour.on && e.key === 'ArrowLeft') stepTour(-1);
   if (e.key === 'Escape') $('#home').click();
   if (e.key === 'h' || e.key === 'H') $('#clean').click();
   if (e.key === 's' || e.key === 'S') $('#save').click();
@@ -1048,10 +1259,17 @@ if (!SNAPSHOT) {
   $('#err').textContent = 'No baked data in this copy. Run scripts/github_orrery.py, or open it online so it can ask GitHub directly.';
 }
 if (SNAPSHOT) use(SNAPSHOT, false);
-if (!STILL && SNAPSHOT) setTimeout(startReplay, 900);
+let toured = false;
+try { toured = !!localStorage.getItem('gh-orrery:toured'); } catch { /* storage blocked */ }
+if (SNAPSHOT && TOUR) { if (MANUAL) startTour(); else setTimeout(startTour, 600); }   // ?tour: straight in (also for recording)
+else if (!STILL && SNAPSHOT && !MANUAL && !toured && !Q.has('notour')) setTimeout(startTour, 1400);   // first visit: the guided tour
+else if (!STILL && SNAPSHOT) setTimeout(startReplay, 900);           // after that: the replay
 if (!OFFLINE) {
   fetchLive().then(live => {
-    if (!SNAPSHOT || size(live) >= size(SNAPSHOT)) { const keep = replay.on ? replay.p : null; use(live, true); if (keep !== null) replay.on = true; }
+    if (!SNAPSHOT || size(live) >= size(SNAPSHOT)) {
+      if (tour.on) pendingLive = live;                               // never pull the system out from under the tour
+      else { const keep = replay.on ? replay.p : null; use(live, true); if (keep !== null) replay.on = true; }
+    }
     else setBadge(`SNAPSHOT · ${fmt(Date.parse(SNAPSHOT.generated))}`, false);
   }).catch(err => { console.info('GitHub API unavailable, showing the snapshot:', err.message); if (!SNAPSHOT) $('#err').textContent = 'GitHub did not answer and this copy has no snapshot.'; });
 }
@@ -1059,6 +1277,7 @@ window.__ready = !!SNAPSHOT;
 window.__render = t => frame(t);
 window.__focus = i => focusOn(i);
 window.__replayAt = p => { replay.on = false; replay.p = p; };
+window.__tour = () => startTour();
 if (!MANUAL) renderer.setAnimationLoop(() => frame(performance.now() / 1000));
 </script>
 </body>
