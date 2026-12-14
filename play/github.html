@@ -557,6 +557,29 @@ function glowTexture(stops) {
 }
 const SPARK = glowTexture([[0, 'rgba(255,250,235,1)'], [0.15, 'rgba(255,214,140,0.8)'], [0.45, 'rgba(255,170,80,0.15)'], [1, 'rgba(0,0,0,0)']]);
 
+// a star flare: a tight core with four long diffraction spikes and four shorter diagonals,
+// drawn white so each star can tint it. Gives the two suns the brilliant cross-glint of a real star.
+function flareTexture() {
+  const s = 512, cv = document.createElement('canvas'); cv.width = cv.height = s;
+  const g = cv.getContext('2d'), c = s / 2;
+  g.fillStyle = '#000'; g.fillRect(0, 0, s, s);
+  g.globalCompositeOperation = 'lighter';
+  const core = g.createRadialGradient(c, c, 0, c, c, s * 0.16);
+  core.addColorStop(0, 'rgba(255,255,255,1)'); core.addColorStop(0.4, 'rgba(255,255,255,0.5)'); core.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = core; g.fillRect(0, 0, s, s);
+  const spike = (ang, len, wid, alpha) => {           // one tapered spike from the centre
+    g.save(); g.translate(c, c); g.rotate(ang);
+    const gr = g.createLinearGradient(0, 0, len, 0);
+    gr.addColorStop(0, `rgba(255,255,255,${alpha})`); gr.addColorStop(0.5, `rgba(255,255,255,${alpha * 0.25})`); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.beginPath(); g.moveTo(0, -wid); g.lineTo(len, 0); g.lineTo(0, wid); g.closePath(); g.fill();
+    g.restore();
+  };
+  for (const a of [0, Math.PI / 2, Math.PI, Math.PI * 1.5]) { spike(a, c * 0.98, 7, 0.9); }        // the long cross
+  for (const a of [Math.PI / 4, Math.PI * 0.75, Math.PI * 1.25, Math.PI * 1.75]) spike(a, c * 0.5, 4, 0.4);  // shorter diagonals
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const FLARE = flareTexture();
+
 // ---------------------------------------------------------------- the binary star: Sushi and Ismael
 // The same pair as the Sushi & Ismael scene: Sushi in ice-blue and lime, Ismael in gold and rose, joined by a
 // lilac double helix. Equal masses on a slightly eccentric Kepler orbit (e = 0.12), so neither star orbits the
@@ -596,12 +619,18 @@ PAIR.forEach((st, k) => {
     blending: THREE.AdditiveBlending, depthWrite: false, transparent: true,
   }));
   halo.scale.setScalar(STAR_R * 7.5);
+  const flare = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: FLARE, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true,
+    color: new THREE.Color(`rgb(${st.core})`).lerp(new THREE.Color(1, 1, 1), 0.5),
+  }));
+  flare.scale.setScalar(STAR_R * 16);
+  st.flare = flare;
   const el = document.createElement('div');
   el.className = 'label star';
   el.innerHTML = `<div class="nm" style="color:${st.ink}">${st.name}</div><div class="mt" style="color:${st.sub}">${st.look}</div>`;
   const label = new CSS2DObject(el);
   label.position.set(0, k ? -(STAR_R + 1.15) : STAR_R + 1.35, 0);   // Sushi above, Ismael below: never on top of each other
-  group.add(mesh, halo, new THREE.PointLight(st.light.clone().multiplyScalar(0.85), 1.3, 0, 0), label);
+  group.add(mesh, halo, flare, new THREE.PointLight(st.light.clone().multiplyScalar(0.85), 1.3, 0, 0), label);
   scene.add(group);
   Object.assign(st, { group, mesh });
 });
@@ -1290,6 +1319,7 @@ function frame(t) {
   LIGHTS.uS1.value.copy(PAIR[0].group.position);
   LIGHTS.uS2.value.copy(PAIR[1].group.position);
   for (const m of starMats) m.uniforms.uTime.value = t;
+  PAIR.forEach((st, k) => { if (st.flare) { st.flare.material.rotation = t * 0.04 * (k ? -1 : 1); st.flare.scale.setScalar(STAR_R * (15 + 2.2 * Math.sin(t * 1.7 + k * 2.1))); } });
   BOND_U.uTime.value = t;
   centre.scale.setScalar(0.75 + 0.2 * Math.sin(t * 2.2));
   armillary.rotation.y = t * 0.05;
