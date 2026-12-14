@@ -492,6 +492,62 @@ function makeInnerDisk() {
   return new THREE.Points(g, mat);
 }
 
+// comets: bright heads on long tilted elliptical orbits that sweep across the whole system,
+// each trailing a fading tail of points. Heads brighten near periapsis (closest to the stars).
+// update(t) recomputes every head and tail position in the ecliptic-tilted orbit plane.
+function makeComets(span) {
+  const N = 5, TAIL = 90, r = rng(314);
+  const orbits = [];
+  for (let i = 0; i < N; i++) {
+    const aSemi = span * (0.7 + r() * 0.8), ecc = 0.55 + r() * 0.34;    // long, lean ellipses
+    const inc = (r() - 0.5) * 1.5, lon = r() * TAU;                     // tilted every which way
+    const ci = Math.cos(inc), si = Math.sin(inc), cl = Math.cos(lon), sl = Math.sin(lon);
+    const hue = 0.5 + r() * 0.16;                                       // teal to blue-white heads
+    orbits.push({ aSemi, ecc, speed: (0.09 + r() * 0.11) * (r() < 0.5 ? 1 : -1), phase: r() * TAU, ci, si, cl, sl, hue });
+  }
+  const total = N * TAIL;
+  const pos = new Float32Array(total * 3), col = new Float32Array(total * 3), size = new Float32Array(total);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));
+  g.setAttribute('aColor', new THREE.BufferAttribute(col, 3).setUsage(THREE.DynamicDrawUsage));
+  g.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
+  const c = new THREE.Color();
+  const mat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { uPR: { value: renderer.getPixelRatio() } },
+    vertexShader: `attribute vec3 aColor; attribute float aSize; uniform float uPR; varying vec3 vC;
+      void main() { vC = aColor; vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        gl_PointSize = aSize * uPR * (90.0 / max(-mv.z, 1.0)); gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `varying vec3 vC; void main() { float d = length(gl_PointCoord - 0.5); float a = smoothstep(0.5, 0.0, d); gl_FragColor = vec4(vC * a, a); }`,
+  });
+  const pts = new THREE.Points(g, mat);
+  pts.frustumCulled = false;
+  pts.userData.update = function (t) {
+    for (let i = 0; i < N; i++) {
+      const o = orbits[i], head = o.phase + t * o.speed;
+      for (let k = 0; k < TAIL; k++) {
+        const theta = head - k * 0.0085;                               // tighter spacing: a continuous streak
+        const rad = o.aSemi * (1 - o.ecc * o.ecc) / (1 + o.ecc * Math.cos(theta));
+        const x = rad * Math.cos(theta), z = rad * Math.sin(theta);
+        const xr = x * o.cl - z * o.sl, zr = x * o.sl + z * o.cl;       // rotate by node longitude
+        const idx = (i * TAIL + k) * 3;
+        pos[idx] = xr; pos[idx + 1] = zr * o.si; pos[idx + 2] = zr * o.ci;  // tilt out of plane
+        const f = 1 - k / TAIL;                                         // 1 at head, 0 at tail tip
+        const near = 1 - Math.min(1, rad / (o.aSemi * 1.3));           // brighter near the stars
+        c.setHSL(o.hue, 0.55, 0.6 + 0.35 * near);
+        const bright = (k === 0 ? 2.4 : f * f * 1.5) * (0.55 + 0.75 * near);  // blazing head, glowing trail
+        col[idx] = c.r * bright; col[idx + 1] = c.g * bright; col[idx + 2] = c.b * bright;
+        size[i * TAIL + k] = (k === 0 ? 9.0 : 3.0 * f) * (0.7 + 0.6 * near);
+      }
+    }
+    g.attributes.position.needsUpdate = true;
+    g.attributes.aColor.needsUpdate = true;
+    g.attributes.aSize.needsUpdate = true;
+  };
+  pts.userData.update(0);
+  return pts;
+}
+
 function glowTexture(stops) {
   const s = 256, cv = document.createElement('canvas'); cv.width = cv.height = s;
   const g = cv.getContext('2d'), gr = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
@@ -608,6 +664,8 @@ armillary.add(eclipticRing, equatorRing, colureRing);
 scene.add(armillary);
 const innerDisk = makeInnerDisk();
 scene.add(innerDisk);
+const comets = makeComets(CORE_R * 9);
+scene.add(comets);
 
 // ---------------------------------------------------------------- planets, moons, the year wheel
 const MOON_MAT = {
@@ -1225,6 +1283,7 @@ function frame(t) {
   clockT = t;
   stars.material.uniforms.uTime.value = t;
   innerDisk.material.uniforms.uTime.value = t; innerDisk.rotation.y = -t * 0.06;
+  comets.userData.update(t);
   const [hx, hy] = pairAt(t);
   PAIR[0].group.position.set(-hx, 0, hy);
   PAIR[1].group.position.set(hx, 0, -hy);
