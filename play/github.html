@@ -109,8 +109,23 @@ svg.spark { width: 100%; height: 46px; display: block; }
 #loader .err { max-width: 420px; margin: 14px auto 0; color: var(--dim); font-size: 13px; text-align: center; line-height: 1.5; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-body.clean #hud, body.clean #legend, body.clean #timeline, body.clean #card, body.clean #bar > :not(#clean) { opacity: 0; pointer-events: none; }
-body.shot #bar, body.shot #timeline, body.shot #loader { display: none; }
+body.clean #hud, body.clean #legend, body.clean #timeline, body.clean #card, body.clean #optpanel, body.clean #bar > :not(#clean) { opacity: 0; pointer-events: none; }
+body.shot #bar, body.shot #timeline, body.shot #loader, body.shot #optpanel, body.shot #roamhint { display: none; }
+
+/* view options panel */
+#optpanel { position: fixed; top: 70px; right: 18px; z-index: 7; padding: 14px 16px; display: none; flex-direction: column; gap: 9px; width: 190px; }
+#optpanel.on { display: flex; }
+#optpanel .kicker { margin-bottom: 3px; }
+#optpanel label { display: flex; align-items: center; gap: 9px; font: 600 12px/1 var(--sans); color: var(--dim); cursor: pointer; }
+#optpanel input[type=checkbox] { width: 15px; height: 15px; accent-color: var(--gold); cursor: pointer; }
+#optpanel .orow { display: flex; align-items: center; justify-content: space-between; gap: 10px; font: 600 11px/1 var(--mono); color: var(--faint); letter-spacing: .08em; text-transform: uppercase; }
+#optpanel .orow input[type=range] { flex: 1; accent-color: var(--gold); cursor: pointer; }
+/* free-roam hint */
+#roamhint { position: fixed; bottom: 92px; left: 50%; transform: translateX(-50%); z-index: 7; padding: 9px 16px; font: 600 12px/1 var(--sans); color: var(--dim); display: none; white-space: nowrap; }
+#roamhint.on { display: block; }
+#roamhint b { color: var(--gold-hi); } #roamhint span { color: var(--ink); font-family: var(--mono); font-size: 11px; }
+body.roaming #legend, body.roaming #timeline, body.roaming #card { opacity: 0; pointer-events: none; transition: opacity .4s; }
+body.roaming #roam { border-color: var(--gold); background: rgba(242, 196, 109, .16); color: var(--gold-hi); }
 
 /* guided tour: letterboxed cinema mode with a caption in the lower bar */
 #bar { z-index: 6; }
@@ -162,6 +177,8 @@ body.film #bar, body.film #loader, body.film #hud, body.film #legend, body.film 
   <button class="btn ntour" id="replay" title="Rebuild my history day by day (Space)">▶ Replay</button>
   <button class="btn ntour" id="about" title="What everything means (?)">What is this?</button>
   <button class="btn ntour" id="home" title="Back to the whole system (Esc)">Home</button>
+  <button class="btn ntour" id="roam" title="Fly freely: WASD move, Q/E up-down, drag to look (F)">✈ Free roam</button>
+  <button class="btn ntour" id="opts" title="View options: effects, speed, colour (V)">⚙ View</button>
   <button class="btn ntour" id="clean" title="Hide the panels (H)">Hide UI</button>
   <button class="btn ntour" id="save" title="Save this frame as a PNG wallpaper (S)">Save PNG</button>
   <a class="btn ntour" href="https://github.com/windingsky9-droid" target="_blank" rel="noopener">GitHub ↗</a>
@@ -173,6 +190,20 @@ body.film #bar, body.film #loader, body.film #hud, body.film #legend, body.film 
 
 <aside id="card" class="glass" aria-live="polite"></aside>
 <div id="tip" class="glass" role="tooltip"></div>
+
+<div id="optpanel" class="glass">
+  <div class="kicker">View options</div>
+  <label><input type="checkbox" id="o-comets" checked> Comets</label>
+  <label><input type="checkbox" id="o-dust" checked> Dust &amp; disk</label>
+  <label><input type="checkbox" id="o-flare" checked> Star flares</label>
+  <label><input type="checkbox" id="o-bloom" checked> Bloom glow</label>
+  <label><input type="checkbox" id="o-grain" checked> Film grain</label>
+  <label><input type="checkbox" id="o-grade" checked> Rich colour</label>
+  <div class="orow"><span>Speed</span><input type="range" id="o-speed" min="0.2" max="2.5" step="0.1" value="1"></div>
+  <div class="orow"><span>Glow</span><input type="range" id="o-glow" min="0.2" max="1.4" step="0.05" value="0.7"></div>
+</div>
+
+<div id="roamhint" class="glass"><b>Free roam</b> · <span>W A S D</span> move · <span>Q E</span> up/down · <span>Shift</span> faster · drag to look · <span>F</span> to exit</div>
 
 <div id="legend" class="glass">
   <div class="row"><span class="colkey"></span>commits that day, on the Sun's degree</div>
@@ -329,14 +360,20 @@ composer.addPass(bloom);
 composer.addPass(new OutputPass());
 // the film look, after tone mapping: lens fringe toward the edges, a soft vignette and fine moving grain
 const film = new ShaderPass({
-  uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uGrain: { value: Q.has('nograin') ? 0 : 0.03 }, uRes: { value: new THREE.Vector2(innerWidth, innerHeight).multiplyScalar(renderer.getPixelRatio()) } },
+  uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uGrain: { value: Q.has('nograin') ? 0 : 0.03 }, uGrade: { value: 1 }, uRes: { value: new THREE.Vector2(innerWidth, innerHeight).multiplyScalar(renderer.getPixelRatio()) } },
   vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-  fragmentShader: `uniform sampler2D tDiffuse; uniform float uTime; uniform float uGrain; uniform vec2 uRes; varying vec2 vUv;
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float uTime; uniform float uGrain; uniform float uGrade; uniform vec2 uRes; varying vec2 vUv;
     float h(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
     void main() {
       vec2 c = vUv - 0.5; float r2 = dot(c, c);
       vec2 off = c * r2 * 0.014;
       vec3 col = vec3(texture2D(tDiffuse, vUv + off).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - off).b);
+      // rich colour grade: lift saturation and contrast, warm the highlights, cool the shadows
+      vec3 gc = col; float lum = dot(gc, vec3(0.2126, 0.7152, 0.0722));
+      gc = mix(vec3(lum), gc, 1.28);
+      gc = (gc - 0.5) * 1.09 + 0.5;
+      gc += (gc - lum) * 0.0 + vec3(0.016, 0.004, -0.018) * (lum - 0.35);
+      col = mix(col, max(gc, 0.0), clamp(uGrade, 0.0, 1.0));
       col *= mix(1.0, 0.66, smoothstep(0.1, 0.62, r2 * 1.3));
       float g = h(floor(vUv * uRes) + floor(fract(uTime * 7.31) * 97.0)) - 0.5;
       col += g * uGrain * (1.0 - 0.55 * dot(col, vec3(0.333)));
@@ -1374,8 +1411,18 @@ function frame(t) {
     }
     SYS.hand.children[1].scale.setScalar(1.4 + 0.35 * Math.sin(t * 3));
   }
-  // camera: the tour drives it, or glide home, or follow the focused planet
-  if (!(tour.on && SYS && tourFrame(t))) {
+  if (SYS?.dust) SYS.dust.visible = opt.dust;
+  // camera: free-roam flies, else the tour drives it, or glide home, or follow the focused planet
+  if (roam.on) {
+    const sp = roam.speed * (roam.keys.has('shift') ? 2.8 : 1) * dt;
+    roamF.subVectors(controls.target, camera.position).normalize();
+    roamR.crossVectors(roamF, camera.up).normalize();
+    roamM.set(0, 0, 0);
+    if (roam.keys.has('w')) roamM.add(roamF); if (roam.keys.has('s')) roamM.sub(roamF);
+    if (roam.keys.has('d')) roamM.add(roamR); if (roam.keys.has('a')) roamM.sub(roamR);
+    if (roam.keys.has('e')) roamM.y += 1; if (roam.keys.has('q')) roamM.y -= 1;
+    if (roamM.lengthSq() > 0) { roamM.normalize().multiplyScalar(sp); camera.position.add(roamM); controls.target.add(roamM); }
+  } else if (!(tour.on && SYS && tourFrame(t))) {
     if (home.t < 1) { home.t = Math.min(1, home.t + dt / 1.6); camera.position.lerpVectors(home.from, home.to, ease(home.t)); }
     const prevT = controls.target.clone();
     const want = focus ? focus.holder.position : target0;
@@ -1450,12 +1497,44 @@ $('#tc-prev').onclick = () => stepTour(-1);
 $('#tc-next').onclick = () => stepTour(1);
 controls.addEventListener('start', () => { if (tour.on) endTour(false); });   // grabbing the view hands it back to you
 $('#clean').onclick = () => { document.body.classList.toggle('clean'); $('#clean').textContent = document.body.classList.contains('clean') ? 'Show UI' : 'Hide UI'; };
+
+// ---------------------------------------------------------------- free roam + view options
+const roam = { on: false, keys: new Set(), speed: 26 };
+const roamF = new THREE.Vector3(), roamR = new THREE.Vector3(), roamM = new THREE.Vector3();
+const opt = { dust: true };
+function setRoam(on) {
+  roam.on = on; roam.keys.clear();
+  document.body.classList.toggle('roaming', on);
+  $('#roamhint').classList.toggle('on', on);
+  if (on) { if (tour.on) endTour(false); if (replay.on) stopReplay(); focusOn(null); controls.autoRotate = false; controls.enablePan = true; }
+  else { idleAt = clockT; }
+}
+$('#roam').onclick = () => setRoam(!roam.on);
+const ROAMKEYS = new Set(['w', 'a', 's', 'd', 'q', 'e', 'shift']);
+addEventListener('keydown', e => {
+  if (!roam.on || (e.target.closest && e.target.closest('input, textarea'))) return;
+  const k = e.key.toLowerCase(); if (ROAMKEYS.has(k)) { roam.keys.add(k); e.preventDefault(); }
+});
+addEventListener('keyup', e => { roam.keys.delete(e.key.toLowerCase()); });
+addEventListener('blur', () => roam.keys.clear());
+
+$('#opts').onclick = () => $('#optpanel').classList.toggle('on');
+const bindChk = (id, fn) => { const el = $(id); el.onchange = () => fn(el.checked); };
+bindChk('#o-comets', v => comets.visible = v);
+bindChk('#o-dust', v => { opt.dust = v; innerDisk.visible = v; if (SYS?.dust) SYS.dust.visible = v; });
+bindChk('#o-flare', v => PAIR.forEach(p => { if (p.flare) p.flare.visible = v; }));
+bindChk('#o-bloom', v => bloom.enabled = v);
+bindChk('#o-grain', v => film.uniforms.uGrain.value = v ? 0.03 : 0);
+bindChk('#o-grade', v => film.uniforms.uGrade.value = v ? 1 : 0);
+$('#o-speed').oninput = e => { timeScale = +e.target.value; };
+$('#o-glow').oninput = e => { bloom.strength = +e.target.value; };
 $('#save').onclick = () => {
   composer.render();
   renderer.domElement.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'windingsky-github-orrery.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); });
 };
 addEventListener('keydown', e => {
   if (e.target.closest && e.target.closest('input, textarea')) return;
+  if (roam.on) { if (e.key === 'f' || e.key === 'F') $('#roam').click(); if (e.key === 'Escape') $('#roam').click(); return; }
   if (e.code === 'Space') { e.preventDefault(); if (tour.on) stepTour(1); else $('#replay').click(); }
   if (e.key === 't' || e.key === 'T') $('#tourbtn').click();
   if (tour.on && e.key === 'ArrowRight') stepTour(1);
@@ -1463,6 +1542,8 @@ addEventListener('keydown', e => {
   if (e.key === 'Escape') $('#home').click();
   if (e.key === 'h' || e.key === 'H') $('#clean').click();
   if (e.key === 's' || e.key === 'S') $('#save').click();
+  if (e.key === 'f' || e.key === 'F') $('#roam').click();
+  if (e.key === 'v' || e.key === 'V') $('#opts').click();
   if (e.key === '?') $('#about').click();
 });
 
@@ -1485,11 +1566,17 @@ if (!OFFLINE) {
   }).catch(err => { console.info('GitHub API unavailable, showing the snapshot:', err.message); if (!SNAPSHOT) $('#err').textContent = 'GitHub did not answer and this copy has no snapshot.'; });
 }
 window.__ready = !!SNAPSHOT;
+let timeScale = 1;
 window.__render = t => frame(t);
 window.__focus = i => focusOn(i);
+window.__camPos = () => camera.position.toArray();
 window.__replayAt = p => { replay.on = false; replay.p = p; };
 window.__tour = () => startTour();
-if (!MANUAL) renderer.setAnimationLoop(() => frame(performance.now() / 1000));
+let simClock = 0, lastReal = performance.now() / 1000;
+if (!MANUAL) renderer.setAnimationLoop(() => {
+  const now = performance.now() / 1000; simClock += Math.min(0.1, now - lastReal) * timeScale; lastReal = now;
+  frame(simClock);
+});
 </script>
 </body>
 </html>
