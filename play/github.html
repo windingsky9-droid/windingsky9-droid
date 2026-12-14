@@ -313,7 +313,7 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPrefere
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight, false);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.0;
+renderer.toneMappingExposure = 1.05;
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.1, 5000);
@@ -324,7 +324,7 @@ const composer = new EffectComposer(renderer);
 composer.setPixelRatio(renderer.getPixelRatio());
 composer.setSize(innerWidth, innerHeight);
 composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.62, 0.45, 0.86);
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.70, 0.50, 0.85);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 // the film look, after tone mapping: lens fringe toward the edges, a soft vignette and fine moving grain
@@ -576,12 +576,25 @@ function planetMaterial(repo, seed) {
         float w = fbm(p * 2.4 + vec3(uSeed, uSeed * 0.37, uTime * 0.02));
         float lat = p.y + (w - 0.5) * 0.32;
         float t = fract(abs(lat) * 1.35 + 0.035 * sin(lat * 23.0 + uSeed));
-        vec3 col = bands(t) * (0.72 + 0.5 * fbm(vec3(lat * 40.0, p.x * 3.0, p.z * 3.0 + uSeed)));
+        vec3 surf = bands(t) * (0.72 + 0.5 * fbm(vec3(lat * 40.0, p.x * 3.0, p.z * 3.0 + uSeed)));
+        // a cloud deck drifting slowly in longitude, raising gloss where it covers the surface
+        float cl = smoothstep(0.54, 0.80, fbm(p * 3.7 + vec3(uTime * 0.04, uSeed * 1.7, -uTime * 0.03)));
+        surf = mix(surf, vec3(1.03, 1.04, 1.1), cl * 0.6);
         vec3 N = normalize(vN), V = normalize(cameraPosition - vW);
-        float n1 = dot(N, normalize(uS1 - vW)), n2 = dot(N, normalize(uS2 - vW));
-        vec3 c = col * (0.085 + 0.62 * (uL1 * smoothstep(-0.18, 0.8, n1) + uL2 * smoothstep(-0.18, 0.8, n2)));
+        vec3 L1 = normalize(uS1 - vW), L2 = normalize(uS2 - vW);
+        float n1 = dot(N, L1), n2 = dot(N, L2);
+        float d1 = smoothstep(-0.18, 0.8, n1), d2 = smoothstep(-0.18, 0.8, n2);
+        vec3 c = surf * (0.075 + 0.62 * (uL1 * d1 + uL2 * d2));
+        // specular glints off each star, tighter and brighter over cloud and smooth terrain
+        float sh = mix(16.0, 48.0, cl);
+        float s1 = pow(max(dot(N, normalize(L1 + V)), 0.0), sh) * max(n1, 0.0);
+        float s2 = pow(max(dot(N, normalize(L2 + V)), 0.0), sh) * max(n2, 0.0);
+        c += (uL1 * s1 + uL2 * s2) * (0.22 + 0.5 * cl);
+        // atmosphere: a fresnel rim, and a warm sunset crescent where the lit limb turns away
         float day = smoothstep(-0.35, 0.55, n1) + smoothstep(-0.35, 0.55, n2);
-        c += uAtmo * pow(1.0 - max(dot(N, V), 0.0), 2.4) * (0.12 + 0.55 * day);
+        float edge = 1.0 - max(dot(N, V), 0.0);
+        c += uAtmo * pow(edge, 2.4) * (0.12 + 0.58 * day);
+        c += (uL1 * d1 + uL2 * d2) * pow(edge, 3.6) * 0.55;
         gl_FragColor = vec4(c * uDim, 1.0);
       }`,
   });
