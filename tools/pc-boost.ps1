@@ -1,5 +1,6 @@
 <#
-  pc-boost.ps1 - free disk space, tune Windows for games, fix Arma Reforger queue drops.
+  pc-boost.ps1 - free disk space, tune Windows for games, fix Arma Reforger queue drops
+  and drops while joining a match or spawning in.
 
   Run it from PowerShell (it asks for admin rights by itself):
     powershell -ExecutionPolicy Bypass -File "$HOME\pc-boost.ps1"
@@ -8,16 +9,20 @@
     -SkipCleanup        do not delete temp/cache files
     -SkipGameTune       do not touch the power plan, Game Mode or Game Bar recording
     -SkipQueueFix       do not touch DNS or firewall rules
+    -SkipJoinFix        do not touch notifications or the game's graphics card choice
+    -ResetMods          move the downloaded mods aside so the game fetches fresh copies
+                        (fixes matches that hang while loading; close the game first)
     -EmptyRecycleBin    also empty the Recycle Bin
     -OrganizeDownloads  show how Downloads would be sorted into folders (nothing moves)
     -Apply              with -OrganizeDownloads: really move the files
-    -Undo               put DNS, power plan and firewall rules back the way they were
+    -Undo               put DNS, power plan, firewall rules, notifications and the
+                        graphics card choice back the way they were
 
   Safety: it makes a restore point first, never deletes your own files, only
   moves Downloads when you add -Apply, and writes a log to your Desktop.
 #>
 param(
-  [switch]$SkipCleanup, [switch]$SkipGameTune, [switch]$SkipQueueFix,
+  [switch]$SkipCleanup, [switch]$SkipGameTune, [switch]$SkipQueueFix, [switch]$SkipJoinFix, [switch]$ResetMods,
   [switch]$EmptyRecycleBin, [switch]$OrganizeDownloads, [switch]$Apply, [switch]$Undo
 )
 
@@ -28,6 +33,10 @@ $Ultimate   = 'e9a42b02-d5df-448d-aa00-03f14749eb61'   # Windows' built-in templ
 $StateDir   = Join-Path $env:ProgramData 'pc-boost'
 $Disabled   = Join-Path $StateDir 'disabled-block-rules.txt'
 $DnsBefore  = Join-Path $StateDir 'dns-before.csv'
+$ToastBefore = Join-Path $StateDir 'toast-before.txt'
+$GpuSet     = Join-Path $StateDir 'gpu-prefs-set.csv'
+$PushKey    = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\PushNotifications'
+$GpuKey     = 'HKCU:\Software\Microsoft\DirectX\UserGpuPreferences'
 
 # --- run as admin -----------------------------------------------------------
 $me = [Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
@@ -72,6 +81,13 @@ function Get-ReforgerFolder {
   return $null
 }
 
+function Get-ReforgerDocs {
+  # Logs and downloaded mods live here, not in the Steam folder.
+  $p = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'My Games\ArmaReforger'
+  if (Test-Path $p) { return $p }
+  return $null
+}
+
 function Get-ActiveAdapters { Get-NetAdapter | Where-Object { $_.Status -eq 'Up' -and $_.HardwareInterface } }
 
 function Get-StaticDns($adapter) {
@@ -86,7 +102,7 @@ Write-Host @'
    ___  ___     ___  ___  ___  ___ _____
   | _ \/ __|___| _ )/ _ \/ _ \/ __|_   _|
   |  _/ (_|___| _ \ (_) | (_) \__ \ | |
-  |_|  \___|  |___/\___/ \___/|___/ |_|   space + speed + Reforger queue fix
+  |_|  \___|  |___/\___/ \___/|___/ |_|   space + speed + Reforger queue & join fix
 '@ -ForegroundColor Magenta
 
 # --- undo -------------------------------------------------------------------
@@ -114,6 +130,19 @@ if ($Undo) {
   if (Test-Path $Disabled) {
     foreach ($name in Get-Content $Disabled) { Enable-NetFirewallRule -Name $name }
     Remove-Item $Disabled; Ok 'Re-enabled the block rules this script had turned off'
+  }
+  if (Test-Path $ToastBefore) {
+    $old = (Get-Content $ToastBefore -Raw).Trim()
+    if ($old -eq 'none') { Remove-ItemProperty -Path $PushKey -Name 'ToastEnabled' }
+    else { Set-Dword $PushKey 'ToastEnabled' ([int]$old) | Out-Null }
+    Remove-Item $ToastBefore; Ok 'Windows notifications back the way they were'
+  }
+  if (Test-Path $GpuSet) {
+    foreach ($r in Import-Csv $GpuSet) {
+      if ($r.Old) { Set-ItemProperty -Path $GpuKey -Name $r.Path -Value $r.Old -Type String }
+      else { Remove-ItemProperty -Path $GpuKey -Name $r.Path }
+    }
+    Remove-Item $GpuSet; Ok 'Graphics card choice for the game back to the Windows default'
   }
   Stop-Transcript | Out-Null
   Write-Host "`nDone. Log: $log" -ForegroundColor Green
@@ -235,7 +264,84 @@ if (-not $SkipQueueFix) {
   } else { Info 'Arma Reforger not found in your Steam libraries, so the firewall step was skipped.' }
 }
 
-# --- 4. organize Downloads ------------------------------------------------------
+# --- 4. join + spawn fix ----------------------------------------------------------
+if (-not $SkipJoinFix) {
+  Say 'Fixing drops while joining a match and spawning in'
+  # Switching away from the game while it waits in a queue can make the join fail when your
+  # turn comes (Bohemia bug tracker, T192150). Pop-ups that grab focus do the same thing.
+  if (-not (Test-Path $ToastBefore)) {
+    New-Item $StateDir -ItemType Directory -Force | Out-Null
+    $old = (Get-ItemProperty -Path $PushKey -Name 'ToastEnabled').ToastEnabled
+    if ($null -eq $old) { 'none' | Set-Content $ToastBefore } else { "$old" | Set-Content $ToastBefore }
+  }
+  if (Set-Dword $PushKey 'ToastEnabled' 0) { Ok 'Windows pop-up notifications off, so nothing steals focus mid-join (undo with -Undo)' }
+
+  # Laptops with two graphics cards sometimes start the game on the weak one.
+  $folder = Get-ReforgerFolder
+  if ($folder) {
+    if (-not (Test-Path $GpuKey)) { New-Item $GpuKey -Force | Out-Null }
+    $known = @(); if (Test-Path $GpuSet) { $known = @(Import-Csv $GpuSet | ForEach-Object Path) }
+    foreach ($exe in Get-ChildItem $folder -Filter 'ArmaReforger*.exe' | ForEach-Object FullName) {
+      if ($known -notcontains $exe) {
+        New-Item $StateDir -ItemType Directory -Force | Out-Null
+        $old = (Get-ItemProperty -Path $GpuKey -Name $exe).$exe
+        [pscustomobject]@{ Path = $exe; Old = $old } | Export-Csv $GpuSet -NoTypeInformation -Append
+      }
+      Set-ItemProperty -Path $GpuKey -Name $exe -Value 'GpuPreference=2;' -Type String
+      if ($?) { Ok "$(Split-Path $exe -Leaf) set to use the high-performance graphics card" }
+    }
+  }
+
+  Say 'Health check: what most often breaks loading into a match'
+  $cs = Get-CimInstance Win32_ComputerSystem
+  $ram = [math]::Round($cs.TotalPhysicalMemory / 1GB)
+  if ($ram -lt 16) { Info "RAM: $ram GB. 16 GB is recommended for Reforger: close Chrome and other big apps before joining." }
+  else { Ok "RAM: $ram GB" }
+  if (-not $cs.AutomaticManagedPagefile -and -not (Get-CimInstance Win32_PageFileUsage)) {
+    Info 'The page file is OFF. Loading a big map can crash without it: Settings > System > About > Advanced system settings > Performance > Advanced > Virtual memory > System managed size.'
+  } else { Ok 'Page file is on' }
+  if ($folder) {
+    $drive = Split-Path $folder -Qualifier
+    $free = [math]::Round((Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='$drive'").FreeSpace / 1GB, 1)
+    if ($free -lt 30) { Info "Only $free GB free on $drive. Server mods download there: keep 30 GB or more free." }
+    else { Ok "$free GB free on the game drive" }
+  }
+  foreach ($g in Get-CimInstance Win32_VideoController) {
+    if (-not $g.DriverDate) { continue }
+    $age = [int]((Get-Date) - $g.DriverDate).TotalDays
+    if ($age -gt 180) { Info "$($g.Name): driver is $age days old. Update it (NVIDIA app or AMD Adrenalin): old drivers crash while loading." }
+    else { Ok "$($g.Name): driver is $age days old" }
+  }
+
+  $docs = Get-ReforgerDocs
+  if ($docs -and (Test-Path (Join-Path $docs 'logs'))) {
+    $last = Get-ChildItem (Join-Path $docs 'logs') -Directory | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+    if ($last) {
+      $hits = @(Get-ChildItem $last.FullName -Filter *.log | Select-String -Pattern 'disconnect|kick|timeout|CONNECTION|failed to|crash|out of memory|addon.*(error|fail)' | Select-Object -Last 12)
+      if ($hits.Count) {
+        Say "What the game logged last time ($($last.Name))"
+        foreach ($h in $hits) { $l = $h.Line.Trim(); if ($l.Length -gt 160) { $l = $l.Substring(0, 160) }; Info $l }
+        Info 'Send me these lines and I can tell you what broke.'
+      } else { Ok "The game's last log has no join errors ($($last.Name))" }
+    }
+  }
+
+  if ($ResetMods) {
+    if (Get-Process 'ArmaReforger*') { Info 'Close the game first, then run with -ResetMods again.' }
+    elseif ($docs -and (Test-Path (Join-Path $docs 'addons'))) {
+      $bak = 'addons-backup-' + (Get-Date -Format 'yyyyMMdd-HHmm')
+      Rename-Item (Join-Path $docs 'addons') $bak
+      if ($?) { Ok "Mods moved to $docs\$bak. The game downloads fresh copies when you join. Delete that backup once matches load fine." }
+    } else { Info 'No downloaded mods found, nothing to reset.' }
+  }
+
+  Say 'While you wait to get in'
+  Info 'Do NOT alt-tab during the queue or the loading screen: switching away can drop you back in line.'
+  Info 'If you need to switch screens: Settings > Video > Window mode > Borderless. It handles switching more smoothly than Fullscreen.'
+  Info 'Pick servers that are not full, and if a modded server keeps hanging, run this again with -ResetMods.'
+}
+
+# --- 5. organize Downloads ------------------------------------------------------
 if ($OrganizeDownloads) {
   if ($Apply) { Say 'Sorting Downloads into folders' } else { Say 'Preview: how Downloads would be sorted (run again with -Apply to do it)' }
   $map = [ordered]@{
