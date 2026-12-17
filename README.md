@@ -21,6 +21,12 @@
 
 <img src="assets/about.svg" width="100%" alt="About me as a terminal: Python and API dev who also draws planets. Stack: Python, Flask, REST/JSON, pytest. Render: three.js, WebGL2, GLSL. Open to junior, contract and project work. Flask/API fixes from $40.">
 
+<img src="assets/me-polaroids.jpg" width="100%" alt="Three polaroids of me, Sushi, pinned on a night sky: the same selfie, lightly filtered, on a strawberry-milk pink background with hearts, a lavender sky with clouds, and a starry night with a crescent moon" title="Same face, three moods.">
+
+<img src="assets/sushis-room.jpg" width="100%" alt="Sushi's room, an isometric diorama path-traced in Blender at night: a pink and lavender room with a desk whose monitor shows my real sky code, a laptop showing my chess galaxy, a glowing lab flask labelled Flask, literally, three polaroids of me under a pink neon sign that says sushi.exe, a zodiac wheel, fairy lights, a window with a crescent moon, a bed with a blue Python plush, a planet lamp, and a chess table on a starry rug" title="Every object in here is a real fact about me.">
+
+<sub>Built entirely in code: <a href="scripts/room/scene.py">scripts/room/scene.py</a> models the room and lights it, Cycles path-traces it, and the photos on the wall come from <a href="scripts/polaroids">scripts/polaroids</a>, which cuts me out with on-device segmentation and matting and only changes the light, never the face.</sub>
+
 ## The sky, right now
 
 <a href="https://rawcdn.githack.com/windingsky9-droid/Ssushhii/577dedc7c30d6bafe16ef8f09178a832e075afe0/portfolio/demos/sky-wheel.html">
@@ -32,6 +38,8 @@ A GitHub Action redraws this every morning from real planet positions. Click it 
 ## What I know
 
 <img src="assets/skills.svg" width="100%" alt="My skills drawn as four constellations. The Backend: Python, Flask, REST/JSON, pytest, Gunicorn, Docker. The Renderer: three.js, WebGL2, GLSL, JavaScript, HDR bloom, HTML/CSS. The Automaton: GitHub Actions, Playwright, CI checks, AI/MCP APIs, CodeQL. The Astrolabe: zodiac math, ephemerides, Kepler orbits, PyEphem checks, a real star catalogue." title="Bigger star, more coffee.">
+
+<img src="assets/character-sheet.svg" width="100%" alt="My character sheet, every number real. Level 1,014: one level per chess win. Class Backend Mage, subclass Sky Painter. Stats: 2,122 chess games, 76% accuracy, 27% of lost positions saved, Moon position error 0.028 degrees. Special moves, inventory, equipped skills, a weakness (I hang the knight), and a code panel that types out the spiral behind my chess galaxy" title="Silly, but every number on it is true.">
 
 ## Math, path-traced
 
