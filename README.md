@@ -23,9 +23,19 @@
 
 <img src="assets/me-polaroids.jpg" width="100%" alt="Three polaroids of me, Sushi, pinned on a night sky: the same selfie, lightly filtered, on a strawberry-milk pink background with hearts, a lavender sky with clouds, and a starry night with a crescent moon" title="Same face, three moods.">
 
-<img src="assets/sushis-room.jpg" width="100%" alt="Sushi's room, an isometric diorama path-traced in Blender at night: a pink and lavender room with a desk whose monitor shows my real sky code, a laptop showing my chess galaxy, a glowing lab flask labelled Flask, literally, three polaroids of me under a pink neon sign that says sushi.exe, a zodiac wheel, fairy lights, a window with a crescent moon, a bed with a blue Python plush, a planet lamp, and a chess table on a starry rug" title="Every object in here is a real fact about me.">
+<a href="https://raw.githack.com/windingsky9-droid/windingsky9-droid/main/play/room.html">
+  <img src="assets/sushis-room-loop.gif" width="100%" alt="Sushi's room, an isometric diorama path-traced in Blender, looping from sundown to midnight and back: the sun sets behind hills in the window, then the planet lamp, the desk light, the ceiling light, a pink neon sign that says sushi.exe (with a flicker) and the fairy lights come on one by one while a little clock ticks from 6 pm to 6 am" title="Click to walk around it in 3D.">
+</a>
 
-<sub>Built entirely in code: <a href="scripts/room/scene.py">scripts/room/scene.py</a> models the room and lights it, Cycles path-traces it, and the photos on the wall come from <a href="scripts/polaroids">scripts/polaroids</a>, which cuts me out with on-device segmentation and matting and only changes the light, never the face.</sub>
+<p align="center"><b><a href="https://raw.githack.com/windingsky9-droid/windingsky9-droid/main/play/room.html">Walk around my room in 3D</a></b> &nbsp;·&nbsp; drag the slider from sundown to midnight, tap the dots for the facts</p>
+
+<details>
+<summary><b>What's in my room</b> (every object is a real fact about me)</summary>
+<br>
+<img src="assets/sushis-room.jpg" width="100%" alt="Sushi's room at night with hand-written labels: a desk whose monitor shows my real sky code, a laptop showing my chess galaxy, a glowing lab flask labelled Flask, literally, three polaroids of me under a pink neon sign that says sushi.exe, a zodiac wheel, fairy lights, a window with a crescent moon, a bed with a blue Python plush, a planet lamp, and a chess table on a starry rug" title="Every object in here is a real fact about me.">
+</details>
+
+<sub>Built entirely in code: <a href="scripts/room/scene.py">scripts/room/scene.py</a> models the room and lights it, Cycles path-traces the still and the 16 frames of the loop, and the same script exports the room for the <a href="play/room.html">three.js page</a>. The photos on the wall come from <a href="scripts/polaroids">scripts/polaroids</a>, which cuts me out with on-device segmentation and matting and only changes the light, never the face.</sub>
 
 ## The sky, right now
 
@@ -321,6 +331,14 @@ What Stockfish 16 found when it graded 1,987 of my games:
 | Lost positions saved | 27% (279 of 1,026) |
 | Piece I hang most | the knight, 515 times |
 
+### Today's puzzle
+
+<a href="https://raw.githack.com/windingsky9-droid/windingsky9-droid/main/play/chess.html">
+  <img src="assets/puzzle-today.svg" width="100%" alt="Today's chess puzzle: a real position from one of my own games where I had a winning move and missed it, with the move I played instead and the answer printed upside down" title="The answer is upside down. No peeking.">
+</a>
+
+<sub>A new one every morning, from the 30 positions where Stockfish caught me holding a win and letting it go. Turn your screen around for the answer, or play them all in the <a href="https://raw.githack.com/windingsky9-droid/windingsky9-droid/main/play/chess.html">Arena</a>. Drawn by <a href="scripts/puzzle_today.py">scripts/puzzle_today.py</a>.</sub>
+
 <!-- COMMUNITY-CHESS:START -->
 
 ### Your move: one game, everyone plays
@@ -354,4 +372,4 @@ Click a move, then press **Submit new issue** on the page that opens. No typing 
 
 Small Flask/API fixes can start at **$40 USD**, subject to confirming the exact issue and scope first.
 
-<sub>This profile redraws its sky, chess card and work board every morning, and the community game moves whenever someone plays. The scripts live in <a href="scripts">scripts/</a>, and the header is a real three.js scene rendered frame by frame.</sub>
+<sub>This profile redraws its sky, today's puzzle, its chess card and its work board every morning, and the community game moves whenever someone plays. The scripts live in <a href="scripts">scripts/</a>, and the header is a real three.js scene rendered frame by frame.</sub>

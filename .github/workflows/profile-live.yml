@@ -1,6 +1,6 @@
 name: Redraw the live profile cards
 
-# Every morning: today's sky, the chess card and the work board.
+# Every morning: today's sky, today's puzzle, the chess card and the work board.
 on:
   schedule:
     - cron: "23 7 * * *"
@@ -23,11 +23,15 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install Astronomy Engine
-        run: pip install astronomy-engine==2.1.19
+      - name: Install Astronomy Engine and python-chess
+        run: pip install astronomy-engine==2.1.19 chess==1.11.2
 
       - name: Redraw today's sky
         run: python scripts/sky_today.py
+
+      - name: Draw today's puzzle
+        run: python scripts/puzzle_today.py
+        continue-on-error: true
 
       - name: Redraw the chess card
         run: python scripts/chess_card.py
@@ -41,11 +45,11 @@ jobs:
 
       - name: Commit the new cards
         run: |
-          git add assets/sky-today.svg assets/chess.svg assets/board.svg
+          git add assets/sky-today.svg assets/puzzle-today.svg assets/chess.svg assets/board.svg
           if git diff --cached --quiet; then echo "Nothing changed"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Redraw today's sky, chess card and work board"
+          git commit -m "Redraw today's sky, puzzle, chess card and work board"
           for i in 1 2 3 4; do
             git pull --rebase origin main && git push && exit 0
             sleep $((i * 5))

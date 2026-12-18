@@ -1,5 +1,5 @@
 """Textures for the room: real code for the monitor, the chess galaxy for the laptop, a zodiac
-wheel, the night sky for the window, the three polaroids, a starry rug and a chess board."""
+wheel, the window sky at night and at sundown, the three polaroids, a starry rug and a chess board."""
 import math, os, random, re
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 ME2 = "photos"          # the three filtered looks (not in the repo) and fonts/Caveat.ttf
@@ -91,6 +91,31 @@ for _ in range(220):
 d.ellipse([700, 120, 860, 280], fill=(255, 228, 165)); d.ellipse([740, 92, 900, 252], fill=(14, 22, 72))
 sky.save("tex/window_sky.png")
 
+# 4b. the same window at sundown, for the animated loop (scene.py ... loop)
+def dusk_sky():
+    stops = [(0.0, (62, 42, 118)), (0.42, (204, 104, 152)), (0.72, (255, 156, 118)), (1.0, (255, 208, 142))]
+    im = Image.new("RGB", (1024, 820)); dd = ImageDraw.Draw(im)
+    for yy in range(820):
+        t = yy / 819
+        for (t0, c0), (t1, c1) in zip(stops, stops[1:]):
+            if t <= t1:
+                k = (t - t0) / (t1 - t0); dd.line([0, yy, 1024, yy], fill=tuple(int(a + (b - a) * k) for a, b in zip(c0, c1))); break
+    def soft(box, col, a, blur, shape="ellipse"):               # blur the mask, not the colour, so edges stay clean
+        m = Image.new("L", im.size, 0); md = ImageDraw.Draw(m)
+        md.ellipse(box, fill=a) if shape == "ellipse" else md.polygon(box, fill=a)
+        im.paste(col, (0, 0), m.filter(ImageFilter.GaussianBlur(blur)) if blur else m)
+    soft([90, 520, 650, 1080], (255, 190, 120), 140, 60)                       # the sun's glow
+    soft([300, 680, 440, 820], (255, 238, 196), 255, 6)                         # the sun, about to set
+    for (x, y, w, h) in [(80, 300, 420, 70), (520, 380, 380, 60), (260, 470, 300, 46)]:
+        soft([x, y, x + w, y + h], (255, 176, 196), 130, 14)                    # clouds lit pink from below
+    hills = [(0, 820)] + [(x, 742 + 26 * math.sin(x / 150) + 14 * math.sin(x / 61 + 1.3)) for x in range(0, 1025, 16)] + [(1024, 820)]
+    soft(hills, (86, 48, 104), 255, 0, shape="poly")                            # the sun goes down behind the hills
+    moon = Image.new("L", im.size, 0); md = ImageDraw.Draw(moon)                # the moon, already up: a pale crescent
+    md.ellipse([700, 120, 860, 280], fill=215); md.ellipse([740, 92, 900, 252], fill=0)
+    im.paste((252, 222, 206), (0, 0), moon)
+    return im
+dusk_sky().save("tex/window_dusk.png")
+
 # 5. the three polaroids
 for name, cap in [("strawberry", "strawberry milk"), ("lavender", "lavender haze"), ("starry", "starry night")]:
     p = Image.new("RGB", (512, 610), (250, 247, 240)); d = ImageDraw.Draw(p)
@@ -115,4 +140,16 @@ for i in range(8):
     for j in range(8):
         d.rectangle([i * 100, j * 100, i * 100 + 99, j * 100 + 99], fill=(239, 232, 218) if (i + j) % 2 == 0 else (113, 137, 173))
 b.save("tex/chessboard.png")
+
+# 8. floor planks for the 3D web version (scene.py ... glb): the same pattern as the Brick node in the render
+def srgb(v): return int(255 * (12.92 * v if v <= 0.0031308 else 1.055 * v ** (1 / 2.4) - 0.055))
+P = 256                                                   # pixels per metre; the floor is 4 m square
+fl = Image.new("RGB", (4 * P, 4 * P), tuple(srgb(c) for c in (0.22, 0.13, 0.08))); d = ImageDraw.Draw(fl)
+for row in range(20):                                     # rows 0.2 m deep, boards 1.3 m long, every other row offset by half
+    y0 = row * 0.2 * P; shift = 0.65 * P if row % 2 else 0
+    for k in range(-1, 5):
+        x0 = k * 1.3 * P + shift
+        tone = (0.47, 0.29, 0.17) if (row * 7 + k * 3) % 5 < 2 else (0.58, 0.37, 0.22)
+        d.rectangle([x0 + 1, y0 + 1, x0 + 1.3 * P - 2, y0 + 0.2 * P - 2], fill=tuple(srgb(c) for c in tone))
+fl.save("tex/floor_wood.png")
 print("textures ok")

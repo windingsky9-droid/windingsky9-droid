@@ -5,6 +5,13 @@ Three steps, run from a working folder:
     blender -b -P scene.py -- room.png 1800 128      # build the room in code and render it (about 4 minutes on 4 cores)
     python3 label.py                                 # night-sky backdrop, title and the hand-written callouts
 
+Or, for the animated loop, 16 frames from sundown to midnight (the lights come on as it gets dark):
+    blender -b -P scene.py -- loop.png 960 48 loop 16
+    python3 loop.py                                  # sky backdrop, clock and the ping-pong GIF
+
+Or export the same room for the walk-around page, play/room.html:
+    blender -b -P scene.py -- room.glb 0 0 glb
+
 Needs the Caveat font (Google Fonts, OFL) in fonts/, and the three filtered photo looks from
 scripts/polaroids/ in photos/ for the polaroids on the wall (the photos stay out of the repo).
 The monitor shows compute() from scripts/sky_today.py, the code that draws the profile's sky.
@@ -18,6 +25,9 @@ argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 OUT = os.path.abspath(argv[0] if argv else "room.png")
 WIDTH = int(argv[1]) if len(argv) > 1 else 800
 SAMPLES = int(argv[2]) if len(argv) > 2 else 32
+LOOP = len(argv) > 3 and argv[3] == "loop"           # animate sundown -> midnight instead of one still
+GLB = len(argv) > 3 and argv[3] == "glb"             # or export the room for the three.js page (play/room.html)
+FRAMES = int(argv[4]) if len(argv) > 4 else 16
 TEX = os.path.abspath("tex")
 CAVEAT = os.path.abspath("fonts/Caveat.ttf")
 
@@ -224,7 +234,7 @@ sphere("saturn", 0.1, (3.8, 3.72, 0.6), SATURN)
 bpy.ops.mesh.primitive_torus_add(major_radius=0.16, minor_radius=0.011, location=(3.8, 3.72, 0.6), rotation=(radians(68), 0, radians(-40)))
 ring = bpy.context.active_object; ring.data.materials.append(RING)
 for p in ring.data.polygons: p.use_smooth = True
-light("saturn_glow", 'POINT', (3.7, 3.5, 0.85), 14, (1.0, 0.72, 0.45), 0.12)
+SAT_GLOW = light("saturn_glow", 'POINT', (3.7, 3.5, 0.85), 14, (1.0, 0.72, 0.45), 0.12)
 ANCHORS["saturn"] = (3.8, 3.72, 0.72)
 
 # ---------------------------------------------------------------- chess corner: the community board
@@ -253,17 +263,28 @@ ANCHORS["chess"] = (3.18, 1.02, 0.42)
 sphere("pouf", 0.25, (3.2, 0.36, 0.15), LAV, (1.0, 1.0, 0.6))
 
 # ---------------------------------------------------------------- walls: window, zodiac wheel, neon, polaroids, fairy lights
-wall_y("window_sky", 3.997, 2.72, 1.76, 1.32, 1.0, tex_mat("sky", "window_sky.png", emit=1.6, rough=0.1, dark_base=True))
+def sky_mix_mat():                                       # the loop's window: sundown sky blending into the night sky
+    m = tex_mat("sky", "window_sky.png", emit=1.6, rough=0.1, dark_base=True); nt = m.node_tree
+    night = next(n for n in nt.nodes if n.type == 'TEX_IMAGE')
+    dusk = nt.nodes.new("ShaderNodeTexImage"); dusk.image = bpy.data.images.load(os.path.join(TEX, "window_dusk.png"))
+    mix = nt.nodes.new("ShaderNodeMix"); mix.data_type = 'RGBA'
+    a, b = [s for s in mix.inputs if s.type == 'RGBA'][:2]
+    nt.links.new(dusk.outputs["Color"], a); nt.links.new(night.outputs["Color"], b)
+    nt.links.new([s for s in mix.outputs if s.type == 'RGBA'][0], nt.nodes["Principled BSDF"].inputs["Emission Color"])
+    return m, mix.inputs["Factor"]
+if LOOP: SKY, SKY_NIGHT = sky_mix_mat()
+else: SKY = tex_mat("sky", "window_sky.png", emit=1.6, rough=0.1, dark_base=True)
+wall_y("window_sky", 3.997, 2.72, 1.76, 1.32, 1.0, SKY)
 for (sz, loc) in [((1.42, 0.06, 0.07), (2.72, 3.965, 2.295)), ((1.5, 0.14, 0.06), (2.72, 3.93, 1.23)),
                   ((0.07, 0.06, 1.08), (2.025, 3.965, 1.76)), ((0.07, 0.06, 1.08), (3.415, 3.965, 1.76)),
                   ((0.035, 0.05, 1.0), (2.72, 3.97, 1.76)), ((1.32, 0.05, 0.035), (2.72, 3.97, 1.76))]:
     box("window_frame", sz, loc, WHITE, 0.008)
-light("moonlight", 'AREA', (2.72, 3.9, 1.76), 45, (0.62, 0.72, 1.0), 1.3, 1.0, rot=(radians(-90), 0, 0))
+MOON = light("moonlight", 'AREA', (2.72, 3.9, 1.76), 45, (0.62, 0.72, 1.0), 1.3, 1.0, rot=(radians(-90), 0, 0))
 ANCHORS["window"] = (2.72, 3.99, 2.0)
 wall_y("zodiac", 3.996, 0.88, 1.95, 0.9, 0.9, tex_mat("zodiac", "zodiac.png", emit=0.35, rough=0.4, alpha=True))
 ANCHORS["zodiac"] = (0.88, 3.99, 2.2)
 text("neon", "sushi.exe", (0.04, 1.55, 2.66), (radians(90), 0, radians(90)), 0.52, NEON, font=CAVEAT, extrude=0.004, bevel=0.008)
-light("neon_glow", 'POINT', (0.45, 1.55, 2.64), 22, (1.0, 0.35, 0.72), 0.4)
+NEON_GLOW = light("neon_glow", 'POINT', (0.45, 1.55, 2.64), 22, (1.0, 0.35, 0.72), 0.4)
 ys = [0.93, 1.55, 2.17]; rots = [-5, 3, -4]
 def string_z(y): return 2.3 - 0.12 * sin(pi * (y - 0.62) / 1.86)
 tube("polaroid_string", [(0.012, 0.62 + 1.86 * k / 20, string_z(0.62 + 1.86 * k / 20)) for k in range(21)], 0.003, WIRE, nurbs=False)
@@ -279,8 +300,11 @@ for k in range(41):
 tube("fairy_wire", fl, 0.003, WIRE, nurbs=False)
 BULBS = [mat("bulb_w", (1, 0.85, 0.6), 0.3, emit=(1.0, 0.78, 0.5), strength=16), mat("bulb_p", (1, 0.6, 0.8), 0.3, emit=(1.0, 0.5, 0.75), strength=16),
          mat("bulb_l", (0.75, 0.7, 1), 0.3, emit=(0.7, 0.62, 1.0), strength=16)]
+BULB_MATS = []                                           # the loop lights each bulb on its own frame
 for k in range(1, 40, 3):
-    x, y, z = fl[k]; sphere("bulb", 0.022, (x, y - 0.01, z - 0.03), BULBS[(k // 3) % 3])
+    m = BULBS[(k // 3) % 3]
+    if LOOP: m = m.copy(); BULB_MATS.append(m)
+    x, y, z = fl[k]; sphere("bulb", 0.022, (x, y - 0.01, z - 0.03), m)
 
 # ---------------------------------------------------------------- plant in the corner
 cyl("pot", 0.13, 0.24, (0.36, 3.55, 0.12), POT, r2=0.16)
@@ -288,8 +312,8 @@ for (dx_, dy_, dz_, r_) in [(0, 0, 0.36, 0.16), (0.08, 0.06, 0.48, 0.12), (-0.07
     sphere("leaves", r_, (0.36 + dx_, 3.55 + dy_, dz_), LEAF)
 
 # ---------------------------------------------------------------- light, world, camera, render
-light("ceiling", 'AREA', (2.2, 1.8, 2.95), 70, (1.0, 0.86, 0.74), 2.6, 2.6)
-light("desk_fill", 'AREA', (1.0, 1.4, 2.2), 18, (1.0, 0.86, 0.8), 0.8, 0.8, rot=(radians(-35), radians(-30), 0))
+CEIL = light("ceiling", 'AREA', (2.2, 1.8, 2.95), 70, (1.0, 0.86, 0.74), 2.6, 2.6)
+FILL = light("desk_fill", 'AREA', (1.0, 1.4, 2.2), 18, (1.0, 0.86, 0.8), 0.8, 0.8, rot=(radians(-35), radians(-30), 0))
 w = bpy.data.worlds.new("world"); scene.world = w; w.use_nodes = True
 w.node_tree.nodes["Background"].inputs[0].default_value = (0.05, 0.06, 0.14, 1)
 w.node_tree.nodes["Background"].inputs[1].default_value = 0.55
@@ -321,5 +345,59 @@ for k, p in ANCHORS.items():
     v = world_to_camera_view(scene, cam, Vector(p))
     px[k] = (round(v.x * r.resolution_x, 1), round((1 - v.y) * r.resolution_y, 1))
 json.dump(px, open(OUT.rsplit(".", 1)[0] + "_anchors.json", "w"), indent=1)
-bpy.ops.render.render(write_still=True)
+
+def loop_keys():
+    """Key every frame from sundown (t = 0) to midnight (t = 1): the window sky and its light, the
+    ambient light, then the lamps one by one: planet lamp, desk, ceiling, the neon (with a flicker)
+    and the fairy lights from left to right."""
+    def ss(a, b, x): x = min(1.0, max(0.0, (x - a) / (b - a))); return x * x * (3 - 2 * x)
+    def mix(a, b, k): return tuple(p + (q - p) * k for p, q in zip(a, b)) if isinstance(a, tuple) else a + (b - a) * k
+    def key(owner, attr, v, f): setattr(owner, attr, v); owner.keyframe_insert(attr, frame=f)
+    def glow(m, v, f): key(m.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"], "default_value", v, f)
+    bg = w.node_tree.nodes["Background"]
+    for f in range(1, FRAMES + 1):
+        t = (f - 1) / (FRAMES - 1); night = ss(0.0, 0.85, t)
+        def on(at): return 1.0 if t >= at - 1e-6 else 0.0
+        key(SKY_NIGHT, "default_value", night, f); glow(SKY, mix(2.4, 1.6, night), f)
+        key(MOON.data, "color", mix((1.0, 0.5, 0.26), (0.62, 0.72, 1.0), night), f)       # the sunset turns into moonlight
+        key(MOON.data, "energy", mix(260.0, 45.0, night), f)
+        key(bg.inputs[0], "default_value", (*mix((0.9, 0.55, 0.45), (0.05, 0.06, 0.14), night), 1), f)
+        key(bg.inputs[1], "default_value", mix(0.75, 0.55, night), f)
+        lamp = on(0.27); glow(SATURN, 7.0 * lamp, f); glow(RING, 3.5 * lamp, f); key(SAT_GLOW.data, "energy", 14.0 * lamp, f)
+        key(FILL.data, "energy", 18.0 * on(0.33), f)
+        key(CEIL.data, "energy", 70.0 * on(0.4), f)
+        neon = 2.6 if abs(t - 0.53) < 0.03 else 0.35 if abs(t - 0.6) < 0.03 else 3.2 * on(0.66)   # it flickers on
+        glow(NEON, neon, f); key(NEON_GLOW.data, "energy", 22.0 * neon / 3.2, f)
+        for i, m in enumerate(BULB_MATS):
+            v = 16.0 * on(0.66 + 0.2 * i / len(BULB_MATS))
+            if t > 0.9: v *= (0.7, 1.0, 1.3)[(i + f) % 3]                                 # and the fairy lights twinkle
+            glow(m, v, f)
+
+def export_glb():
+    """The room as a GLB for three.js: procedural wood becomes a plank texture, curves and text
+    become lighter meshes, textures go in as WebP. Lights stay out: the page lights the room itself."""
+    bpy.data.objects.remove(scene.objects["floor"])
+    quad("floor", [(0, 0, 0), (4, 0, 0), (4, 4, 0), (0, 4, 0)], tex_mat("floor_wood", "floor_wood.png", rough=0.42)).name = "floor"
+    ring.name = "saturn_ring"
+    curves = [o for o in scene.objects if o.type in {'CURVE', 'FONT'}]
+    for o in curves:                                     # the render's curve detail is far more than a web page needs
+        o.data.resolution_u = 3; o.data.bevel_resolution = 1 if o.type == 'FONT' else 2
+        for sp in getattr(o.data, "splines", []): sp.resolution_u = min(sp.resolution_u, 6)
+    for o in scene.objects: o.select_set(o in curves)
+    bpy.context.view_layer.objects.active = curves[0]
+    bpy.ops.object.convert(target='MESH')
+    bpy.ops.export_scene.gltf(filepath=OUT, export_format='GLB', export_apply=True, export_lights=False,
+                              export_cameras=False, export_image_format='WEBP', export_image_quality=82, export_yup=True)
+    three = {k: [round(x, 3), round(z, 3), round(-y, 3)] for k, (x, y, z) in ANCHORS.items()}   # Blender Z-up -> three.js Y-up
+    json.dump(three, open(OUT.rsplit(".", 1)[0] + "_anchors3d.json", "w"), indent=1)
+
+if LOOP:
+    loop_keys(); r.use_persistent_data = True
+    scene.frame_start, scene.frame_end = 1, FRAMES
+    r.filepath = OUT.rsplit(".", 1)[0] + "_"
+    bpy.ops.render.render(animation=True)
+elif GLB:
+    export_glb()
+else:
+    bpy.ops.render.render(write_still=True)
 print("RENDERED", OUT)
