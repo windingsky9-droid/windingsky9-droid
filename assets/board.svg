@@ -82,19 +82,19 @@
 <rect x="658" y="512" width="566" height="78" rx="16" fill="rgba(255,255,255,0.045)" stroke="rgba(226,233,255,0.14)"/>
 <rect x="658" y="512" width="5" height="78" rx="2.5" fill="#ffd88a"/>
 <text x="682.0" y="545.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="21" font-weight="600" fill="#eef2ff" text-anchor="start" >Add a copyable GPT code walkthrough prompt</text>
-<text x="682.0" y="572.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="17" font-weight="400" fill="#aab4d6" text-anchor="start" >#18 · ready for review · opened 7w ago</text>
+<text x="682.0" y="572.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="17" font-weight="400" fill="#aab4d6" text-anchor="start" >#18 · ready for review · opened 8w ago</text>
 <rect x="658" y="604" width="566" height="78" rx="16" fill="rgba(255,255,255,0.045)" stroke="rgba(226,233,255,0.14)"/>
 <rect x="658" y="604" width="5" height="78" rx="2.5" fill="#ff906c"/>
 <text x="682.0" y="637.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="21" font-weight="600" fill="#eef2ff" text-anchor="start" >Harden live comparison handling and add OME…</text>
-<text x="682.0" y="664.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="17" font-weight="400" fill="#aab4d6" text-anchor="start" >#19 · draft · opened 7w ago</text>
+<text x="682.0" y="664.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="17" font-weight="400" fill="#aab4d6" text-anchor="start" >#19 · draft · opened 8w ago</text>
 <rect x="658" y="696" width="566" height="78" rx="16" fill="rgba(255,255,255,0.045)" stroke="rgba(226,233,255,0.14)"/>
 <rect x="658" y="696" width="5" height="78" rx="2.5" fill="#ffd88a"/>
 <text x="682.0" y="729.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="21" font-weight="600" fill="#eef2ff" text-anchor="start" >Show the source and tests in two dashboard…</text>
-<text x="682.0" y="756.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="17" font-weight="400" fill="#aab4d6" text-anchor="start" >#17 · ready for review · opened 7w ago</text>
+<text x="682.0" y="756.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="17" font-weight="400" fill="#aab4d6" text-anchor="start" >#17 · ready for review · opened 8w ago</text>
 <rect x="658" y="788" width="566" height="78" rx="16" fill="rgba(255,255,255,0.045)" stroke="rgba(226,233,255,0.14)"/>
 <rect x="658" y="788" width="5" height="78" rx="2.5" fill="#ffd88a"/>
 <text x="682.0" y="821.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="21" font-weight="600" fill="#eef2ff" text-anchor="start" >Give the project a clearer front door</text>
-<text x="682.0" y="848.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="17" font-weight="400" fill="#aab4d6" text-anchor="start" >#16 · ready for review · opened 7w ago</text>
+<text x="682.0" y="848.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="17" font-weight="400" fill="#aab4d6" text-anchor="start" >#16 · ready for review · opened 8w ago</text>
 </g>
 <rect x=".5" y=".5" width="1279" height="919" rx="28" fill="none" stroke="rgba(255,255,255,0.10)"/>
 </svg>
