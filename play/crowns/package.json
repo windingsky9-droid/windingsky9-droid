@@ -1,0 +1,16 @@
+{
+  "name": "crowns-of-the-zodiac",
+  "version": "1.0.0",
+  "description": "A grand strategy game on a real globe, with a zodiac twist. One HTML file, no server.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "earcut": "3.3.0",
+    "esbuild": "0.28.2"
+  }
+}

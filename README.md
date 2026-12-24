@@ -1,7 +1,12 @@
 <a href="https://sushir-3d-studio.floot.app">
   <picture>
+    <source media="(prefers-reduced-motion: reduce) and (max-width: 600px)" srcset="assets/hero-phone.jpg">
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/hero.jpg">
+    <source media="(max-width: 600px)" srcset="assets/hero-phone.avif" type="image/avif">
+    <source media="(max-width: 600px)" srcset="assets/hero-phone.webp" type="image/webp">
+    <source srcset="assets/hero.avif" type="image/avif">
     <source srcset="assets/hero.webp" type="image/webp">
-    <img src="assets/hero.jpg" width="100%" alt="Sushir: a real-time three.js render of my photo inside a gold astrolabe engraved with the twelve zodiac signs, next to the line: I build APIs that behave and skies that actually move" title="Yes, that's a real 3D scene. The zodiac ring is engraved with real glyph outlines.">
+    <img src="assets/hero.jpg" width="100%" alt="Sushir. I fix APIs. I also put planets where the math says they go. Beside it, my photo in the middle of a path-traced gold zodiac wheel: twelve enamel signs, and all 66 lines between them lighting up one angle at a time.">
   </picture>
 </a>
 
@@ -13,7 +18,10 @@
   <a href="https://github.com/windingsky9-droid/Ssushhii/issues/new?template=service-request.yml">Start a project</a>
 </p>
 
-<img src="assets/about.svg" width="100%" alt="About me as a terminal: Python and API dev who also draws planets. Stack: Python, Flask, REST/JSON, pytest. Render: three.js, WebGL2, GLSL. Open to junior, contract and project work. Flask/API fixes from $40.">
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/about-phone.svg">
+  <img src="assets/about.svg" width="100%" alt="What I do, in four pictures. I fix APIs: an API is how two programs talk, and when they stop talking I find out why. I place planets: they speed up near the Sun, equal slices in equal time. I draw in 3D: a ball is 320 flat triangles, the rest is light. I play chess: a knight can visit all 64 squares once and get home. Open to junior, contract and project work. Small Flask or API fixes from $40.">
+</picture>
 
 ## The sky, right now
 
@@ -21,11 +29,30 @@
   <img src="assets/sky-today.svg" width="100%" alt="Today's real sky drawn as a zodiac wheel: where the Sun, Moon and every planet stand, with their signs, degrees and the aspects between them" title="Not a horoscope. Just where everything actually is.">
 </a>
 
-A GitHub Action redraws this every morning from real planet positions. Click it to open the full Sky Wheel at this exact moment.
+Redrawn every morning from real planet positions. Click it for the full Sky Wheel, set to this exact minute.
+
+## How to read the wheel
+
+<a href="assets/math/dial-4k.jpg">
+  <img src="assets/math/dial.jpg" width="100%" alt="A path-traced gold astrolabe seen from above: a degree ring, the star patterns of the twelve constellations, twelve enamel signs with raised gold glyphs, and 66 glass arches in six colours that together make a dome">
+</a>
+
+From the outside in: the ring of 360 degrees, the star patterns, the twelve signs, and then every line you can draw between two signs. Astrologers call those lines aspects. Counting them needs no astrology:
+
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/aspects-phone.svg">
+  <img src="assets/aspects.svg" width="100%" alt="Six small wheels, one per angle. 30 degrees joins next-door neighbours. 60 degrees makes two hexagons, 90 three squares, 120 four triangles, 150 one twelve-point star, 180 six straight lines. Together 66 lines.">
+</picture>
+
+In the render each line is lifted into a half circle. Stand a half circle on any line across a ring and it always lies on the same invisible ball, so 66 separate arches add up to one clean dome. Nothing was nudged into place.
+
+The star patterns sit about one sign away from their names. Earth wobbles like a slow top, once every 26,000 years, and the names were handed out about 2,000 years ago.
+
+<sub>Path-traced in Blender from <a href="scripts/zodiac_dial.py">one Python script</a>. Click the picture for 4K.</sub>
 
 ## What I know
 
-<img src="assets/skills.svg" width="100%" alt="My skills drawn as four constellations. The Backend: Python, Flask, REST/JSON, pytest, Gunicorn, Docker. The Renderer: three.js, WebGL2, GLSL, JavaScript, HDR bloom, HTML/CSS. The Automaton: GitHub Actions, Playwright, CI checks, AI/MCP APIs, CodeQL. The Astrolabe: zodiac math, ephemerides, Kepler orbits, PyEphem checks, a real star catalogue." title="Bigger star, more coffee.">
+<img src="assets/skills.svg" width="100%" alt="What I know, drawn as four constellations. The Backend: Python, Flask, REST/JSON, pytest, Gunicorn, Docker. The Renderer: three.js, WebGL2, GLSL, JavaScript, HDR bloom, HTML/CSS. The Automaton: GitHub Actions, Playwright, CI checks, AI/MCP APIs, CodeQL. The Astrolabe: zodiac math, ephemerides, Kepler orbits, PyEphem checks, a real star catalogue.">
 
 ## Math, path-traced
 
@@ -33,12 +60,12 @@ A GitHub Action redraws this every morning from real planet positions. Click it 
   <img src="assets/math/hopf.jpg" width="100%" alt="The Hopf fibration, path-traced in Blender: 40 pastel rings on three nested tori, every ring linked with every other ring exactly once" title="Four dimensions, flattened to three, flattened again to your screen.">
 </p>
 
-**The Hopf fibration.** Each ring is a single point of an ordinary sphere, lifted into four dimensions and projected back down. No two rings touch, and every pair is linked exactly once.
+**The Hopf fibration.** Every ring here started as one dot on an ordinary ball. Send the dots through four dimensions and back, and each one comes home as a ring. No two rings touch, and every pair is linked like a chain, exactly once.
 
 <table>
   <tr>
-    <td width="50%" valign="top"><img src="assets/math/lorenz.jpg" alt="Two runs of the Lorenz system that start one billionth apart: one pastel tube, then a pearl-white tube peeling away from it after the gold bead where they split" title="The butterfly is literal."><br><b>Two Lorenz runs, 10⁻⁹ apart.</b> Same equations, RK4 at dt = 0.002. They stay within one unit of each other until t ≈ 32.1 (the glowing bead), then go their own way.</td>
-    <td width="50%" valign="top"><img src="assets/math/knot.jpg" alt="The T(3,7) torus knot seen from above: a candy-coloured tube forming a seven-petal rosette" title="Can't untie it. That's proven."><br><b>The T(3,7) torus knot.</b> Three turns around the axis, seven through the hole. It crosses itself 14 times, and no drawing of it gets by with fewer.</td>
+    <td width="50%" valign="top"><img src="assets/math/lorenz.jpg" alt="Two runs of the Lorenz system that start one billionth apart: one pastel tube, then a pearl-white tube peeling away from it after the gold bead where they split" title="The butterfly is literal."><br><b>The butterfly effect.</b> Two weather models with the same rules, started a billionth apart. They fly as one until the glowing bead (t ≈ 32.1), then never agree again.</td>
+    <td width="50%" valign="top"><img src="assets/math/knot.jpg" alt="The T(3,7) torus knot seen from above: a candy-coloured tube forming a seven-petal rosette" title="Can't untie it. That's proven."><br><b>A knot nobody can untie.</b> Three laps round the middle, seven through the hole. It crosses itself 14 times, and there is a proof that you cannot draw it with fewer.</td>
   </tr>
 </table>
 
@@ -46,16 +73,16 @@ A GitHub Action redraws this every morning from real planet positions. Click it 
   <img src="assets/math/complex.jpg" width="100%" alt="A rainbow-coloured slab whose top surface is the graph of a complex function: two sharp spikes, three ringed wells, and colours that cycle around each of them" title="Two spikes, three holes, one theorem.">
 </p>
 
-**The landscape of f(z) = (z² − 1)(z − 2 − i)² / (z² + 2 + 2i).** Height is the size of f and colour is its angle. The two spikes are its poles and the wells are its zeros; the many-ringed well is a double zero, and every ring marks f doubling in size. Go once round the rim and the colours cycle exactly twice: 4 zeros minus 2 poles.
+**One formula as a landscape.** The formula is f(z) = (z² − 1)(z − 2 − i)² / (z² + 2 + 2i). Height is how big the answer is, colour is which way it points. Spikes are where it blows up, wells are where it hits zero. Walk once round the edge and the colours repeat exactly twice, because 4 zeros minus 2 spikes is 2.
 
 <table>
   <tr>
-    <td width="50%" valign="top"><img src="assets/math/klein.jpg" alt="A Klein bottle made of iridescent soap film floating in a starry sky, its neck curving back down through its own wall" title="Holds nothing. Perfectly."><br><b>A Klein bottle in soap film.</b> One surface and no inside: pour water in and it comes out on the outside. The neck only passes through the wall because three dimensions are too few to hold it.</td>
-    <td width="50%" valign="top"><img src="assets/math/menger.jpg" alt="A level-3 Menger sponge balanced on one corner, shaded from mint at the bottom to gold at the top, riddled with square holes at three sizes" title="Mostly holes, all of them on purpose."><br><b>A level-3 Menger sponge.</b> 8,000 cubes, with 11,683 cut away and 40.6% of the block left. Keep carving forever and the volume drops to zero while the surface area becomes infinite. It's 2.727-dimensional.</td>
+    <td width="50%" valign="top"><img src="assets/math/klein.jpg" alt="A Klein bottle made of iridescent soap film floating in a starry sky, its neck curving back down through its own wall" title="Holds nothing. Perfectly."><br><b>A bottle with no inside.</b> Pour water into a Klein bottle and it runs out over the outside, because they are the same side. The neck only cuts through the wall because it needs a fourth dimension to go round.</td>
+    <td width="50%" valign="top"><img src="assets/math/menger.jpg" alt="A level-3 Menger sponge balanced on one corner, shaded from mint at the bottom to gold at the top, riddled with square holes at three sizes" title="Mostly holes, all of them on purpose."><br><b>All surface, no sponge.</b> Cut the middle out of a cube, then out of every smaller cube. After three rounds 40.6% is left. Keep going forever and there is nothing left to weigh and endless wall to paint.</td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img src="assets/math/zodiac.jpg" alt="A gold armillary sphere around a glowing sun, with a blue zodiac band carrying the twelve sign glyphs" title="Astronomy and astrology, same ring."><br><b>A zodiac armillary.</b> The blue band is tilted 23.44° from the gold equator ring, the real tilt of Earth's axis. Twelve signs, 30° each, with the sun in the middle.</td>
-    <td width="50%" valign="top"><img src="assets/math/mobius.jpg" alt="A checkerboard twisted into a Möbius strip, with a file of pearl and gold pawns that stand upright at the front and hang upside down at the far side" title="Good luck castling."><br><b>Chess on a Möbius strip.</b> Eleven pawns march down one file of a 132-square board without crossing an edge, yet the far ones hang upside down. The board has one side and one edge.</td>
+    <td width="50%" valign="top"><img src="assets/math/zodiac.jpg" alt="A gold armillary sphere around a glowing sun, with a blue zodiac band carrying the twelve sign glyphs" title="Astronomy and astrology, same ring."><br><b>Why there are seasons.</b> Gold is Earth's equator, blue is the path of the Sun through the twelve signs. The gap between them is 23.44°, and that gap is summer and winter.</td>
+    <td width="50%" valign="top"><img src="assets/math/mobius.jpg" alt="A checkerboard twisted into a Möbius strip, with a file of pearl and gold pawns that stand upright at the front and hang upside down at the far side" title="Good luck castling."><br><b>Chess on a Möbius strip.</b> Eleven pawns walk straight ahead on a 132-square board and never cross an edge, yet the far ones hang upside down. The board has one side.</td>
   </tr>
 </table>
 
@@ -140,7 +167,7 @@ Positions were checked against PyEphem at 240 dates:
   </tr>
 </table>
 
-An interactive three.js tactical visualization with camera controls, replay analysis, route overlays and a cinematic Director Mode. Tactical values are modeled demo values, not official Halo telemetry. Low-key version: **I made the angles move, then made them explain themselves.** [Open V12 live](https://rawcdn.githack.com/windingsky9-droid/Ssushhii/577dedc7c30d6bafe16ef8f09178a832e075afe0/showcase/SUSHIR_HALO_TACTICAL_COMMAND_CENTER_V12_CINEMATIC_OPERATIONS.html) · [Source](https://github.com/windingsky9-droid/Ssushhii/tree/main/showcase)
+An interactive three.js tactical visualization with camera controls, replay analysis, route overlays and a cinematic Director Mode. Tactical values are modeled demo values, not official Halo telemetry. [Open V12 live](https://rawcdn.githack.com/windingsky9-droid/Ssushhii/577dedc7c30d6bafe16ef8f09178a832e075afe0/showcase/SUSHIR_HALO_TACTICAL_COMMAND_CENTER_V12_CINEMATIC_OPERATIONS.html) · [Source](https://github.com/windingsky9-droid/Ssushhii/tree/main/showcase)
 
 ### Duo Display, path-traced in Blender
 
@@ -285,7 +312,9 @@ retrograde = speed < 0   # the planet looks like it's moving backwards
 ```
 <sub>From <a href="scripts/sky_today.py">scripts/sky_today.py</a></sub>
 
-## Chess
+## What I play
+
+### Chess
 
 <a href="https://www.chess.com/member/WindingSkyy">
   <img src="assets/chess.svg" width="100%" alt="Chess card for WindingSkyy on chess.com: rapid rating with a sparkline, win record, win rates as white and as black, the last ten results and go-to openings with win rates" title="The rating goes up. Slowly. Like a planet.">
@@ -303,6 +332,19 @@ What Stockfish 16 found when it graded 1,987 of my games:
 | Lost positions saved | 27% (279 of 1,026) |
 | Piece I hang most | the knight, 515 times |
 
+### Arma Reforger
+
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/mortar-phone.svg">
+  <img src="assets/mortar.svg" width="100%" alt="Four shells leave a mortar at the same speed. At 45 degrees the shell goes farthest. At 60 degrees it covers 87 percent of that, at 75 degrees half, at 85 degrees 17 percent. The closest one lands last.">
+</picture>
+
+Its island, Everon, is 51 km² with nowhere good to stand. The maths behind the mortars is simple and backwards: the tube only points between 45° and 85°, so to hit something **closer** you aim **higher**.
+
+Army sights count in mils, 6,400 to a circle, because one mil is about one metre wide at one kilometre. A truck two metres wide that covers one mil is two kilometres away.
+
+<sub>The curves leave out air drag, so read them as the idea and not as a range table. The 45° to 85° is the real M252 (800 to 1,515 mils in the US Army manual), island size from the <a href="https://store.steampowered.com/app/1874880/Arma_Reforger/">Steam page</a>.</sub>
+
 ## What I can help with
 
 - Diagnose small Flask and REST endpoint issues.
@@ -317,4 +359,4 @@ What Stockfish 16 found when it graded 1,987 of my games:
 
 Small Flask/API fixes can start at **$40 USD**, subject to confirming the exact issue and scope first.
 
-<sub>This profile redraws its sky, chess card and work board every morning. The scripts live in <a href="scripts">scripts/</a>, and the header is a real three.js scene rendered frame by frame.</sub>
+<sub>This profile redraws its sky, chess card and work board every morning. The scripts live in <a href="scripts">scripts/</a>, and the header is a Blender scene, path-traced frame by frame.</sub>
