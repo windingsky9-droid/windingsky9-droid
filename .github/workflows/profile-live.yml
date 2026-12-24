@@ -1,6 +1,6 @@
 name: Redraw the live profile cards
 
-# Every morning: today's sky, today's puzzle, the chess card and the work board.
+# Every morning: today's sky, today's puzzle, the chess card, the work board and the GitHub orrery.
 on:
   schedule:
     - cron: "23 7 * * *"
@@ -43,13 +43,19 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         continue-on-error: true
 
+      - name: Re-bake the GitHub orrery
+        run: python scripts/github_orrery.py
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        continue-on-error: true
+
       - name: Commit the new cards
         run: |
-          git add assets/sky-today.svg assets/puzzle-today.svg assets/chess.svg assets/board.svg
+          git add assets/sky-today.svg assets/puzzle-today.svg assets/chess.svg assets/board.svg play/github.html
           if git diff --cached --quiet; then echo "Nothing changed"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Redraw today's sky, puzzle, chess card and work board"
+          git commit -m "Redraw today's sky, puzzle, chess card, work board and orrery"
           for i in 1 2 3 4; do
             git pull --rebase origin main && git push && exit 0
             sleep $((i * 5))
