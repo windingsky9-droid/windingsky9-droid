@@ -377,7 +377,7 @@ elif A.shot == "sprites":
     v = v - v.mean(0)
     for i in range(24):  # one full tumble, twelve poses to a row
         ob = bk.mesh(f"Petal{i}", v, f, pink, colours=c)
-        ob.location, ob.scale, ob.rotation_euler = (-5.5 + i % 12, -2, -1.5 - 1.5 * (i // 12)), (1.15,) * 3, (TAU * i / 24, .5 * math.sin(TAU * i / 24), TAU * i / 24 + .6)
+        ob.location, ob.scale, ob.rotation_euler = (-5.28 + .96 * (i % 12), -2, -1.5 - 1.5 * (i // 12)), (1.02,) * 3, (TAU * i / 24, .5 * math.sin(TAU * i / 24), TAU * i / 24 + .6)
     bk.area((-13, -24, 13), 5200, hexc("#c3ccff"), 5, (0, 0, 0))
     bk.area((12, -22, 6), 3200, hexc("#ff9fcf"), 6, (0, 0, 0))
 else:

@@ -10,10 +10,10 @@ import math
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage as nd
 
-from gothic_comp import Portrait, arr, blur, compose, load, screen
+from gothic_comp import Portrait, arr, blur, compose, load, screen, tuck
 
 TAU = 2 * math.pi
 VIEW = {"wide": (0, 0, 26, 12.4), "phone": (0, 1.1, 13.2, 17.6)}
@@ -26,6 +26,9 @@ ap.add_argument("--crop", type=float, default=1.0)
 ap.add_argument("--rays", type=float, default=.24)
 ap.add_argument("--width", type=int, default=1920)
 ap.add_argument("--frames", type=int, default=72)
+ap.add_argument("--tuck", type=float, nargs="*", default=(), help="x y size turn, for each extra rose")
+ap.add_argument("--font")
+ap.add_argument("--say", nargs=4, action="append", default=[], metavar=("X", "Y", "SIZE", "TEXT"), help="a line of lettering: share of width, of height, of width")
 ap.add_argument("--only", type=int, nargs="*", help="just these frames, for a look")
 A = ap.parse_args()
 cx, cz, vw, vh = VIEW[A.shot]
@@ -41,6 +44,8 @@ def px(x, z, y=0.0):
 
 
 back, front = load(A.back, (W, H)), load(A.front, (W, H), True)
+if len(A.tuck):
+    front = tuck(front, A.sprites, np.reshape(A.tuck, (-1, 4)))
 who = Portrait(A.person, W, H, A.place, A.anchor, A.crop)
 eye = px(0, 0)
 kw = dict(rays=A.rays, eye=(eye[0] / W, eye[1] / H), grain=0)
@@ -55,7 +60,8 @@ lights = []
 for i in range(12):
     d = np.abs((ang - (TAU / 4 - i * TAU / 12) + math.pi) % TAU - math.pi)
     m = np.clip((.262 - d) / .03, 0, 1) * np.clip((rad - 1.72) / .12, 0, 1) * np.clip((4.55 - rad) / .12, 0, 1)
-    lit = back * (1 + 1.25 * m[..., None])
+    pure = (back / np.maximum(back.max(-1, keepdims=True), 1e-3)) ** 2.4                         # pale glass gets more of its own colour, not white
+    lit = back * (1 + .85 * m[..., None] * pure)
     lights.append((compose(lit, who, front, **kw) - base).astype(np.float16))
 
 
@@ -79,7 +85,7 @@ print("flames", len(flames))
 def candles(out, f):
     for x, y0, y1, w, h, waves in flames:
         q = sum(a * math.sin(TAU * k * f / N + p) for k, p, a in waves)                      # -1 .. 1, closes on itself
-        m = int(h * .9)                                                                      # the flame stretches from its foot
+        m = int(h * .34)                                                                     # the flame stretches from its foot
         a0, a1, b0, b1 = max(0, int(y0 - m)), min(H, int(y1 + 2)), max(0, int(x - w * 1.6)), min(W, int(x + w * 1.6) + 1)
         if a1 - a0 > 4 and b1 - b0 > 4:
             patch = out[a0:a1, b0:b1]
@@ -88,7 +94,7 @@ def candles(out, f):
             up = np.maximum(foot - yy, 0)
             src = np.where(yy < foot, foot - up / st, yy)
             new = np.stack([nd.map_coordinates(patch[..., c], [src, xx - lean * up], order=1, mode="nearest") for c in range(3)], -1)
-            e = np.minimum(np.minimum(xx, xx[:, ::-1]) / (w * .5), np.minimum(yy / (h * .3), 1)).clip(0, 1)[..., None]
+            e = (np.clip((w * .72 + 1.5 - np.abs(xx + b0 - x - lean * up)) / (w * .22 + .5), 0, 1) * np.clip((foot + 2 - yy) / 2, 0, 1) * np.clip(yy / (h * .1), 0, 1))[..., None]
             patch[:] = patch * (1 - e * vis(x, y1)) + new * e * vis(x, y1)
         r = int(h * 4.2)
         a0, a1, b0, b1 = max(0, int(y0 - r)), min(H, int(y1 + r)), max(0, int(x - r)), min(W, int(x + r))
@@ -225,8 +231,9 @@ sheet = arr(Image.open(A.sprites).convert("RGBA"))
 su = sheet.shape[1] / 12
 poses = []
 for i in range(24):
-    x, y = (6 - 5.5 + i % 12) * su, (4 + 1.5 + 1.5 * (i // 12)) * su
-    s = sheet[int(y - .5 * su):int(y + .5 * su), int(x - .5 * su):int(x + .5 * su)]
+    x, y = (6 - 5.28 + .96 * (i % 12)) * su, (4 + 1.5 + 1.5 * (i // 12)) * su
+    s = sheet[int(y - .5 * su):int(y + .5 * su), int(x - .5 * su):int(x + .5 * su)].copy()
+    s[..., :3] = np.clip(s[..., :3] * 1.3, 0, 1)
     poses.append(s)
 petals = []
 for i in range(30 if A.shot == "wide" else 24):
@@ -263,6 +270,20 @@ def fall(out, f, inside):
         out[y0:y1, x0:x1] = out[y0:y1, x0:x1] * (1 - p[..., 3:] * m) + p[..., :3] * m * dim
 
 
+words = np.zeros((H, W, 1), np.float32)
+for x, y, size, text in A.say:
+    im = Image.new("L", (W * 2, H * 2))
+    ImageDraw.Draw(im).text((float(x) * W * 2, float(y) * H * 2), text, 255, ImageFont.truetype(A.font, round(float(size) * W * 2)), anchor="mm")
+    words = np.maximum(words, arr(im.resize((W, H), Image.LANCZOS))[..., None])
+halo, under = blur(words, W / 160), blur(words, W / 520)
+
+
+def say(out):
+    out *= 1 - .75 * np.clip(under * 2.2, 0, 1)
+    out[:] = screen(out, halo * np.array([1.0, .22, .55], np.float32) * .9)
+    out[:] = out * (1 - words) + np.array([1.0, .93, .90], np.float32) * words
+
+
 Path(A.out).mkdir(parents=True, exist_ok=True)
 for f in (A.only if A.only is not None else range(N)):
     out = base.copy()
@@ -276,6 +297,8 @@ for f in (A.only if A.only is not None else range(N)):
     blink(out, f)
     fall(out, f, True)
     shimmer(out, f)
+    if A.say:
+        say(out)
     fall(out, f, False)
     Image.fromarray((np.clip(out, 0, 1) * 255 + .5).astype(np.uint8)).save(f"{A.out}/{f:03d}.png", compress_level=1)
 print("wrote", A.out, W, H, N)
