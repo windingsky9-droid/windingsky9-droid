@@ -1,8 +1,9 @@
-"""The twelve doors on my profile: a picture in a gothic arch, its light from the zodiac window, a rose and its name.
+"""The twelve doors on my profile: a picture in a tall gothic arch, its light from the zodiac window, roses and its name.
 
-    python scripts/door_cards.py --window back.png --sprites sprites.png --font PirataOne.ttf --out assets/doors
+    python scripts/door_cards.py --window back.png --sprites sprites.png --font PirataOne.ttf --fresh DIR --out assets/doors
 
---window is the chapel picture from gothic_scene.py (--shot wide, without the lettering): the lights are cut out of the render.
+--window is the chapel picture from gothic_scene.py (--shot wide): the lights are cut out of the render.
+--fresh is a folder with new screenshots (battle.png, arena.png, lab.png, planet.png); the other pictures are in assets/.
 Lettering: Pirata One (SIL Open Font License).
 """
 import argparse
@@ -14,18 +15,19 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ap = argparse.ArgumentParser()
-for k in ("window", "sprites", "font", "out"):
+for k in ("window", "sprites", "font", "fresh", "out"):
     ap.add_argument("--" + k, required=True)
 A = ap.parse_args()
-DOORS = [  # in the order of the signs: file, name on the door, picture, which part of it (left, top, right, bottom, 0..1)
-    ("battle", "Watch a battle", "play/hub/battle.webp", (0, 0, .86, 1)), ("sky-wheel", "Sky Wheel", "assets/gallery/sky-wheel-today.jpg", (.09, .10, .62, .84)),
-    ("arena", "Chess Arena", "play/hub/arena.webp", (.09, 0, .67, 1)), ("room", "My room", "assets/sushis-room.jpg", (.17, .06, .82, .98)),
-    ("studio", "3D Studio", "assets/gallery/studio-portfolio.jpg", (.49, .16, .97, .92)), ("lab", "Systems Lab", "play/hub/lab.webp", (0, .06, .82, .86)),
-    ("market", "Market", "assets/gallery/market-observatory.jpg", (.49, .16, .97, .92)), ("erebus", "Erebus", "assets/gallery/observatory-erebus.jpg", (.2, .08, .82, 1)),
-    ("halo", "Halo tactics", "assets/gallery/halo-v12-director.jpg", (.18, .18, .72, 1)), ("orrery", "GitHub orrery", "assets/github-orrery.jpg", (.16, .04, .84, 1)),
-    ("observatory", "Observatory", "assets/gallery/observatory-solar-system.jpg", (.12, .02, .88, 1)), ("winding-sky", "Winding Sky", "play/hub/planet.webp", (.30, 0, 1, .98))]
-W, H, Q = 640, 640, 2                                             # drawn twice as big, then made smaller
-TOP, SPRING, FOOT, L, R = 62, 408, 566, 44, 596
+G = "assets/gallery/"
+DOORS = [  # in the order of the signs: file, name on the door, picture, which part of it (left, top, right, bottom; past 0..1 its edge is repeated), brighter by
+    ("battle", "Watch/a battle", "battle.png", (.29, 0, .77, 1), 1.15), ("sky-wheel", "Sky/Wheel", G + "sky-wheel-today.jpg", (.09, .02, .63, .98), .97),
+    ("arena", "Chess/Arena", "arena.png", (.04, .09, .99, 1), 1.0), ("room", "My/room", "assets/sushis-room.jpg", (.13, -.10, .87, 1.18), 1.12),
+    ("studio", "3D/Studio", G + "studio-portfolio.jpg", (.49, .0, .97, .92), 1.5), ("lab", "Systems/Lab", "lab.png", (-.20, .04, 1.0, 1.2), 1.12),
+    ("market", "Market/desk", G + "market-observatory.jpg", (.49, .02, .97, .94), 1.7), ("erebus", "Erebus/", G + "observatory-erebus.jpg", (.27, .0, .75, 1), 1.12),
+    ("halo", "Halo/tactics", G + "halo-v12-director.jpg", (.20, .02, .66, 1), 1.2), ("orrery", "GitHub/orrery", "assets/github-orrery.jpg", (.33, .0, .81, 1), 1.12),
+    ("observatory", "Obser-/vatory", G + "observatory-solar-system.jpg", (.28, 0, .76, 1), 1.0), ("winding-sky", "Winding/Sky", "planet.png", (.26, 0, 1, .78), 1.08)]
+W, H, Q = 640, 800, 2                                             # drawn twice as big, then made smaller
+TOP, SPRING, FOOT, L, R = 74, 452, 726, 44, 596
 
 
 def arch(grow=0.0):
@@ -72,41 +74,50 @@ m = Image.new("L", red.size)                                      # one red rose
 ImageDraw.Draw(m).ellipse((4, 4, red.width - 4, red.height - 4), fill=255)
 red.putalpha(Image.fromarray(np.minimum(np.asarray(red.getchannel("A")), np.asarray(m.filter(ImageFilter.GaussianBlur(3))))))
 os.makedirs(A.out, exist_ok=True)
-for i, (slug, name, pic, keep) in enumerate(DOORS):
+for i, (slug, name, pic, keep, gain) in enumerate(DOORS):
     card = Image.new("RGBA", (W * Q, H * Q))
     card.paste((24, 8, 24, 255), (0, 0), mask(19))
     card.paste(gold, (0, 0), mask(15))
     card.paste((36, 12, 32, 255), (0, 0), mask(2.5))
     box = ((R - L) * Q, (FOOT - TOP) * Q)
-    src = Image.open(os.path.join(ROOT, pic)).convert("RGB")
-    src = src.crop([round(v * (src.width, src.height)[k % 2]) for k, v in enumerate(keep)])
-    im = ImageOps.fit(src, box, Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.4, 60, 2)).convert("RGBA")
+    src = Image.open(os.path.join(ROOT if "/" in pic else A.fresh, pic)).convert("RGB")
+    cut = [round(v * (src.width, src.height)[k % 2]) for k, v in enumerate(keep)]
+    pad = [max(0, -cut[0]), max(0, -cut[1]), max(0, cut[2] - src.width), max(0, cut[3] - src.height)]
+    a = np.pad(np.asarray(src), ((pad[1], pad[3]), (pad[0], pad[2]), (0, 0)), mode="edge")
+    src = Image.fromarray(a).crop((cut[0] + pad[0], cut[1] + pad[1], cut[2] + pad[0], cut[3] + pad[1]))
+    im = light(ImageOps.fit(src, box, Image.LANCZOS).filter(ImageFilter.UnsharpMask(1.6, 70, 2)), gain).convert("RGBA")
     y = np.linspace(0, 1, box[1], dtype=np.float32)[:, None]
-    shade = np.clip((y - .60) / .24, 0, 1) ** 1.2 * .93 + np.clip(.22 - y, 0, 1) * 1.6
+    shade = np.clip((y - .50) / .26, 0, 1) ** 1.3 * .90 + np.clip(.16 - y, 0, 1) * 1.2
     dark = Image.fromarray((np.repeat(np.clip(shade, 0, 1), box[0], 1) * 255).astype(np.uint8))
     im.paste((30, 8, 28), (0, 0), dark)
     full = Image.new("RGBA", card.size)
     full.paste(im, (L * Q, TOP * Q))
     card.paste(full, (0, 0), mask(0))
-    # the name
-    d, size = ImageDraw.Draw(card), 78 * Q
-    while (f := ImageFont.truetype(A.font, size)).getlength(name) > (R - L - 96) * Q:
+    inner = np.asarray(mask(0).filter(ImageFilter.GaussianBlur(9 * Q)), np.float32) / 255      # the wall is thick: the picture sits a little deeper
+    edge = Image.fromarray((np.clip((1 - inner) * 1.5, 0, .8) * np.asarray(mask(0))).astype(np.uint8))
+    card.paste((18, 4, 20), (0, 0), edge)
+    # the name, on two lines
+    d, size, words = ImageDraw.Draw(card), 132 * Q, [w for w in name.split("/") if w]
+    while max((f := ImageFont.truetype(A.font, size)).getlength(w) for w in words) > (R - L - 74) * Q:
         size -= 2
-    at = (W * Q / 2, (FOOT - 46) * Q)
+    step = size * .80
+    spots = [((W * Q / 2, (FOOT - 34) * Q - step * (len(words) - 1 - k)), w) for k, w in enumerate(words)]
     glow = Image.new("L", card.size)
-    ImageDraw.Draw(glow).text(at, name, 255, f, anchor="mm")
-    for r, c, k in ((16 * Q, (255, 60, 140), 1.5), (4 * Q, (255, 90, 160), 1.1)):
+    for at, w in spots:
+        ImageDraw.Draw(glow).text(at, w, 255, f, anchor="ms")
+    for r, c, k in ((20 * Q, (255, 50, 140), 1.5), (5 * Q, (255, 90, 160), 1.1)):
         g = glow.filter(ImageFilter.GaussianBlur(r / 2)).point(lambda v, k=k: min(255, int(v * k)))
         card.paste(c, (0, 0), Image.fromarray(np.minimum(np.asarray(g), np.asarray(mask(0)))))
-    d.text(at, name, (255, 246, 240), f, anchor="mm")
+    for at, w in spots:
+        d.text(at, w, (255, 246, 240), f, anchor="ms")
     # its light, cut out of the render
     a = math.tau / 4 - i * math.tau / 12
     x, z, rr = 3.5 * math.cos(a), 3.5 * math.sin(a), .70
     c = win.crop([round(v) for v in ((13 + x - rr) * u, (6.2 - z - rr) * u, (13 + x + rr) * u, (6.2 - z + rr) * u)])
-    s = 124 * Q
+    s = 138 * Q
     c = light(c.resize((s, s), Image.LANCZOS).filter(ImageFilter.UnsharpMask(2, 70, 2)), 1.12)
-    cx, cy = W * Q // 2, 70 * Q
-    for r, fill in ((67, (24, 8, 24)), (64, None)):
+    cx, cy = W * Q // 2, 78 * Q
+    for r, fill in ((74, (24, 8, 24)), (71, None)):
         ring = Image.new("L", card.size)
         ImageDraw.Draw(ring).ellipse((cx - r * Q, cy - r * Q, cx + r * Q, cy + r * Q), fill=255)
         card.paste(gold if fill is None else fill, (0, 0), ring)
@@ -114,7 +125,7 @@ for i, (slug, name, pic, keep) in enumerate(DOORS):
     ImageDraw.Draw(ring).ellipse((5 * Q, 5 * Q, s - 5 * Q, s - 5 * Q), fill=255)
     card.paste(c, (cx - s // 2, cy - s // 2), ring)
     # roses at the foot
-    for pic_, px, py, sz, spin in ((red, 52, 566, 104, 30 * i), (rose, 112, 590, 76, 47 * i + 20), (rose, 588, 568, 98, 64 * i + 100), (red, 532, 592, 72, 25 * i + 200)):
+    for pic_, px, py, sz, spin in ((red, 54, 724, 108, 30 * i), (rose, 118, 748, 82, 47 * i + 20), (rose, 586, 724, 104, 64 * i + 100), (red, 526, 750, 78, 25 * i + 200)):
         r = light(pic_.rotate(spin, Image.BICUBIC).resize((sz * Q,) * 2, Image.LANCZOS), 1.45)
         sh = Image.new("RGBA", r.size, (20, 4, 16, 0))
         sh.putalpha(r.getchannel("A").filter(ImageFilter.GaussianBlur(5 * Q)).point(lambda v: v // 2))
