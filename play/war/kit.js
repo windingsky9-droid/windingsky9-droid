@@ -8,8 +8,8 @@ export const PI = Math.PI, HP = PI / 2, TAU = PI * 2;
 const lerp = (a, b, t) => a + (b - a) * t;
 
 /* Material slots. A unit stores a slot number per vertex, and the army's palette says what that slot looks like. */
-export const SK = 0, CA = 1, CB = 2, MA = 3, MB = 4, LE = 5, DK = 6, WD = 7, G1 = 8, G2 = 9, ST = 10, PL = 11, GL = 12, BT = 13, BR = 14, HD = 15, TM = 16, FR = 17, HR = 18;
-export const SLOTS = 19;
+export const SK = 0, CA = 1, CB = 2, MA = 3, MB = 4, LE = 5, DK = 6, WD = 7, G1 = 8, G2 = 9, ST = 10, PL = 11, GL = 12, BT = 13, BR = 14, HD = 15, TM = 16, FR = 17, HR = 18, LP = 19, EY = 20;
+export const SLOTS = 21;
 export const BASE_H = 0.07;
 
 /* ---------- primitives (built once, reused everywhere) ---------- */
@@ -31,11 +31,11 @@ export const poly = (pts, d, bev = 0.006) => once('p' + d + ',' + bev + pts.join
 export const tube = (pts, r, seg = 16, w = 6) => once('u' + r + ',' + seg + pts.join(), () => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), seg, r, w));
 
 /* A hanging sheet: capes, robes' backs, banners. It narrows at the shoulders, falls backwards and folds. */
-export const drape = (w0, w1, h, back, folds = 4, wrap = 0.06, nx = 16, ny = 9) => once(`d${[w0, w1, h, back, folds, wrap, nx, ny]}`, () => {
+export const drape = (w0, w1, h, back, folds = 4, wrap = 0.06, nx = 34, ny = 16) => once(`d${[w0, w1, h, back, folds, wrap, nx, ny]}`, () => {
   const g = new THREE.PlaneGeometry(1, 1, nx, ny), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {
     const u = p.getX(i) + .5, t = .5 - p.getY(i), w = lerp(w0, w1, Math.pow(t, .8)), c = u - .5;
-    p.setXYZ(i, c * w, -t * h, -back * Math.pow(t, 1.25) + c * c * 4 * wrap * (1 - t * .5) + Math.sin(u * folds * TAU) * .016 * (.25 + t));
+    p.setXYZ(i, c * w, -t * h, -back * Math.pow(t, 1.25) + c * c * 4 * wrap * (1 - t * .5) + (Math.sin(u * folds * TAU) * .016 + Math.sin(u * (folds * 2 + 1) * TAU + t * 2.2) * .006 + Math.sin(u * 3 * TAU + 1.3 + t) * .007) * (.2 + t * 1.15));
   }
   g.computeVertexNormals(); return g });
 export const flag = (w, h, nx = 14, ny = 6) => once(`f${w},${h}`, () => {
@@ -113,7 +113,7 @@ export class Sculpt {
 }
 
 /* ---------- the shared shader: palette lookup, wear, weave, holograms and burning away ---------- */
-export const TIME = { value: 0 };
+export const TIME = { value: 0 }, DETAIL = { on: true };
 const NOISE = `float h31(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float fbm(vec3 p){return vn(p)*.55+vn(p*2.13+7.)*.3+vn(p*4.31+3.)*.15;}`;
@@ -133,10 +133,16 @@ export function unitMaterial(pal) {
         else if(pM.w==3.){float vv=fbm(vObj*5.+fbm(vObj*9.)*2.);tint=mix(pC.rgb,pC.rgb*.55,smoothstep(.06,.0,abs(vv-.5))*.7);}
         else if(pM.w==4.){float gr=fbm(vec3(vObj.x*34.,vObj.y*6.,vObj.z*34.)+uSeed);tint=pC.rgb*(.66+.66*gr);}
         else if(pM.w==5.){tint=pC.rgb*(.78+.4*fbm(vec3(vObj.x*60.,vObj.y*22.,vObj.z*60.)));}
+        else if(pM.w==6.){float bl=vn(vObj*46.+uSeed);tint=pC.rgb*(.93+.12*nz)*mix(vec3(1.),vec3(1.10,.90,.86),bl*.55);}
+        float mud=smoothstep(.34,.05,vObj.y)*smoothstep(.30,.62,nz+.12*vn(vObj*9.+uSeed));tint=mix(tint,vec3(.34,.27,.19),mud*(pM.z>.5?0.:.42)*step(sl==13||sl==14||sl==16?1.:0.,.5));
         diffuseColor.rgb=tint;`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=clamp(pM.y+(nz-.5)*.32,.05,1.);')
-      .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=pM.x;')
+      .replace('#include <roughnessmap_fragment>', 'float scr=pM.x>.5?vn(vec3(vObj.x*260.,vObj.y*17.,vObj.z*260.)+uSeed):.5;float roughnessFactor=clamp(pM.y+(nz-.5)*.32+(scr-.5)*.22+mud*.3,.05,1.);')
+      .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=pM.x*(1.-mud*.6);')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        #ifdef WAR_DETAIL
+        {float px=length(fwidth(vObj)),fd=1.-smoothstep(.0016,.0075,px);if(fd>.01){vec3 q=vObj;float wv=1.-smoothstep(.0007,.0026,px);float hh=pM.x>.5?fbm(q*34.+uSeed)*.0009+scr*.00035*wv:pM.w==1.?(sin(q.x*300.)*sin(q.y*300.+q.z*300.))*.00020*wv+fbm(vec3(q.x*20.,q.y*7.,q.z*20.)+uSeed)*.0046:pM.w==5.?vn(vec3(q.x*190.,q.y*52.,q.z*190.))*.0013:pM.w==6.?vn(q*170.)*.00042+fbm(q*30.)*.0011:fbm(q*52.)*.0013;
+        vec3 vp=-vViewPosition,sx=dFdx(vp),sy2=dFdy(vp),r1=cross(sy2,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 gr=sign(dt)*(dFdx(hh)*r1+dFdy(hh)*r2);normal=normalize(abs(dt)*normal-gr*fd);}}
+        #endif
         float cv=smoothstep(25.,150.,length(fwidth(normal))/max(length(fwidth(vViewPosition)),1e-5));diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*1.45+.06,cv*.7*metalnessFactor);roughnessFactor=mix(roughnessFactor,.24,cv*.5*metalnessFactor);diffuseColor.rgb*=mix(1.,.55+.45*vAux.z,.8);`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         float fr=pow(1.-saturate(abs(dot(normal,normalize(vViewPosition)))),2.4);
@@ -145,7 +151,7 @@ export function unitMaterial(pal) {
         totalEmissiveRadiance+=uRim*fr*.22*(.4+.6*vAux.z);totalEmissiveRadiance+=uSelC*uSel*(.05+fr*1.1);totalEmissiveRadiance+=vec3(1.,.82,.55)*uFlash*1.4;
         if(uDis>0.)totalEmissiveRadiance+=uEdge*smoothstep(.10,0.,dn-cut)*3.6;`)
       .replace('#include <aomap_fragment>', 'reflectedLight.indirectDiffuse*=vAux.z;reflectedLight.indirectSpecular*=mix(.25,1.,vAux.z);reflectedLight.directDiffuse*=mix(.72,1.,vAux.z);') };
-  m.customProgramCacheKey = () => 'war-unit'; return m }
+  if (DETAIL.on) m.defines.WAR_DETAIL = 1; m.customProgramCacheKey = () => 'war-unit' + DETAIL.on; return m }
 
 /* A living copy of a model: its own bones and its own uniforms, sharing geometry and program. */
 export function spawn(model, pal) {
@@ -167,30 +173,51 @@ export function base(S, tier = 0) { S.on('root'); S.k = 1;
    Modelled one unit tall and scaled by k. They face +z. Hands work in "grip space": inside grip() the weapon's
    barrel or thrust runs along +z and its blade or pole along +y, once the elbow is bent. */
 const PEL = [[0, -.07], [.06, -.066], [.092, -.02], [.09, .04], [.08, .09], [0, .095]], TOR = [[0, -.03], [.078, -.03], [.083, .005], [.098, .06], [.116, .12], [.118, .16], [.1, .198], [.06, .222], [.038, .24], [0, .245]];
-/* WHO.f picks the figure: 0 a man, 1 to 3 a woman with a ponytail, a braid or loose hair. WHO.n counts the people built. */
-export const WHO = { f: 0, n: 0 };
+/* ---------- sculpted people ----------
+   WHO.f picks the figure: 0 a man, 1 to 3 a woman with a ponytail, a braid or loose hair. WHO.m picks a man's beard. WHO.n counts the people built. */
+export const WHO = { f: 0, m: 0, n: 0 };
 const PELF = [[0, -.07], [.064, -.066], [.098, -.022], [.092, .032], [.072, .09], [0, .095]], TORF = [[0, -.03], [.072, -.03], [.069, .008], [.078, .05], [.102, .10], [.109, .14], [.094, .19], [.054, .222], [.034, .24], [0, .245]];
-const tresses = (S, f) => { S.on('head').a(HR, sph(.0665, 14, 10), [0, .097, -.011], [0, 0, 0], [.96, .98, 1.02]).two(HR, sph(.024, 8, 6), [.05, .088, .024], [0, 0, 0], [.55, 1.35, .8]);
-  if (f === 1) { S.a(CA, tor(.016, .006, TAU, 10, 5), [0, .128, -.076], [.5, 0, 0]); for (let i = 0; i < 8; i++) S.a(HR, sph(1, 8, 6), [0, .125 - i * .034, -.088 - Math.sin(i * .42) * .03], [0, 0, 0], [.026 - i * .0021, .028, .023 - i * .0018], .05 + i * i * .012) }
-  else if (f === 2) for (let i = 0; i < 9; i++) S.a(HR, sph(1, 8, 6), [(i % 2 ? .007 : -.007) + .03, .045 - i * .027, -.052 + Math.min(i, 3) * .004 + i * .012], [0, 0, i % 2 ? .5 : -.5], [.0215 - i * .0012, .019, .019], .02 + i * .010).a(MB, tor(.013, .004, TAU, 8, 4), [.03, -.185, .06], [HP, 0, 0]);
-  else S.a(HR, sph(.066, 14, 10), [0, .045, -.03], [0, 0, 0], [1.02, 1.35, .74]).two(HR, sph(.03, 8, 6), [.052, .03, .0], [0, 0, 0], [.6, 1.7, .9]).a(HR, sph(.058, 12, 8), [0, -.02, -.046], [0, 0, 0], [1.05, 1.1, .5], .06) };
+const g2 = (x, w) => Math.exp(-(x * x) / (w * w)), sst = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x) };
+/* a grid of points wrapped into a surface; keep() can cut a shape out of it, such as a hairline */
+const wrapGrid = (nu, nv, f, keep) => { const P = [], I = [], id = (i, j) => j * (nu + 1) + i, ok = []; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { const p = f(i / nu, j / nv); P.push(...p); ok.push(!keep || keep(p)) } for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = id(i, j), b = id(i + 1, j), c = id(i, j + 1), d = id(i + 1, j + 1); if (ok[a] && ok[b] && ok[c]) I.push(a, b, c); if (ok[b] && ok[d] && ok[c]) I.push(b, d, c) } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setIndex(I); g.computeVertexNormals(); return g };
+/* a head: an egg with brow, eye sockets, nose, cheekbones, mouth and chin pushed in and out of it. u runs round from the back, denser at the face */
+const face = (u, v, F, k = 1) => { u = u * 2 - 1; const th = Math.sign(u) * Math.pow(Math.abs(u), 1.5) * PI, ph = (v - .5) * PI, sy = Math.sin(ph), cy = Math.cos(ph), cx = Math.sin(th) * cy, cz = Math.cos(th) * cy; let x = cx * (F ? .0535 : .0565) * k, y = sy * .069 * k, z = cz * .0625 * k; const low = sst(0, 1, -sy), fr = Math.max(0, cz), ax = Math.abs(x);
+  x *= 1 + (F ? -.07 : .09) * g2(sy + .6, .3); if (z > 0) z += fr * low * .009; else z *= 1 - .34 * low; y -= fr * low * .007; if (cz > .15) { z += (F ? .0018 : .0048) * g2(y - .0165, .0075) * sst(.045, .018, ax); z -= .0105 * g2(ax - .0208, .0108) * g2(y - .003, .0080); const t = Math.min(1, Math.max(0, (.012 - y) / .0285)), h = y > .012 ? .0038 * g2(y - .012, .007) : y < -.0165 ? .0168 * g2(y + .0165, .0044) : lerp(.0038, .0168, Math.pow(t, 1.15)); z += h * (F ? .8 : 1) * g2(x, lerp(.0050, .0080, t)); const ch = g2(ax - .032, .012) * g2(y + .009, .011); z += .0032 * ch; x += Math.sign(x) * .0018 * ch; z += .0038 * g2(x, .019) * g2(y + .032, .012); z += (F ? .003 : .0058) * g2(x, .015) * g2(y + .06, .012); if (!F) z -= .0026 * g2(ax - .035, .011) * g2(y + .031, .014) } return [x, y, z] };
+export const headGeo = F => once('head' + F, () => wrapGrid(38, 30, (u, v) => face(u, v, F)));
+const hairline = p => p[2] > .012 ? p[1] > .034 + Math.abs(p[0]) * .06 : p[2] > -.012 ? p[1] > .006 : p[1] > -.036;
+export const hairGeo = (F, k = 1.055) => once('hair' + F + k, () => wrapGrid(40, 30, (u, v) => { const p = face(u, v, 1, k), w = 1 + .018 * Math.sin(u * 150 + v * 9) + .02 * Math.sin(u * 61); return [p[0] * w, p[1] * (p[1] > 0 ? 1.03 : 1), (p[2] > 0 ? Math.min(p[2], .064) : p[2] * 1.05) * w] }, hairline));
+export const beardGeo = full => once('beard' + full, () => wrapGrid(44, 34, (u, v) => { const p = face(u, v, 0, 1.03), d = sst(-.018, -.06, p[1]), w = 1 + .02 * Math.sin(u * 170); return [p[0] * w, p[1] - d * (full ? .020 : .003), p[2] * w + d * (full ? .010 : .004)] }, p => p[2] > -.004 && p[1] < -.018 - (Math.abs(p[0]) < .019 ? .020 : 0) + Math.max(0, Math.abs(p[0]) - .034) * 1.6 && !(Math.abs(p[0]) < .0155 && p[1] > -.0455)));
+/* limbs are rings: height, half width, half depth, and how far the ring sits off the bone */
+export const limb = (R, n = 14) => once('limb' + n + R.join(), () => { const g = wrapGrid(n, R.length - 1, (u, v) => { const r = R[Math.round(v * (R.length - 1))], a = u * TAU; return [Math.sin(a) * r[1] + (r[3] || 0), r[0], Math.cos(a) * r[2] + (r[4] || 0)] }); const N = g.attributes.normal; for (let j = 0; j < R.length; j++) { const a = j * (n + 1), b = a + n; const x = N.getX(a) + N.getX(b), y = N.getY(a) + N.getY(b), z = N.getZ(a) + N.getZ(b), l = Math.hypot(x, y, z) || 1; N.setXYZ(a, x / l, y / l, z / l); N.setXYZ(b, x / l, y / l, z / l) } return g });
+const up = R => R.slice().reverse();
+const L_ARM = up([[.046, .008, .008], [.038, .033, .034], [.018, .0455, .046, .002], [-.008, .0465, .0465, .002], [-.04, .041, .044, 0, .002], [-.075, .0385, .046, 0, .005], [-.105, .036, .041, 0, .003], [-.135, .0325, .034], [-.165, .0315, .0325, 0, -.001], [-.18, .012, .012]]), L_FORE = up([[.016, .008, .008], [.006, .030, .030], [-.012, .0355, .0345], [-.034, .0375, .036, 0, .002], [-.06, .0355, .0335, 0, .002], [-.09, .029, .0272, 0, .001], [-.12, .0235, .0205], [-.14, .0225, .0185], [-.152, .012, .010]]);
+const L_THIGH = up([[.034, .010, .010], [.026, .040, .040], [.008, .056, .057], [-.02, .0605, .0625, 0, .002], [-.065, .057, .063, 0, .005], [-.115, .0505, .056, 0, .005], [-.165, .044, .047, 0, .002], [-.2, .0405, .042], [-.232, .0395, .041, 0, .002], [-.252, .014, .014]]), L_SHIN = up([[.030, .010, .010, 0, .004], [.022, .030, .031, 0, .005], [.004, .0392, .041, 0, .005], [-.018, .0378, .0385, 0, .002], [-.045, .0405, .044, 0, -.006], [-.078, .0402, .0465, 0, -.010], [-.115, .034, .038, 0, -.007], [-.155, .0275, .029, 0, -.002], [-.19, .0255, .0275], [-.22, .027, .031, 0, .001], [-.24, .012, .012]]);
+const L_FOOT = [[-.046, .006, .006], [-.043, .014, .013], [-.034, .023, .023], [-.012, .0265, .037], [.014, .026, .031], [.04, .029, .022], [.064, .031, .0165], [.081, .026, .0125], [.09, .012, .007], [.092, .004, .004]].map(([l, w, h]) => [l, w, h, 0, .021 - h]);
+/* cloth with folds: rings again, with pleats that deepen towards the hem */
+export const pleat = (R, n, amp, seg = 72) => once('pleat' + [n, amp, seg] + R.join(), () => wrapGrid(seg, (R.length - 1) * 3, (u, v) => { const q = v * (R.length - 1), i = Math.min(R.length - 2, q | 0), t = q - i, r = lerp(R[i][0], R[i + 1][0], t), y = lerp(R[i][1], R[i + 1][1], t), a = u * TAU, d = 1 - v, f = Math.sin(a * n) * .7 + Math.sin(a * (n * 2 + 1) + 1) * .2 + Math.sin(a * 3 + .7) * .3; const k = r * (1 + amp * d * f); return [Math.sin(a) * k, y - Math.sin(a * 5) * .006 * d, Math.cos(a) * k] }));
+/* a fist round whatever the hand holds: four fingers curl under the shaft, the thumb closes over them */
+function hand(S, s, sk, b) { const o = s === 'L' ? 1 : -1, r = b < .95 ? .92 : 1; S.on('fore' + s).a(sk, box(.021 * r, .046, .047 * r, .0095), [o * .0165, -.148, .004], [0, 0, o * -.12]); for (let i = 0; i < 4; i++) S.a(sk, tor(.0172, .0064 * r * (i === 3 ? .88 : 1), 3.9, 12, 6), [0, -.163, .0215 - i * .0118], [0, 0, o > 0 ? -3.5 : 2.75]); return S.a(sk, tor(.0168, .0068 * r, 2.3, 8, 6), [-o * .003, -.158, .0335], [.35, o * .35, o > 0 ? 1.5 : -.6]) }
+const sandal = (S, s, b) => { S.a(LE, box(.062, .011, .138, .005), [0, -.2665, .023]); for (const [z, y, r] of [[.05, -.249, .0305], [.022, -.243, .0325]]) S.a(LE, tor(r, .0042, PI, 12, 5), [0, -.268, z], [0, 0, 0], [1, (y + .268) / r + .42, 1]); return S.a(LE, tor(.0305 * b, .0045, TAU, 14, 5), [0, -.205, .001], [HP + .15, 0, 0], [.95, 1.08, 1]).a(LE, tor(.032 * b, .0045, TAU, 14, 5), [0, -.178, -.001], [HP - .1, 0, 0], [.9, 1.0, 1]) };
+const tresses = (S, f) => { S.on('head'); if (f === 1) { S.a(CA, tor(.016, .006, TAU, 10, 5), [0, .128, -.070], [.5, 0, 0]); for (let i = 0; i < 9; i++) S.a(HR, sph(1, 10, 7), [Math.sin(i * 1.1) * .003, .127 - i * .031, -.082 - Math.sin(i * .40) * .032], [.2, 0, 0], [.025 - i * .0019, .027, .022 - i * .0016], .05 + i * i * .012) }
+  else if (f === 2) { for (let i = 0; i < 11; i++) S.a(HR, sph(1, 9, 7), [(i % 2 ? .0068 : -.0068) + .03, .045 - i * .023, -.050 + Math.min(i, 3) * .004 + i * .010], [0, 0, i % 2 ? .55 : -.55], [.0205 - i * .001, .0172, .0185 - i * .0006], .02 + i * .009); S.a(MB, tor(.0125, .004, TAU, 10, 5), [.03, -.21, .066], [HP, 0, 0]) }
+  else S.a(HR, pleat([[.050, -.115], [.060, -.05], [.063, .02], [.058, .07], [.034, .098]], 11, .07, 44), [0, .058, -.018], [.05, 0, 0], [1.03, 1, .86], (x, y, z) => z > .02 ? 0 : Math.max(0, .04 - y) * .5) };
 export function human(S, o = {}) {
   WHO.n++; const F = WHO.f; const k = S.k = o.k || .8, L = (o.lift ?? BASE_H) / k, par = o.parent || 'root', at = o.at || [0, .52 + L, 0], b = (o.bulk || 1) * (F ? .87 : 1), w = (o.wide || 1) * (F ? .92 : 1), sk = o.skin ?? SK;
   S.bone('hips', par, ...at).bone('chest', 'hips', 0, .09, 0).bone('head', 'chest', 0, .24, 0);
   const sx = .146 * w; S.bone('armL', 'chest', sx, .186, 0).bone('foreL', 'armL', 0, -.165, 0).bone('armR', 'chest', -sx, .186, 0).bone('foreR', 'armR', 0, -.165, 0);
-  S.on('hips').a(o.pelvis ?? o.torso ?? CA, lat(F ? PELF : PEL), [0, 0, 0], [0, 0, 0], [1.05 * w, 1, .82]); S.on('chest').a(o.torso ?? CA, lat(F ? TORF : TOR), [0, 0, 0], [0, 0, 0], [1.08 * w, 1, .74]); if (F) S.two(o.torso ?? CA, sph(.043, 12, 8), [.044, .128, .048], [0, 0, 0], [1, .92, .78]);
-  if (!o.noneck) S.a(sk, cyl(.034, .042, .07, 10), [0, .245, 0]);
-  if (!o.nohead) { S.on('head').a(sk, sph(.062, 14, 12), [0, .083, 0], [0, 0, 0], [.92, 1.08, 1]).a(sk, sph(.046, 12, 8), [0, .045, .014], [0, 0, 0], [.95, .8, .95]).a(sk, cone(.011, .03, 6), [0, .072, .064], [.35, 0, 0]);
-    S.two(DK, sph(.0062, 6, 5), [.0215, .083, .0555], [0, 0, 0], [1.25, .8, .6]).two(HR, box(.022, .006, .008, .002), [.0215, .0965, .0575], [0, .3, -.1]).a(LE, box(.020, .0032, .004, .001), [0, .046, .0575]).two(sk, sph(.013, 6, 5), [.058, .078, 0], [0, 0, 0], [.5, 1, .8]); if (F) { S.two(DK, box(.024, .0036, .006, .001), [.0215, .0895, .0572], [0, .3, .14]).a(PL, box(.017, .0058, .004, .0015), [0, .0462, .0584]); tresses(S, F) } }
-  for (const s of ['L', 'R']) { const up = o.sleeve ?? sk, lo = o.fore ?? sk;
-    S.on('arm' + s).a(up, sph(.046 * b), [0, 0, 0]).a(up, cyl(.041 * b, .034 * b, .15, 10), [0, -.085, 0]); S.on('fore' + s).a(lo, sph(.035 * b, 10, 8), [0, 0, 0]).a(lo, cyl(.034 * b, .025 * b, .13, 10), [0, -.072, 0]).a(o.hand ?? sk, box(.044, .056, .038, .014), [0, -.158, .002]).a(o.hand ?? sk, cap(.0095, .02, 6), [s === 'L' ? -.022 : .022, -.15, .016], [.5, 0, 0]) }
+  S.on('hips').a(o.pelvis ?? o.torso ?? CA, lat(F ? PELF : PEL, 24), [0, 0, 0], [0, 0, 0], [1.05 * w, 1, .82]); S.on('chest').a(o.torso ?? CA, lat(F ? TORF : TOR, 26), [0, 0, 0], [0, 0, 0], [1.08 * w, 1, .74]); if (F) S.two(o.torso ?? CA, sph(.043, 14, 10), [.044, .128, .048], [0, 0, 0], [1, .92, .78]);
+  if (!o.noneck) S.a(sk, lat([[.066, -.012], [.046, .012], [.0365, .034], [F ? .0325 : .0365, .075]], 18), [0, .206, -.002], [.06, 0, 0], [1, 1, .94]);
+  if (!o.nohead) { S.on('head').a(sk, headGeo(F ? 1 : 0), [0, .083, 0]).two(EY, sph(.0097, 12, 9), [.0208, .0857, .0452]).two(DK, sph(.0050, 9, 7), [.0204, .0852, .0512], [0, 0, 0], [1, 1, .85]).two(sk, shell(.0109, 0, TAU, 0, 1.12, 16, 7), [.0208, .0857, .0450], [F ? .12 : .22, 0, 0]).two(sk, shell(.0107, 0, TAU, 0, .95, 16, 5), [.0208, .0857, .0450], [2.86, 0, 0]);
+    if (F) S.two(DK, tor(.0106, .0011, 2.3, 12, 4), [.0208, .0868, .0466], [-.15, 0, .42], [1, .62, 1]); S.two(HR, tube([[.0085, .0998, .0590], [.021, .1034, .0572], [.0355, .0985, .0470]], F ? .0019 : .0031, 8, 5), [0, 0, 0]).two(sk, sph(.0052, 8, 6), [.0068, .0655, .0650], [0, 0, 0], [.9, .8, 1.1]);
+    S.a(LP, tube([[-.0140, .0508, .0560], [-.005, .0532, .0624], [0, .0522, .0630], [.005, .0532, .0624], [.0140, .0508, .0560]], F ? .0031 : .0024, 12, 5)).a(LP, tube([[-.0128, .0502, .0562], [0, .0465, .0632], [.0128, .0502, .0562]], F ? .0037 : .0029, 10, 5)).two(sk, tor(.0105, .0036, 5.0, 12, 5), [.0565, .080, -.004], [0, HP - .25, .5], [.8, 1.25, 1]).two(sk, sph(.0085, 8, 6), [.0555, .078, -.003], [0, 0, 0], [.4, 1.1, .8]);
+    if (!o.bald) S.a(HR, hairGeo(F ? 1 : 0), [0, .083, 0]); if (F) tresses(S, F); else if (WHO.m && !o.shaved) { S.a(HR, beardGeo(WHO.m > 1), [0, .083, 0]); S.two(HR, tube([[.001, .0572, .0655], [.010, .0555, .0635], [.0185, .049, .0560]], .0033, 8, 5), [0, 0, 0]) } }
+  for (const s of ['L', 'R']) { const up = o.sleeve ?? sk, lo = o.fore ?? sk, m = s === 'L' ? 1 : -1;
+    S.on('arm' + s).a(up, limb(L_ARM), [0, 0, 0], [0, 0, 0], [b * m, 1, b]); if (o.sleeve !== undefined && lo === sk && !o.long) S.a(up, pleat([[.0445, -.02], [.043, .03], [.036, .055]], 7, .08, 30), [0, -.135, 0], [0, 0, 0], [b, 1, b]); S.on('fore' + s).a(lo, limb(L_FORE), [0, 0, 0], [0, 0, 0], [b * m, 1, b]); hand(S, s, o.hand ?? sk, b) }
   if (!o.robe) { const hx = .066 * w; S.bone('legL', 'hips', hx, -.02, 0).bone('shinL', 'legL', 0, -.23, 0).bone('legR', 'hips', -hx, -.02, 0).bone('shinR', 'legR', 0, -.23, 0);
-    for (const s of ['L', 'R']) { const th = o.thigh ?? sk, sh = o.shin ?? sk, bt = o.boot ?? LE;
-      S.on('leg' + s).a(th, sph(.058 * b), [0, 0, 0]).a(th, cyl(.057 * b, .041 * b, .22, 12), [0, -.115, 0]);
-      S.on('shin' + s).a(sh, sph(.0415 * b, 10, 8), [0, 0, 0]).a(sh, cyl(.041 * b, .027 * b, .21, 12), [0, -.105, 0]).a(sh, sph(.034 * b, 10, 8), [0, -.07, -.012], [0, 0, 0], [1, 1.6, 1]).a(bt, box(.056, .044, .125, .016), [0, -.249, .024]) } }
-  if (o.skirt !== undefined) { S.on('hips').a(o.skirt, lat([[.172, -.185], [.158, -.11], [.142, -.045], [.118, .01], [.088, .055]], 24), [0, 0, 0], [0, 0, 0], [w * Math.max(1, b * .97), 1, .84 * b], (x, y) => y < -.05 ? .16 : 0); for (let i = 0; i < 12; i++) { const q = i / 12 * TAU; S.a(o.skirt, cyl(.004, .014, .13, 5), [Math.sin(q) * .147 * w, -.12, Math.cos(q) * .124], [-Math.cos(q) * .16, 0, Math.sin(q) * .16], 1, .1) } }
-  if (o.robe) { S.on('hips').a(o.robe, lat([[.09, .06], [.1, -.05], [.125, -.2], [.16, -.36], [.195, -.5], [.2, -.515], [0, -.515]], 26), [0, 0, 0], [0, 0, 0], [1, 1, .95], (x, y) => Math.max(0, -y - .2) * .22);
-    for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + .2; S.a(o.robe, cyl(.006, .02, .42, 6), [Math.sin(a) * .145, -.29, Math.cos(a) * .138], [-Math.cos(a) * .2, 0, Math.sin(a) * .2]) } }
+    for (const s of ['L', 'R']) { const th = o.thigh ?? sk, sh = o.shin ?? sk, bare = o.boot === undefined && o.shin === undefined, bt = o.boot ?? (bare ? sk : LE);
+      S.on('leg' + s).a(th, limb(L_THIGH, 16), [0, 0, 0], [0, 0, 0], [b, 1, b]); S.on('shin' + s).a(sh, limb(L_SHIN, 16), [0, 0, 0], [0, 0, 0], [b, 1, b]).a(bt, limb(L_FOOT), [0, -.25, .002], [HP, 0, 0]); if (bare) sandal(S, s, b); else S.a(bt, lat([[.034, -.03], [.0365, 0], [.0345, .035]], 16), [0, -.2, 0], [0, 0, 0], [b, 1, b * 1.08]).a(DK, box(.063, .012, .139, .005), [0, -.2665, .023]) } }
+  if (o.skirt !== undefined) S.on('hips').a(o.skirt, pleat([[.176, -.185], [.160, -.11], [.143, -.045], [.119, .01], [.089, .055]], 13, .085), [0, 0, 0], [0, 0, 0], [w * Math.max(1, b * .97), 1, .84 * b], (x, y) => y < -.05 ? .16 : 0);
+  if (o.robe) S.on('hips').a(o.robe, pleat([[.205, -.515], [.198, -.5], [.165, -.36], [.127, -.2], [.1, -.05], [.09, .06]], 9, .12, 84), [0, 0, 0], [0, 0, 0], [1, 1, .95], (x, y) => Math.max(0, -y - .2) * .22);
   return S }
 export const grip = (S, s, f, fwd = 0) => { S.on('fore' + s).in([0, -.16 - fwd, .004], [HP, 0, 0]); f(S); return S.out() };
 

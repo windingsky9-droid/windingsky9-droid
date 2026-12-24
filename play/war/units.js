@@ -180,7 +180,7 @@ const iron = {
 
 /* ================= palettes =================
    [colour, metalness, roughness, glow, style]. Each army has a light coat for White and a dark coat for Black. */
-const C = { [SK]: [0xc68e6a, 0, .6], [LE]: [0x5b3a22, 0, .72], [DK]: [0x17191e, .35, .5], [WD]: [0x7a5230, 0, .74, 0, 4], [GL]: [0x0c1a24, .9, .08], [ST]: [0xe9e2d2, 0, .5, 0, 3], [FR]: [0xff8a2a, 0, .5, 3.4], [G1]: [0xffb347, 0, .4, 2.4], [G2]: [0x59c8ff, 0, .4, 1.6, 2], [HD]: [0x6d4a30, 0, .8, 0, 5], [PL]: [0x3a2418, 0, .85], [HR]: [0x3b2718, 0, .8] };
+const C = { [K.LP]: [0xa9584c, 0, .42, 0, 6], [K.EY]: [0xf1ece2, 0, .16], [SK]: [0xc68e6a, 0, .5, 0, 6], [LE]: [0x5b3a22, 0, .72], [DK]: [0x17191e, .35, .5], [WD]: [0x7a5230, 0, .74, 0, 4], [GL]: [0x0c1a24, .9, .08], [ST]: [0xe9e2d2, 0, .5, 0, 3], [FR]: [0xff8a2a, 0, .5, 3.4], [G1]: [0xffb347, 0, .4, 2.4], [G2]: [0x59c8ff, 0, .4, 1.6, 2], [HD]: [0x6d4a30, 0, .8, 0, 5], [PL]: [0x3a2418, 0, .85], [HR]: [0x3b2718, 0, .62, 0, 5] };
 const W = { [BR]: [0xf1ead9, .15, .32], [BT]: [0xb9a884, 0, .95], [TM]: [0xffe2a0, 0, .4, 1.1] }, B = { [BR]: [0x17161b, .45, .3], [BT]: [0x4a4440, 0, .95], [TM]: [0xff5a3c, 0, .4, 1.5] };
 const pal = (side, o) => K.palette(Object.assign([], C, side ? B : W, o));
 const steel = [0xc3c9d1, 1, .26], gold = [0xe2ae45, 1, .24], bronze = [0xb9793a, 1, .3], blacked = [0x2c2e35, 1, .34];
@@ -204,8 +204,8 @@ export const ARMIES = [
 ];
 export const ARMY = Object.fromEntries(ARMIES.map(a => [a.id, a]));
 const cache = new Map();
-/* f: 0 for a man, 1 to 3 for a woman. Units without people in them share one model. */
-export function model(army, type, f = 0) { const k = army + type, kf = k + f; if (cache.has(kf)) return cache.get(kf); if (f && cache.get(k + '-') === 0) return model(army, type, 0); K.WHO.f = f; K.WHO.n = 0; const S = ARMY[army].make[type](); K.WHO.f = 0; cache.set(k + '-', K.WHO.n); if (f && !K.WHO.n) return model(army, type, 0); const M = S.bake(); cache.set(kf, M); return M }
+/* f: 0 for a man, -1 to -3 for a man who is shaved, short bearded or full bearded, 1 to 3 for a woman. Units without people in them share one model. */
+export function model(army, type, f = 0) { const k = army + type, kf = k + f; if (cache.has(kf)) return cache.get(kf); if (f && cache.get(k + '-') === 0) return model(army, type, 0); K.WHO.f = f > 0 ? f : 0; K.WHO.m = f < 0 ? -f - 1 : 0; K.WHO.n = 0; const S = ARMY[army].make[type](); K.WHO.f = K.WHO.m = 0; cache.set(k + '-', K.WHO.n); if (f && !K.WHO.n) return model(army, type, 0); const M = S.bake(); cache.set(kf, M); return M }
 export const hasPeople = (army, type) => { model(army, type, 0); return cache.get(army + type + '-') > 0 };
 
 /* ---------- colours ----------
@@ -214,4 +214,4 @@ const SKINS = [0xf0c6a2, 0xe0aa80, 0xc68e6a, 0xb07a52, 0x8a5a3a, 0x5f3b25], HAIR
 /* cloth, second cloth, fittings */
 export const TINT = { crimson: [0xc8202c, 0xf2e4d4, 0xe2ae45], royal: [0x2458d6, 0xe9edf6, 0xd9b45c], emerald: [0x0f8a55, 0xe6ecd8, 0xd9b45c], violet: [0x7a35d0, 0xe8def4, 0xd9b45c], amber: [0xf0950f, 0xf5ead2, 0xb9793a], rose: [0xe8487f, 0xfbe6ea, 0xf0c27a], teal: [0x0c9a9c, 0xdff0ee, 0xcfd6dc], ivory: [0xf3ead6, 0xe0cfa6, 0xe8b84c], onyx: [0x24262e, 0x3a3d48, 0xe2ae45], frost: [0x8fd4f5, 0xf2fafe, 0xdfe9f2], sunset: [0xff5a36, 0xffc46b, 0xe2843a], toxic: [0x7ddc1f, 0x2f3a24, 0x9fb08a], candy: [0xff6fb5, 0x7fe3ff, 0xfff0a8] };
 const tone = (col, i, hex, k = 1) => { const c = new THREE.Color(hex); col[i].set(c.r * k, c.g * k, c.b * k, 1) };
-export function dress(army, side, o = {}) { const p = ARMY[army].pal[side], col = p.col.map(v => v.clone()), s = (o.seed || 0) >>> 0, t = TINT[o.tint]; if (!ARMY[army].alien) { tone(col, SK, SKINS[s % 6]); tone(col, HR, HAIRS[(s * 5 + 2) % 7]) } if (t) { const k = side ? .62 : 1; tone(col, CA, t[0], k); tone(col, PL, t[0], k); tone(col, CB, t[1], side ? .42 : .94); tone(col, MB, t[2], side ? .8 : 1); tone(col, TM, t[0], 1) } return { col, pm: p.pm } }
+export function dress(army, side, o = {}) { const p = ARMY[army].pal[side], col = p.col.map(v => v.clone()), s = (o.seed || 0) >>> 0, t = TINT[o.tint]; if (!ARMY[army].alien) { tone(col, SK, SKINS[s % 6]); { const c = new THREE.Color(SKINS[s % 6]); col[K.LP].set(c.r * .80, c.g * .46, c.b * .44, 1) } tone(col, HR, HAIRS[(s * 5 + 2) % 7]) } if (t) { const k = side ? .62 : 1; tone(col, CA, t[0], k); tone(col, PL, t[0], k); tone(col, CB, t[1], side ? .42 : .94); tone(col, MB, t[2], side ? .8 : 1); tone(col, TM, t[0], 1) } return { col, pm: p.pm } }
