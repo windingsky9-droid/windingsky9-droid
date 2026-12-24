@@ -122,11 +122,11 @@ export { NOISE };
 export function palette(def) { const col = [], pm = []; for (let i = 0; i < SLOTS; i++) { const d = def[i] || [0xff00ff, 0, .5, 0, 0], c = new THREE.Color(d[0]); col.push(new THREE.Vector4(c.r, c.g, c.b, 1)); pm.push(new THREE.Vector4(d[1], d[2], d[3] || 0, d[4] || 0)) } return { col, pm } }
 export function unitMaterial(pal) {
   const m = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, metalness: 1, roughness: 1 });
-  const u = m.userData.u = { uPal: { value: pal.col }, uPM: { value: pal.pm }, uTime: TIME, uDis: { value: 0 }, uEdge: { value: new THREE.Color(1, .45, .1) }, uFlash: { value: 0 }, uSel: { value: 0 }, uSelC: { value: new THREE.Color(1, .8, .35) }, uSeed: { value: Math.random() * 40 }, uRim: { value: new THREE.Color(.35, .45, .7) }, uMove: { value: 0 } };
+  const u = m.userData.u = { uPal: { value: pal.col }, uPM: { value: pal.pm }, uTime: TIME, uDis: { value: 0 }, uEdge: { value: new THREE.Color(1, .45, .1) }, uFlash: { value: 0 }, uSel: { value: 0 }, uSelC: { value: new THREE.Color(1, .8, .35) }, uSeed: { value: Math.random() * 40 }, uMud: { value: pal.mud ?? 1 }, uRim: { value: new THREE.Color(.35, .45, .7) }, uMove: { value: 0 } };
   m.onBeforeCompile = s => { Object.assign(s.uniforms, u);
     s.vertexShader = 'attribute vec4 aux;uniform float uTime,uSeed,uMove;varying vec4 vAux;varying vec3 vObj;\n' + s.vertexShader.replace('#include <begin_vertex>', `vec3 transformed=position;vAux=aux;vObj=position;
       if(aux.y>.001){float sw=aux.y,t=uTime*(1.7+uMove*2.)+uSeed;transformed.x+=sin(t+position.y*7.+position.z*5.)*.030*sw;transformed.z+=(cos(t*.8+position.y*5.+position.x*6.)*.026-uMove*.10*sw)*sw;transformed.y+=sin(t*1.3+position.x*9.)*.010*sw;}`);
-    s.fragmentShader = `uniform vec4 uPal[${SLOTS}];uniform vec4 uPM[${SLOTS}];uniform float uTime,uDis,uFlash,uSel,uSeed;uniform vec3 uEdge,uSelC,uRim;varying vec4 vAux;varying vec3 vObj;\n${NOISE}\n` + s.fragmentShader
+    s.fragmentShader = `uniform vec4 uPal[${SLOTS}];uniform vec4 uPM[${SLOTS}];uniform float uTime,uDis,uFlash,uSel,uSeed,uMud;uniform vec3 uEdge,uSelC,uRim;varying vec4 vAux;varying vec3 vObj;\n${NOISE}\n` + s.fragmentShader
       .replace('#include <color_fragment>', `int sl=int(vAux.x+.5);vec4 pC=uPal[sl],pM=uPM[sl];float dn=uDis>0.?fbm(vObj*10.+uSeed)*.75+vObj.y*.22:1.;float cut=uDis*1.15-.02;if(uDis>0.&&dn<cut)discard;
         float nz=fbm(vObj*24.+uSeed);vec3 tint=pC.rgb*(.82+.36*nz);
         if(pM.w==1.){float we=sin(vObj.x*420.)*sin(vObj.y*420.+vObj.z*420.);tint*=.95+.07*we;}
@@ -134,7 +134,7 @@ export function unitMaterial(pal) {
         else if(pM.w==4.){float gr=fbm(vec3(vObj.x*34.,vObj.y*6.,vObj.z*34.)+uSeed);tint=pC.rgb*(.66+.66*gr);}
         else if(pM.w==5.){tint=pC.rgb*(.78+.4*fbm(vec3(vObj.x*60.,vObj.y*22.,vObj.z*60.)));}
         else if(pM.w==6.){float bl=vn(vObj*46.+uSeed);tint=pC.rgb*(.93+.12*nz)*mix(vec3(1.),vec3(1.10,.90,.86),bl*.55);}
-        float mud=smoothstep(.34,.05,vObj.y)*smoothstep(.30,.62,nz+.12*vn(vObj*9.+uSeed));tint=mix(tint,vec3(.34,.27,.19),mud*(pM.z>.5?0.:.42)*step(sl==13||sl==14||sl==16?1.:0.,.5));
+        float mud=uMud*smoothstep(.34,.05,vObj.y)*smoothstep(.30,.62,nz+.12*vn(vObj*9.+uSeed));tint=mix(tint,vec3(.34,.27,.19),mud*(pM.z>.5?0.:.42)*step(sl==13||sl==14||sl==16?1.:0.,.5));
         diffuseColor.rgb=tint;`)
       .replace('#include <roughnessmap_fragment>', 'float scr=pM.x>.5?vn(vec3(vObj.x*260.,vObj.y*17.,vObj.z*260.)+uSeed):.5;float roughnessFactor=clamp(pM.y+(nz-.5)*.32+(scr-.5)*.22+mud*.3,.05,1.);')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=pM.x*(1.-mud*.6);')
@@ -241,7 +241,7 @@ export function pteruges(S, slot = LE, stud = MB, n = 14, len = .1, r = .104, y 
 export function belt(S, slot = LE, buckle = MB) { return S.on('hips').a(slot, tor(.092, .0125, TAU, 22, 6), [0, .062, 0], [HP, 0, 0], [1.08, .86, 1.2]).a(buckle, box(.04, .03, .014, .004), [0, .062, .084]) }
 export function greaves(S, m = MB) { for (const s of ['L', 'R']) S.on('shin' + s).a(m, cyl(.047, .034, .19, 12, true, -1.9, 3.8), [0, -.105, .001]).a(m, sph(.036, 8, 6), [0, .004, .016], [0, 0, 0], [1, 1.1, .8]); return S }
 export function bracers(S, m = LE) { for (const s of ['L', 'R']) S.on('fore' + s).a(m, cyl(.038, .031, .085, 10), [0, -.09, 0]); return S }
-export function cape(S, slot = CA, o = {}) { S.on('chest').a(slot, drape(o.w0 || .27, o.w1 || .44, o.h || .56, o.back || .16, o.folds || 4, .075), [0, .215, -.066], [0, 0, 0], 1, (x, y) => { const t = -y / (o.h || .56); return t * t }); return S.two(MB, sph(.018, 8, 6), [.09, .208, .058], [0, 0, 0], [1, 1, .5]) }
+export function cape(S, slot = CA, o = {}) { S.on('chest').a(slot, drape(o.w0 || .27, o.w1 || .44, o.h || .56, o.back || .16, o.folds || 4, .075), [0, .215, o.z ?? -.066], [0, 0, 0], 1, (x, y) => { const t = -y / (o.h || .56); return t * t }); return S.two(MB, sph(.018, 8, 6), [.09, .208, .058], [0, 0, 0], [1, 1, .5]) }
 export function galea(S, o = {}) { S.on('head').a(MA, dome(.078, 1.72, 18, 8), [0, .088, 0], [0, 0, 0], [.98, 1.06, 1.1]).a(MB, tor(.078, .0065, PI, 16, 5), [0, .092, .006], [HP, 0, 0], [1, 1.1, 1.3]).a(MA, cyl(.082, .118, .026, 16, true, HP + .35, PI - .7), [0, .036, -.006]).a(MB, tor(.115, .004, PI - .7, 14, 4), [0, .024, -.006], [HP, 0, 0], [1, -1, 1]);
   S.two(MA, poly([[0, .06], [.05, .055], [.055, .015], [.035, -.03], [.008, -.018], [-.004, .02]], .010, .003), [.064, .034, .046], [0, -HP + .22, 0]).a(MB, cyl(.008, .011, .03, 6), [0, .176, 0]);
   if (o.crest !== 0) S.a(PL, brush(.094, .158, .35, PI - .35, .036), [0, .082, 0], [0, o.across ? 0 : HP, 0], 1, (x, y) => Math.max(0, y - .1) * 1.6).a(MB, tor(.092, .0055, PI - .7, 14, 4), [0, .082, 0], [0, o.across ? 0 : HP, .35], 1); return S }

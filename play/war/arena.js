@@ -1,9 +1,10 @@
-/* arena.js: the board and the four places it can stand.
+/* arena.js: the board and four of the places it can stand. The fifth, the Rose Cathedral, is in cathedral.js.
    Everything is geometry and shaders. The one picture it loads is krk.png, the real island's heights. */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as K from './kit.js';
 import { model } from './units.js';
+import { cathedral } from './cathedral.js';
 const { sph, cyl, cone, box, tor, lat, poly, dome, tube, drape, star, PI, HP, TAU, NOISE, TIME } = K;
 const R2 = Math.SQRT2;
 const rng = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -21,13 +22,14 @@ export function ground(o) {
       vW=(modelMatrix*ww).xyz;vWN=normalize(mat3(modelMatrix)*wn);`);
     s.fragmentShader = `uniform vec3 cA,cB;uniform float uSc,uBp,uTime;uniform int uKind;varying vec3 vW;varying vec3 vWN;\n${NOISE}
       float hgt(vec3 p){if(uKind==1){vec2 g=vec2(p.x*1.6,p.z*.32);float row=floor(g.x);g.y+=fract(sin(row*17.)*41.)*3.;float e=min(fract(g.x),1.-fract(g.x));float e2=min(fract(g.y),1.-fract(g.y));return smoothstep(0.,.05,e)*smoothstep(0.,.02,e2)*.7+.3*vn(vec3(p.x*9.,p.y,p.z*1.4));}
-        if(uKind==3)return 0.;if(uKind==4){bool sx=abs(p.x)>abs(p.z);float al=sx?p.z:p.x,ac=p.y+(sx?p.x:p.z);return fbm(vec3(al*1.2,ac*26.,1.))*.5;}
+        if(uKind==3)return 0.;if(uKind==5){vec3 an=abs(vWN);float al=an.x>an.z?p.z:p.x,rw=p.y*1.75,ro=floor(rw),cx=al*.95+mod(ro,2.)*.5;float e=min(min(fract(cx),1.-fract(cx))/.95,min(fract(rw),1.-fract(rw))/1.75);return smoothstep(0.,.045,e)*.55+fbm(p*uSc*2.)*.5+.18*fract(sin(floor(cx)*17.+ro*41.)*43.);}if(uKind==4){bool sx=abs(p.x)>abs(p.z);float al=sx?p.z:p.x,ac=p.y+(sx?p.x:p.z);return fbm(vec3(al*1.2,ac*26.,1.))*.5;}
         if(uKind==2){vec3 q=p*uSc;return vn(q*3.)*.4+.6*abs(vn(q*1.2)-.5);}return fbm(p*uSc*2.);}\n` + s.fragmentShader
       .replace('#include <color_fragment>', `#include <color_fragment>
         float n1=fbm(vW*uSc),n2=vn(vW*uSc*7.);vec3 gc=mix(cA,cB,smoothstep(.28,.72,n1));
         if(uKind==1){vec2 g=vec2(vW.x*1.6,vW.z*.32);float row=floor(g.x);g.y+=fract(sin(row*17.)*41.)*3.;float pl=fract(sin(row*31.+floor(g.y)*57.)*4371.);gc=mix(cA,cB,pl)*(.7+.45*vn(vec3(vW.x*11.,1.,vW.z*1.2)));float e=min(fract(g.x),1.-fract(g.x));gc*=.35+.65*smoothstep(.0,.045,e);}
         if(uKind==3){vec3 q=vW*uSc;float w=fbm(q*1.3);float v1=abs(fbm(q*1.6+w*2.4)-.5),v2=abs(fbm(q*4.2+w*2.)-.5);gc=mix(cA*(.75+.6*w),cB,smoothstep(.035,0.,v1)*.8+smoothstep(.02,0.,v2)*.3);n2=.5;}
         if(uKind==4){bool sx=abs(vW.x)>abs(vW.z);float al=sx?vW.z:vW.x,ac=vW.y+(sx?vW.x:vW.z);float g1=fbm(vec3(al*.5,ac*9.,al*.15)),g2=fbm(vec3(al*2.4,ac*46.,1.));gc=mix(cB,cA,smoothstep(.25,.75,g1))*(.62+.7*g2);n2=.5;}
+        if(uKind==5){vec3 an=abs(vWN);float al=an.x>an.z?vW.z:vW.x,rw=vW.y*1.75,ro=floor(rw),cx=al*.95+mod(ro,2.)*.5;float e=min(min(fract(cx),1.-fract(cx))/.95,min(fract(rw),1.-fract(rw))/1.75),id=fract(sin(floor(cx)*127.1+ro*311.7)*437.5);gc=mix(cB,cA,.25+.55*id+.35*(n1-.5))*(.86+.28*n2);gc*=mix(1.,.42+.58*smoothstep(0.,.05,e),step(an.y,.7));n2=.5;}
         diffuseColor.rgb*=gc*(.84+.32*n2);`)
       .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>\n${(o.rough ?? .9) > .7 && !o.metal ? 'material.specularColor*=.22;' : ''}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
@@ -61,7 +63,7 @@ export function fire(g, x, y, z, s = .5, light = 0, col = 0xff8a3c) { const f = 
 const STYLE = { marble: 0, alloy: 1, ops: 2, field: 3 };
 export const MARK = { none: 0, last: 1, sel: 2, move: 3, take: 4, check: 5, hover: 6, hint: 7 };
 /* board looks a player can choose instead of the one the arena brings */
-export const THEMES = { arena: { name: 'Match the arena' }, marble: { name: 'Marble and gold', style: 'marble', light: 0xcdbd9c, dark: 0x3b1512, inlay: 0xe2ad49 }, emerald: { name: 'Emerald court', style: 'marble', light: 0xc9cdb4, dark: 0x0d3326, inlay: 0xd9b45c }, obsidian: { name: 'Obsidian', style: 'marble', light: 0x8d9099, dark: 0x101216, inlay: 0xb9c2d0 }, ice: { name: 'Ice', style: 'marble', light: 0xb7d3e2, dark: 0x1d4a6b, inlay: 0xdff4ff }, royal: { name: 'Royal violet', style: 'marble', light: 0xcbbfda, dark: 0x2f1650, inlay: 0xe2ad49 }, alloy: { name: 'Hex alloy', style: 'alloy', light: 0xa9bacb, dark: 0x27344a, inlay: 0x7fc8e8 }, ops: { name: 'Concrete', style: 'ops', light: 0xa3a7ad, dark: 0x262a31, inlay: 0xe07a26 }, field: { name: 'Field map', style: 'field', light: 0xb3a87e, dark: 0x46552b, inlay: 0xcbb87c }, classic: { name: 'Classic green', style: 'field', light: 0xd6d6b4, dark: 0x4f7436, inlay: 0x3d5a2a }, wood: { name: 'Walnut', style: 'ops', light: 0xc79c68, dark: 0x4a2a16, inlay: 0x2c180c } };
+export const THEMES = { arena: { name: 'Match the arena' }, marble: { name: 'Marble and gold', style: 'marble', light: 0xcdbd9c, dark: 0x3b1512, inlay: 0xe2ad49 }, emerald: { name: 'Emerald court', style: 'marble', light: 0xc9cdb4, dark: 0x0d3326, inlay: 0xd9b45c }, obsidian: { name: 'Obsidian', style: 'marble', light: 0x8d9099, dark: 0x101216, inlay: 0xb9c2d0 }, ice: { name: 'Ice', style: 'marble', light: 0xb7d3e2, dark: 0x1d4a6b, inlay: 0xdff4ff }, rose: { name: 'Rose and wine', style: 'marble', light: 0xe2d0d6, dark: 0x3a0d20, inlay: 0xdcc4ca }, royal: { name: 'Royal violet', style: 'marble', light: 0xcbbfda, dark: 0x2f1650, inlay: 0xe2ad49 }, alloy: { name: 'Hex alloy', style: 'alloy', light: 0xa9bacb, dark: 0x27344a, inlay: 0x7fc8e8 }, ops: { name: 'Concrete', style: 'ops', light: 0xa3a7ad, dark: 0x262a31, inlay: 0xe07a26 }, field: { name: 'Field map', style: 'field', light: 0xb3a87e, dark: 0x46552b, inlay: 0xcbb87c }, classic: { name: 'Classic green', style: 'field', light: 0xd6d6b4, dark: 0x4f7436, inlay: 0x3d5a2a }, wood: { name: 'Walnut', style: 'ops', light: 0xc79c68, dark: 0x4a2a16, inlay: 0x2c180c } };
 export class Board {
   constructor(o) { this.o = o; this.group = new THREE.Group(); const geo = new (box(1, 1, 1).constructor)(.988, .17, .988, 2, .022); const N = 64, idx = new Float32Array(N), sd = new Float32Array(N); this.st = new Float32Array(N * 2);
     const m = this.mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .3, metalness: 0 }), u = this.u = { uL: { value: new THREE.Color(o.light) }, uD: { value: new THREE.Color(o.dark) }, uI: { value: new THREE.Color(o.inlay) }, uG: { value: new THREE.Color(o.glow) }, uSt: { value: STYLE[o.style] }, uTime: TIME };
@@ -190,7 +192,8 @@ async function island(ctx) {
 const e_ = { k: 0 };
 
 /* ---------- raise an arena: sky, light, reflections, board ---------- */
-export const ARENAS = [{ id: 'colosseum', name: 'The Colosseum', make: colosseum }, { id: 'ring', name: 'The Ring', make: ringworld }, { id: 'house', name: 'The House', make: breachhouse }, { id: 'island', name: 'The Island', make: island }];
+export const ARENAS = [{ id: 'colosseum', name: 'The Colosseum', make: colosseum }, { id: 'ring', name: 'The Ring', make: ringworld }, { id: 'house', name: 'The House', make: breachhouse }, { id: 'island', name: 'The Island', make: island }, { id: 'cathedral', name: 'The Rose Cathedral', make: ctx => cathedral(ctx) }];
+export { inst, fuse, metal, add, squareRing, rng, colossus };
 /* the same place at another hour */
 const HOURS = { arena: () => { },
   noon(A, S) { Object.assign(S, { zen: 0x2f79c9, hor: 0xbfdcf2, sun: [.25, .92, .3], sunC: 0xffffff, sunK: .9, stars: 0, cloud: .7 }); A.key = [0xfff6e8, 3.5]; A.hemi = [0xc9e2ff, 0x9a8a6c, .9]; A.fog[0] = 0xc3dcee; A.env = .58; A.exposure = .92 },
