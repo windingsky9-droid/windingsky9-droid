@@ -76,7 +76,7 @@ export class Brain {
   worker() { if (!this.w) { this.w = new Worker(new URL('engine.js', import.meta.url)); this.w.onmessage = e => { const f = this.q.get(e.data.id); this.q.delete(e.data.id); f && f(e.data) } } return this.w }
   ask(m) { return new Promise(r => { const id = ++this.n; this.q.set(id, r); this.worker().postMessage({ ...m, id }) }) }
   think(fen, keys, level, line) { return this.ask({ kind: 'think', fen, keys, level, line }) }
-  look(fen, depth = 3, time = 350) { return this.ask({ kind: 'look', fen, depth, time }) }
+  look(fen, depth = 40, time = 200) { return this.ask({ kind: 'look', fen, depth, time }) }
   halt() { this.w?.terminate(); this.w = null; for (const f of this.q.values()) f({ uci: null, score: 0, dead: 1 }); this.q.clear() }
   /* Stockfish 10 (GPL v3), fetched from jsDelivr the first time it is wanted */
   async stockfish() { return this.sfp ||= (async () => { const b = 'https://cdn.jsdelivr.net/npm/stockfish.js@10.0.2/', src = await (await fetch(b + 'stockfish.wasm.js', { integrity: 'sha384-gS7jWS4aoyXQpg8TkqTDA9zb2KttzPyC8gEN+qFIqV2Z6HltaG2DJSPWDvqrT/10' })).text(); const w = new Worker(URL.createObjectURL(new Blob([src.replace('wasmBinaryFile="stockfish.wasm"', `wasmBinaryFile="${b}stockfish.wasm"`)], { type: 'text/javascript' }))); const S = this.sf = { w, job: Promise.resolve() }; await new Promise((ok, no) => { const t = setTimeout(() => no(new Error('timeout')), 25000); w.onerror = no; w.onmessage = e => { if (String(e.data).includes('uciok')) { clearTimeout(t); ok() } }; w.postMessage('uci') }); w.postMessage('setoption name Hash value 16'); return S })().catch(e => { this.sfp = null; throw e }) }
