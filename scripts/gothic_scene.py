@@ -4,6 +4,7 @@
     python scripts/gothic_scene.py --shot wide --layer back --glass GLASS_DIR --font PirataOne.ttf --out back.png
 
 Shots: wide, phone, avatar, window, cat. Layer "front" renders only the roses that go in front of the portrait.
+Shot "sprites" (layer front) is a sheet for gothic_motion.py: rose bunches on top, a tumbling petal in 24 poses below.
 Lettering: Pirata One by Rodrigo Fuenzalida and Nicolas Massi (SIL Open Font License).
 """
 import argparse
@@ -29,7 +30,7 @@ ap.add_argument("--samples", type=int, default=64)
 A = ap.parse_args(bk.args())
 RNG = np.random.default_rng(11)
 # what each camera frames: (centre x, centre z, width, height), in units of the scene
-VIEW = {"wide": (0, 0, 26, 12.4), "phone": (0, 1.1, 13.2, 17.6), "avatar": (0, -.85, 9.0, 9.0), "window": (0, 0, 14.4, 14.4), "cat": (-9.9, 2.75, 8.4, 8.4)}[A.shot]
+VIEW = {"wide": (0, 0, 26, 12.4), "phone": (0, 1.1, 13.2, 17.6), "avatar": (0, -.85, 9.0, 9.0), "window": (0, 0, 14.4, 14.4), "cat": (-9.9, 2.75, 8.4, 8.4), "sprites": (0, 0, 12, 8)}[A.shot]
 cx, cz, vw, vh = VIEW
 sc = bk.setup(A.out, A.width, round(A.width * vh / vw), A.samples, transparent=A.layer == "front", look="AgX - Punchy")
 sc.cycles.max_bounces, sc.cycles.transmission_bounces, sc.cycles.adaptive_threshold = 5, 3, .035
@@ -367,6 +368,18 @@ if A.layer == "back":
     bk.area((14, -16, 9), 1500, hexc("#ff9fcf"), 6, (3, 0, 0))
     for sg in (-1, 1):
         bk.area((sg * 10, -7, -7.5), 900, hexc("#ffb070"), 4, (sg * 9.5, 0, 0))
+elif A.shot == "sprites":
+    for sg, spots in ((-4, [(0, 0), (-.95, -.35), (.80, -.55), (-.15, -1.05)]), (0, [(0, 0), (.95, .15), (-.90, .30)]), (4, [(0, -.3)])):
+        bunch([(sg + x, -3 + .3 * k, 2 + .6 + z) for k, (x, z) in enumerate(spots)], [crimson, pink, blush, wine], leafs, (1.15, 1.5), 3.2, wild=.25)
+    v, f, c = rose_shape(5, 30)
+    n, m, k = 15 * 11, 14 * 10, 21
+    v, f, c = v[k * n:(k + 1) * n], f[k * m:(k + 1) * m] - k * n, c[k * n:(k + 1) * n]
+    v = v - v.mean(0)
+    for i in range(24):  # one full tumble, twelve poses to a row
+        ob = bk.mesh(f"Petal{i}", v, f, pink, colours=c)
+        ob.location, ob.scale, ob.rotation_euler = (-5.5 + i % 12, -2, -1.5 - 1.5 * (i // 12)), (1.15,) * 3, (TAU * i / 24, .5 * math.sin(TAU * i / 24), TAU * i / 24 + .6)
+    bk.area((-13, -24, 13), 5200, hexc("#c3ccff"), 5, (0, 0, 0))
+    bk.area((12, -22, 6), 3200, hexc("#ff9fcf"), 6, (0, 0, 0))
 else:
     if A.shot == "avatar":
         ang = np.concatenate([np.linspace(math.radians(-88), math.radians(-14), 30), np.linspace(math.radians(-92), math.radians(-166), 30)])
