@@ -88,7 +88,7 @@ select,input[type=text],input[type=search]{width:100%;min-height:44px;border:2px
 
 /* settings */
 #drawer{position:fixed;z-index:12;right:0;top:0;bottom:0;width:min(420px,100vw);background:var(--bone);box-shadow:var(--lift);overflow:auto;padding-bottom:max(20px,env(safe-area-inset-bottom))}
-#drawer header{position:sticky;top:0;background:var(--bone);display:grid;grid-template-columns:1fr auto;gap:10px;padding:18px 18px 12px;z-index:2;border-bottom:2px solid var(--ink)}#drawer header h2{font-size:38px}#drawer header input{grid-column:1/-1}
+#drawer header{position:sticky;top:0;background:var(--bone);display:grid;grid-template-columns:1fr auto;gap:10px;padding:18px 18px 12px;z-index:2;border-bottom:2px solid var(--ink)}#drawer header h2{font-size:38px}#drawer header input{grid-column:1/-1;grid-row:2}#drawer header .x{grid-column:2;grid-row:1}
 .x{width:44px;height:44px;display:grid;place-items:center;border-radius:5px}.x:hover{background:var(--ink);color:#fff}
 #scenes{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:16px 18px 6px}#scenes button{min-height:70px;border-radius:6px;color:#fff;text-align:left;padding:10px 12px;font:900 21px/1 var(--disp);display:flex;align-items:flex-end}
 #scenes button:hover{filter:brightness(1.15)}
@@ -118,7 +118,7 @@ body.roaming #hud,body.roaming #ask{display:none!important}
 
 @media(max-width:1000px){#col{width:210px}.side{width:27vw}}
 @media(max-width:760px){
-  #start h1{top:max(10px,env(safe-area-inset-top));font-size:24px}
+  #start h1{display:none}
   .side{width:50%;height:188px;bottom:auto;top:0;align-items:flex-end}.side.w{clip-path:polygon(0 0,100% 0,88% 100%,0 100%)}.side.b{clip-path:polygon(12% 0,100% 0,100% 100%,0 100%)}
   .side .nm{padding:44px 14px 12px;width:100%}.side h2{font-size:34px;margin:8px 0 2px}.side p{font-size:13px;line-height:1.2}.arr{width:44px;height:44px;font-size:28px}.sw{display:none}
   #setup{bottom:max(12px,env(safe-area-inset-bottom));max-height:52%;padding:10px 12px 12px;width:calc(100vw - 20px)}.tabs{flex-wrap:nowrap;overflow-x:auto}.tabs button{flex:none}.go .big{padding:13px 20px;font-size:28px}#pane{min-height:0}
