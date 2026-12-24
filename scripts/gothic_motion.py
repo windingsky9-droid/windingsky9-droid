@@ -71,35 +71,46 @@ def bump(f, c, w):
 
 
 # ---------- candles ----------
-hot = (back[..., 0] > .93) & (back[..., 1] > .74) & (back[..., 0] - back[..., 2] > .07) & (back[..., 1] - back[..., 2] > .02)
-lab, n = nd.label(hot)
+hot = (back[..., 0] > .955) & (back[..., 1] > .87) & (back[..., 0] - back[..., 2] > .06) & (back[..., 1] - back[..., 2] > .025)     # nothing else is this white
+deep = nd.distance_transform_edt(hot)
+seed, n = nd.label(deep > np.maximum(1.2, .55 * nd.maximum_filter(deep, (int(W * .045), int(W * .012)))))      # two flames that touch are still two
+near, blob = tuple(nd.distance_transform_edt(seed == 0, return_indices=True)[1]), nd.label(hot)[0]
+lab = np.where(hot & (blob[near] == blob), seed[near], 0)
 flames = []
 for i, s in enumerate(nd.find_objects(lab)):
     h, w = s[0].stop - s[0].start, s[1].stop - s[1].start
-    if (lab[s] == i + 1).sum() > (W / 1000) ** 2 * 12 and h > w * 1.2 and w < W * .02:
-        x, y0, y1 = (s[1].start + s[1].stop) / 2, s[0].start, s[0].stop
-        flames.append((x, y0, y1, w, h, [(int(k), RNG.random() * TAU, a) for k, a in ((RNG.integers(3, 6), .5), (RNG.integers(7, 12), .35), (RNG.integers(13, 19), .25))]))
+    if (lab[s] == i + 1).sum() > (W / 1000) ** 2 * 6 and h > w * .8 and w < W * .022:
+        up, side = int(h * .75) + 3, int(w * .9) + 4                                         # room above and beside for it to stretch and lean
+        a0, a1, b0, b1 = max(0, s[0].start - up), min(H, s[0].stop + 4), max(0, s[1].start - side), min(W, s[1].stop + side)
+        own = nd.binary_dilation(nd.binary_fill_holes(lab[a0:a1, b0:b1] == i + 1))
+        deep = nd.distance_transform_edt(own)
+        flames.append(dict(box=(a0, a1, b0, b1), x=(s[1].start + s[1].stop) / 2, y0=s[0].start, y1=s[0].stop, h=h, matte=nd.gaussian_filter(own.astype(np.float32), .7),
+                           core=nd.gaussian_filter((deep / deep.max()).astype(np.float32), .8),
+                           waves=[(int(k), RNG.random() * TAU, a) for k, a in ((RNG.integers(3, 6), .5), (RNG.integers(7, 12), .35), (RNG.integers(13, 19), .25))]))
 print("flames", len(flames))
+FIRE = np.array([[1.0, .50, .14], [1.0, .80, .40], [1.0, .97, .84], [1.0, 1.0, .97]], np.float32)     # from the edge of a flame to its heart
 
 
 def candles(out, f):
-    for x, y0, y1, w, h, waves in flames:
-        q = sum(a * math.sin(TAU * k * f / N + p) for k, p, a in waves)                      # -1 .. 1, closes on itself
-        m = int(h * .34)                                                                     # the flame stretches from its foot
-        a0, a1, b0, b1 = max(0, int(y0 - m)), min(H, int(y1 + 2)), max(0, int(x - w * 1.6)), min(W, int(x + w * 1.6) + 1)
-        if a1 - a0 > 4 and b1 - b0 > 4:
-            patch = out[a0:a1, b0:b1]
-            foot, st, lean = y1 - a0 - h * .12, 1 + .24 * q, .10 * q
-            yy, xx = np.mgrid[0:patch.shape[0], 0:patch.shape[1]].astype(np.float32)
-            up = np.maximum(foot - yy, 0)
-            src = np.where(yy < foot, foot - up / st, yy)
-            new = np.stack([nd.map_coordinates(patch[..., c], [src, xx - lean * up], order=1, mode="nearest") for c in range(3)], -1)
-            e = (np.clip((w * .72 + 1.5 - np.abs(xx + b0 - x - lean * up)) / (w * .22 + .5), 0, 1) * np.clip((foot + 2 - yy) / 2, 0, 1) * np.clip(yy / (h * .1), 0, 1))[..., None]
-            patch[:] = patch * (1 - e * vis(x, y1)) + new * e * vis(x, y1)
+    """Each flame is drawn again in its own shape: it stretches up from the wick, leans a little and never bends the wall behind it."""
+    for c in flames:
+        a0, a1, b0, b1 = c["box"]
+        x, h, foot = c["x"] - b0, c["h"], c["y1"] - a0
+        q = sum(a * math.sin(TAU * k * f / N + p) for k, p, a in c["waves"])                 # -1 .. 1, closes on itself
+        yy, xx = np.mgrid[0:a1 - a0, 0:b1 - b0].astype(np.float32)
+        up = np.maximum(foot - yy, 0)
+        src = [np.where(yy < foot, foot - up / (1.13 + .13 * q), yy), xx - (.055 * q + .02 * math.sin(TAU * 2 * f / N + c["x"])) * up - (up / h) ** 2 * h * .03 * q]
+        m, core = (nd.map_coordinates(c[k], src, order=1, mode="constant") for k in ("matte", "core"))
+        t = np.clip(core * 1.25 + .30 * np.clip(1 - up / h, 0, 1), 0, 1) * 3                   # hottest low down and in the middle
+        lo = np.minimum(t.astype(int), 2)
+        fire = FIRE[lo] + (FIRE[lo + 1] - FIRE[lo]) * (t - lo)[..., None]
+        see = cover[a0:a1, b0:b1] * m[..., None]
+        patch = out[a0:a1, b0:b1]
+        patch[:] = patch * (1 - see) + fire * see
         r = int(h * 4.2)
-        a0, a1, b0, b1 = max(0, int(y0 - r)), min(H, int(y1 + r)), max(0, int(x - r)), min(W, int(x + r))
-        g = np.exp(-((X[a0:a1, b0:b1] - x) ** 2 + (Y[a0:a1, b0:b1] - (y0 + y1) / 2) ** 2) / (2 * (h * 1.35) ** 2))[..., None]
-        out[a0:a1, b0:b1] += g * np.array([1.0, .56, .30], np.float32) * .085 * q * (.35 + .65 * cover[a0:a1, b0:b1])
+        a0, a1, b0, b1 = max(0, int(c["y0"] - r)), min(H, int(c["y1"] + r)), max(0, int(c["x"] - r)), min(W, int(c["x"] + r))
+        g = np.exp(-((X[a0:a1, b0:b1] - c["x"]) ** 2 + (Y[a0:a1, b0:b1] - (c["y0"] + c["y1"]) / 2) ** 2) / (2 * (h * 1.35) ** 2))[..., None]
+        out[a0:a1, b0:b1] += g * np.array([1.0, .56, .30], np.float32) * (.05 + .085 * q) * (.35 + .65 * cover[a0:a1, b0:b1])
 
 
 def vis(x, y):

@@ -5,6 +5,7 @@
 
 Shots: wide, phone, avatar, window, cat. Layer "front" renders only the roses that go in front of the portrait.
 Shot "sprites" (layer front) is a sheet for gothic_motion.py: rose bunches on top, a tumbling petal in 24 poses below.
+Shot "title" (layer front) sets --text in the lettering of the header with a rose garland on both sides, on a clear background.
 Lettering: Pirata One by Rodrigo Fuenzalida and Nicolas Massi (SIL Open Font License).
 """
 import argparse
@@ -24,13 +25,14 @@ ap.add_argument("--shot", default="wide")
 ap.add_argument("--layer", default="back")
 ap.add_argument("--glass", required=True)
 ap.add_argument("--font")
+ap.add_argument("--text", default="WindingSky")
 ap.add_argument("--out", required=True)
 ap.add_argument("--width", type=int, default=1600)
 ap.add_argument("--samples", type=int, default=64)
 A = ap.parse_args(bk.args())
 RNG = np.random.default_rng(11)
 # what each camera frames: (centre x, centre z, width, height), in units of the scene
-VIEW = {"wide": (0, 0, 26, 12.4), "phone": (0, 1.1, 13.2, 17.6), "avatar": (0, -.85, 9.0, 9.0), "window": (0, 0, 14.4, 14.4), "cat": (-9.9, 2.75, 8.4, 8.4), "sprites": (0, 0, 12, 8)}[A.shot]
+VIEW = {"wide": (0, 0, 26, 12.4), "phone": (0, 1.1, 13.2, 17.6), "avatar": (0, -.85, 9.0, 9.0), "window": (0, 0, 14.4, 14.4), "cat": (-9.9, 2.75, 8.4, 8.4), "sprites": (0, 0, 12, 8), "title": (0, 0, 19, 2.9)}[A.shot]
 cx, cz, vw, vh = VIEW
 sc = bk.setup(A.out, A.width, round(A.width * vh / vw), A.samples, transparent=A.layer == "front", look="AgX - Punchy")
 sc.cycles.max_bounces, sc.cycles.transmission_bounces, sc.cycles.adaptive_threshold = 5, 3, .035
@@ -288,6 +290,8 @@ def letters(text, x, z, size, y=-.62, align="CENTER"):
         cu.materials.append(mat)
         ob = bk.link(bpy.data.objects.new("Letters", cu))
         ob.scale, ob.location, ob.rotation_euler = (size,) * 3, (x, y + dy, z), (math.pi / 2, 0, 0)
+    bpy.context.view_layer.update()
+    return ob.dimensions.x                                     # how wide the line came out
 
 
 def cat(x, y, z, s, look=1):
@@ -380,6 +384,21 @@ elif A.shot == "sprites":
         ob.location, ob.scale, ob.rotation_euler = (-5.28 + .96 * (i % 12), -2, -1.5 - 1.5 * (i // 12)), (1.02,) * 3, (TAU * i / 24, .5 * math.sin(TAU * i / 24), TAU * i / 24 + .6)
     bk.area((-13, -24, 13), 5200, hexc("#c3ccff"), 5, (0, 0, 0))
     bk.area((12, -22, 6), 3200, hexc("#ff9fcf"), 6, (0, 0, 0))
+elif A.shot == "title":
+    w = letters(A.text, 0, -.62, 2.35) / 2 + .55
+    for sg in (-1, 1):
+        k = np.linspace(0, 1, 60)
+        vine = np.stack([sg * (w + (9.2 - w) * k), np.full(60, -.6), .16 * np.sin(k * 9 + sg) * (1 - .4 * k) - .05], 1)
+        bk.tube(vine, .042, leafs[1], sides=8)
+        near = RNG.random(max(6, int((9.2 - w) * 4.2))) ** 1.9                       # thick beside the word, thin at the ends
+        spots = vine[(near * 59).astype(int)] + RNG.normal(0, 1, (len(near), 3)) * np.stack([np.full(len(near), .12), np.full(len(near), .1), .34 * (1 - near) ** 1.5 + .04], 1)
+        for lo, hi, size in ((0, .25, (.62, .92)), (.25, .6, (.44, .66)), (.6, 1.01, (.26, .40))):
+            some = spots[(near >= lo) & (near < hi)]
+            if len(some):
+                bunch(some, [crimson, pink, blush, wine], leafs, size, 2.4)
+    bk.area((-13, -24, 13), 5200, hexc("#c3ccff"), 5, (0, 0, 0))
+    bk.area((12, -22, 6), 3200, hexc("#ff9fcf"), 6, (0, 0, 0))
+    bk.area((0, -14, -9), 1300, hexc("#ffc08a"), 5, (0, 0, 0))
 else:
     if A.shot == "avatar":
         ang = np.concatenate([np.linspace(math.radians(-88), math.radians(-14), 30), np.linspace(math.radians(-92), math.radians(-166), 30)])
