@@ -20,12 +20,12 @@ for k in ("window", "sprites", "font", "fresh", "out"):
 A = ap.parse_args()
 G = "assets/gallery/"
 DOORS = [  # in the order of the signs: file, name on the door, picture, which part of it (left, top, right, bottom; past 0..1 its edge is repeated), brighter by
-    ("battle", "Watch/a battle", "battle.png", (.29, 0, .77, 1), 1.15), ("sky-wheel", "Sky/Wheel", G + "sky-wheel-today.jpg", (.09, .02, .63, .98), .97),
-    ("arena", "Chess/Arena", "arena.png", (.04, .09, .99, 1), 1.0), ("room", "My/room", "assets/sushis-room.jpg", (.13, -.10, .87, 1.18), 1.12),
+    ("battle", "Watch/a battle", "battle.png", (.41, 0, .885, 1), 1.12), ("sky-wheel", "Sky/Wheel", G + "sky-wheel-today.jpg", (.09, .02, .63, .98), .97),
+    ("arena", "Chess/Arena", "arena.png", (.04, .09, .99, 1), 1.0), ("room", "My/room", "room.png", (.075, .08, .925, .98), 1.06),
     ("studio", "3D/Studio", G + "studio-portfolio.jpg", (.49, .0, .97, .92), 1.5), ("lab", "Systems/Lab", "lab.png", (-.20, .04, 1.0, 1.2), 1.12),
     ("market", "Market/desk", G + "market-observatory.jpg", (.49, .02, .97, .94), 1.7), ("erebus", "Erebus/", G + "observatory-erebus.jpg", (.27, .0, .75, 1), 1.12),
-    ("halo", "Halo/tactics", G + "halo-v12-director.jpg", (.20, .02, .66, 1), 1.2), ("orrery", "GitHub/orrery", "assets/github-orrery.jpg", (.33, .0, .81, 1), 1.12),
-    ("observatory", "Obser-/vatory", G + "observatory-solar-system.jpg", (.28, 0, .76, 1), 1.0), ("winding-sky", "Winding/Sky", "planet.png", (.26, 0, 1, .78), 1.08)]
+    ("halo", "Halo/tactics", "halo.png", (0, 0, 1, 1), 1.35), ("orrery", "GitHub/orrery", "assets/github-orrery.jpg", (.33, .0, .81, 1), 1.12),
+    ("observatory", "Obser-/vatory", G + "observatory-solar-system.jpg", (.28, 0, .76, 1), 1.0), ("winding-sky", "Winding/Sky", "planet.png", (.30, 0, 1, 1), 1.12)]
 W, H, Q = 640, 800, 2                                             # drawn twice as big, then made smaller
 TOP, SPRING, FOOT, L, R = 74, 452, 726, 44, 596
 

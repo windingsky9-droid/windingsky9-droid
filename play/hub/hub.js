@@ -7,16 +7,16 @@ const R = 'https://rawcdn.githack.com/windingsky9-droid/Ssushhii/577dedc7c30d6ba
 const ROSE = { name: 'War Table', text: 'Chess in 3D where every piece is a soldier and every capture is a fight.', href: 'war-table.html', pic: 'war', c: '#e0245e', sign: 'Rose' };
 const DOORS = [
   { sign: 'Aries', name: 'Watch a battle', text: 'Two armies play each other on the War Table. You sit back.', href: 'war-table.html?demo', pic: 'battle', c: '#d8323f' },
-  { sign: 'Taurus', name: 'Sky Wheel', text: 'A chart of the real sky for any moment from 1800 to 2050.', href: R + 'portfolio/demos/sky-wheel.html', pic: 'wheel', c: '#1f9d63' },
+  { sign: 'Taurus', name: 'Sky Wheel', text: 'A chart of the real sky for any moment from 1800 to 2050.', href: 'sky-wheel.html', pic: 'wheel', c: '#1f9d63' },
   { sign: 'Gemini', name: 'WindingSkyy Arena', text: 'Rome against Greece, war horns, and puzzles from my own games.', href: 'chess.html', pic: 'arena', c: '#e77fae' },
   { sign: 'Cancer', name: 'My room', text: 'Walk round it in 3D and drag the slider from sundown to midnight.', href: 'room.html', pic: 'room', c: '#3d6fe0' },
   { sign: 'Leo', name: '3D Studio', text: 'My studio page, with two live 3D demos.', href: R + 'portfolio/index.html', pic: 'studio', c: '#d8323f' },
   { sign: 'Virgo', name: 'Systems Lab', text: 'Plain guides on APIs, demo mode, WebGL and working with AI.', href: 'https://sushir-systems-lab.netlify.app', pic: 'lab', c: '#1f9d63' },
-  { sign: 'Libra', name: 'Market Observatory', text: 'A research dashboard. The numbers are demo data and say so.', href: R + 'public-demo/index.html', pic: 'market', c: '#e77fae' },
-  { sign: 'Scorpio', name: 'Erebus', text: 'A black hole that bends the light behind it into a ring.', href: R + 'portfolio/demos/celestial-observatory-cinematic.html?shot=erebus', pic: 'erebus', c: '#3d6fe0' },
-  { sign: 'Sagittarius', name: 'Halo Command Center', text: 'A 3D tactics map with replays and a Director Mode. Fan made, modelled numbers.', href: R + 'showcase/SUSHIR_HALO_TACTICAL_COMMAND_CENTER_V12_CINEMATIC_OPERATIONS.html', pic: 'halo', c: '#d8323f' },
+  { sign: 'Libra', name: 'Market Observatory', text: 'A research dashboard. The numbers are demo data and say so.', href: 'market/index.html', pic: 'market', c: '#e77fae' },
+  { sign: 'Scorpio', name: 'Erebus', text: 'A black hole that bends the light behind it into a ring.', href: 'observatory.html?shot=erebus', pic: 'erebus', c: '#3d6fe0' },
+  { sign: 'Sagittarius', name: 'Halo Command Center', text: 'A 3D tactics map with replays and a Director Mode. Fan made, modelled numbers.', href: 'halo.html', pic: 'halo', c: '#d8323f' },
   { sign: 'Capricorn', name: 'GitHub orrery', text: 'My GitHub as a star system: every repo a planet, every pull request a moon.', href: 'github.html', pic: 'orrery', c: '#1f9d63' },
-  { sign: 'Aquarius', name: 'Celestial Observatory', text: 'Six worlds round one sun, with 3,232 real stars behind them.', href: R + 'portfolio/demos/celestial-observatory-cinematic.html', pic: 'observatory', c: '#e77fae' },
+  { sign: 'Aquarius', name: 'Celestial Observatory', text: 'Six worlds round one sun, with 3,232 real stars behind them.', href: 'observatory.html', pic: 'observatory', c: '#e77fae' },
   { sign: 'Pisces', name: 'Winding Sky', text: 'Type a few words and a small living planet grows from them.', href: 'winding-sky.html', pic: 'planet', c: '#3d6fe0' },
 ];
 const GLYPH = { // 24 x 24, one stroke
@@ -112,7 +112,7 @@ void main(){ vec2 w = (gl_FragCoord.xy - uC) / uU; vec3 c; vec2 d = uHand - w;
   c = c / (1. + max(c - .55, 0.) * .75); c = sqrt(max(c, 0.)); c += (hash(gl_FragCoord.xy) - .5) / 190.; o = vec4(c, 1.); }`;
 
 const cv = $('#light'), gl = cv.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' });
-const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src });
+const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.crossOrigin = 'anonymous'; i.src = src });   // some hosts send pictures on to another address
 const lights = new Float32Array(13).fill(.1); const sun = [.16, 1.3], hand = { x: 0, y: 0, on: 0, seen: false }; let scale = 1;
 async function begin() {
   const face = () => load(tall ? 'hub/wall-phone.webp' : 'hub/wall.webp'), was = tall, [wall, pane] = await Promise.all([face(), load('hub/glass.webp')]);
