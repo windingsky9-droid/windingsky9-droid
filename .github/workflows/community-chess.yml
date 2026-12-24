@@ -1,0 +1,77 @@
+name: Community chess
+
+# A visitor clicks a move in the README, which opens an issue titled
+# "chess|move|<uci>|<game>". This plays the move, redraws the board,
+# answers the issue and closes it.
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: community-chess
+  cancel-in-progress: false
+
+jobs:
+  move:
+    if: startsWith(github.event.issue.title, 'chess|')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install python-chess
+        run: pip install chess==1.11.2
+
+      - name: Play the move
+        env:
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
+          REPO: ${{ github.repository }}
+          COMMENT_FILE: ${{ runner.temp }}/comment.md
+        run: python scripts/community_chess.py move
+
+      - name: Commit the new board
+        env:
+          ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
+        run: |
+          git add chess assets/live-board.svg README.md
+          if git diff --cached --quiet; then echo "Nothing changed"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Community chess: a move by @${ISSUE_AUTHOR}"
+          for i in 1 2 3 4; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep $((i * 5))
+          done
+          exit 1
+
+      - name: Answer and close the issue
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          REPO: ${{ github.repository }}
+          COMMENT_FILE: ${{ runner.temp }}/comment.md
+        run: |
+          if [ -s "$COMMENT_FILE" ]; then gh issue comment "$ISSUE_NUMBER" --repo "$REPO" --body-file "$COMMENT_FILE"; fi
+          gh issue close "$ISSUE_NUMBER" --repo "$REPO"
+
+      - name: Say sorry if something broke
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          gh issue comment "$ISSUE_NUMBER" --repo "$REPO" --body "Something went wrong on my side and your move wasn't saved. Please pick it again from the profile in a minute."
+          gh issue close "$ISSUE_NUMBER" --repo "$REPO"

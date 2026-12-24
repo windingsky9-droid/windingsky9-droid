@@ -18,10 +18,32 @@
   <a href="https://github.com/windingsky9-droid/Ssushhii/issues/new?template=service-request.yml">Start a project</a>
 </p>
 
+<p align="center">
+  <a href="https://github.com/windingsky9-droid?tab=followers"><img src="https://img.shields.io/badge/Follow-%40windingsky9--droid-0a2540?logo=github&logoColor=white&style=flat" alt="Follow windingsky9-droid on GitHub"></a>
+  <img src="https://komarev.com/ghpvc/?username=windingsky9-droid&label=profile%20views&color=0a2540&style=flat" alt="Profile views">
+  <a href="#your-move-one-game-everyone-plays"><img src="https://img.shields.io/badge/%E2%99%9F%20live%20game-your%20move-c9a45c?style=flat" alt="There's a live chess game on this page, and it's your move"></a>
+</p>
+
 <picture>
   <source media="(max-width: 600px)" srcset="assets/about-phone.svg">
   <img src="assets/about.svg" width="100%" alt="What I do, in four pictures. I fix APIs: an API is how two programs talk, and when they stop talking I find out why. I place planets: they speed up near the Sun, equal slices in equal time. I draw in 3D: a ball is 320 flat triangles, the rest is light. I play chess: a knight can visit all 64 squares once and get home. Open to junior, contract and project work. Small Flask or API fixes from $40.">
 </picture>
+
+<img src="assets/me-polaroids.jpg" width="100%" alt="Three polaroids of me, Sushi, pinned on a night sky: the same selfie, lightly filtered, on a strawberry-milk pink background with hearts, a lavender sky with clouds, and a starry night with a crescent moon" title="Same face, three moods.">
+
+<a href="https://raw.githack.com/windingsky9-droid/windingsky9-droid/main/play/room.html">
+  <img src="assets/sushis-room-loop.gif" width="100%" alt="Sushi's room, an isometric diorama path-traced in Blender, looping from sundown to midnight and back: the sun sets behind hills in the window, then the planet lamp, the desk light, the ceiling light, a pink neon sign that says sushi.exe (with a flicker) and the fairy lights come on one by one while a little clock ticks from 6 pm to 6 am" title="Click to walk around it in 3D.">
+</a>
+
+<p align="center"><b><a href="https://raw.githack.com/windingsky9-droid/windingsky9-droid/main/play/room.html">Walk around my room in 3D</a></b> &nbsp;·&nbsp; drag the slider from sundown to midnight, tap the dots for the facts</p>
+
+<details>
+<summary><b>What's in my room</b> (every object is a real fact about me)</summary>
+<br>
+<img src="assets/sushis-room.jpg" width="100%" alt="Sushi's room at night with hand-written labels: a desk whose monitor shows my real sky code, a laptop showing my chess galaxy, a glowing lab flask labelled Flask, literally, three polaroids of me under a pink neon sign that says sushi.exe, a zodiac wheel, fairy lights, a window with a crescent moon, a bed with a blue Python plush, a planet lamp, and a chess table on a starry rug" title="Every object in here is a real fact about me.">
+</details>
+
+<sub>Built entirely in code: <a href="scripts/room/scene.py">scripts/room/scene.py</a> models the room and lights it, Cycles path-traces the still and the 16 frames of the loop, and the same script exports the room for the <a href="play/room.html">three.js page</a>. The photos on the wall come from <a href="scripts/polaroids">scripts/polaroids</a>, which cuts me out with on-device segmentation and matting and only changes the light, never the face.</sub>
 
 ## The sky, right now
 
@@ -53,6 +75,8 @@ The star patterns sit about one sign away from their names. Earth wobbles like a
 ## What I know
 
 <img src="assets/skills.svg" width="100%" alt="What I know, drawn as four constellations. The Backend: Python, Flask, REST/JSON, pytest, Gunicorn, Docker. The Renderer: three.js, WebGL2, GLSL, JavaScript, HDR bloom, HTML/CSS. The Automaton: GitHub Actions, Playwright, CI checks, AI/MCP APIs, CodeQL. The Astrolabe: zodiac math, ephemerides, Kepler orbits, PyEphem checks, a real star catalogue.">
+
+<img src="assets/character-sheet.svg" width="100%" alt="My character sheet, every number real. Level 1,014: one level per chess win. Class Backend Mage, subclass Sky Painter. Stats: 2,122 chess games, 76% accuracy, 27% of lost positions saved, Moon position error 0.028 degrees. Special moves, inventory, equipped skills, a weakness (I hang the knight), and a code panel that types out the spiral behind my chess galaxy" title="Silly, but every number on it is true.">
 
 ## Math, path-traced
 
@@ -316,6 +340,10 @@ retrograde = speed < 0   # the planet looks like it's moving backwards
 
 ### Chess
 
+<img src="assets/chess-galaxy.jpg" width="100%" alt="All 2,122 of my chess games as stars in a spiral galaxy: the first game from 2021 at the core and the newest at the rim. Gold stars are wins, blue stars are losses, white stars are draws." title="Every game I've played. Yes, all of them.">
+
+<sub>Every game I've played on chess.com, one star each: <b>2,122 games</b> since September 2021, spiralling out from the core to today at the rim. Gold = 1,014 wins, blue = 1,041 losses, white = 67 draws. The bigger gold stars are wins over higher-rated players. Path-traced in Blender by <a href="scripts/chess_galaxy.py">scripts/chess_galaxy.py</a>.</sub>
+
 <a href="https://www.chess.com/member/WindingSkyy">
   <img src="assets/chess.svg" width="100%" alt="Chess card for WindingSkyy on chess.com: rapid rating with a sparkline, win record, win rates as white and as black, the last ten results and go-to openings with win rates" title="The rating goes up. Slowly. Like a planet.">
 </a>
@@ -331,6 +359,33 @@ What Stockfish 16 found when it graded 1,987 of my games:
 | Winning positions converted | 64% (797 of 1,243) |
 | Lost positions saved | 27% (279 of 1,026) |
 | Piece I hang most | the knight, 515 times |
+
+### Today's puzzle
+
+<a href="https://raw.githack.com/windingsky9-droid/windingsky9-droid/main/play/chess.html">
+  <img src="assets/puzzle-today.svg" width="100%" alt="Today's chess puzzle: a real position from one of my own games where I had a winning move and missed it, with the move I played instead and the answer printed upside down" title="The answer is upside down. No peeking.">
+</a>
+
+<sub>A new one every morning, from the 30 positions where Stockfish caught me holding a win and letting it go. Turn your screen around for the answer, or play them all in the <a href="https://raw.githack.com/windingsky9-droid/windingsky9-droid/main/play/chess.html">Arena</a>. Drawn by <a href="scripts/puzzle_today.py">scripts/puzzle_today.py</a>.</sub>
+
+<!-- COMMUNITY-CHESS:START -->
+
+### Your move: one game, everyone plays
+
+<p align="center"><img src="assets/live-board.svg" width="440" alt="Community chess, game 1: the current board with White to move"></p>
+
+**Game 1 · move 1 · White to play.** Nobody has moved yet: the first move is yours.
+
+Click a move, then press **Submit new issue** on the page that opens. No typing needed. The board updates in about a minute.
+
+| Piece | Moves |
+| :-- | :-- |
+| ♙ Pawn | [a3](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Ca2a3%7C1&body=Just+press+%2A%2ASubmit+new+issue%2A%2A.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [a4](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Ca2a4%7C1&body=Just+press+%2A%2ASubmit+new+issue%2A%2A.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [b3](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Cb2b3%7C1&body=Just+press+%2A%2ASubmit+new+issue%2A%2A.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [b4](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Cb2b4%7C1&body=Just+press+%2A%2ASubmit+new+issue%2A%2A.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [c3](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Cc2c3%7C1&body=Just+press+%2A%2ASubmit+new+issue%2A%2A.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [c4](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Cc2c4%7C1&body=Just+press+%2A%2ASubmit+new+issue%2A%2A.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [d3](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Cd2d3%7C1&body=Just+press+%2A%2ASubmit+new+issue%2A%2A.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [d4](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Cd2d4%7C1&body=Just+press+%2A%2ASubmit+new+issue%2A%2A.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [e3](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Ce2e3%7C1&body=Just+press+%2A%2ASubmit+new+issue%2A%2A.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [e4](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Ce2e4%7C1&body=Just+press+%2A%2ASubmit+new+issue%2A%2A.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [f3](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Cf2f3%7C1&body=Just+press+%2A%2ASubmit+new+issue%2A%2A.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [f4](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Cf2f4%7C1&body=Just+press+%2A%2ASubmit+new+issue%2A%2A.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [g3](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Cg2g3%7C1&body=Just+press+%2A%2ASubmit+new+issue%2A%2A.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [g4](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Cg2g4%7C1&body=Just+press+%2A%2ASubmit+new+issue%2A%2A.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [h3](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Ch2h3%7C1&body=Just+press+%2A%2ASubmit+new+issue%2A%2A.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [h4](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Ch2h4%7C1&body=Just+press+%2A%2ASubmit+new+issue%2A%2A.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) |
+| ♘ Knight | [Na3](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Cb1a3%7C1&body=Just+press+%2A%2ASubmit+new+issue%2A%2A.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [Nc3](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Cb1c3%7C1&body=Just+press+%2A%2ASubmit+new+issue%2A%2A.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [Nf3](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Cg1f3%7C1&body=Just+press+%2A%2ASubmit+new+issue%2A%2A.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [Nh3](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Cg1h3%7C1&body=Just+press+%2A%2ASubmit+new+issue%2A%2A.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) |
+
+<sub>Be the first name on the board. Moves are checked by <a href="scripts/community_chess.py">scripts/community_chess.py</a> in a GitHub Action.</sub>
+
+<!-- COMMUNITY-CHESS:END -->
 
 ### Arma Reforger
 
@@ -359,4 +414,4 @@ Army sights count in mils, 6,400 to a circle, because one mil is about one metre
 
 Small Flask/API fixes can start at **$40 USD**, subject to confirming the exact issue and scope first.
 
-<sub>This profile redraws its sky, chess card and work board every morning. The scripts live in <a href="scripts">scripts/</a>, and the header is a Blender scene, path-traced frame by frame.</sub>
+<sub>This profile redraws its sky, today's puzzle, its chess card and its work board every morning, and the community game moves whenever someone plays. The scripts live in <a href="scripts">scripts/</a>, and the header is a Blender scene, path-traced frame by frame.</sub>
