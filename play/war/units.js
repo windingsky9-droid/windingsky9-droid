@@ -1,8 +1,9 @@
-/* units.js: eight armies, six units each, forty-eight miniatures.
+/* units.js: eight armies, six units each, forty-eight miniatures. Two more armies live in legends.js.
    Original designs. The four modern armies are fan nods to the games I play (Halo, Rainbow Six Siege, Arma);
    nothing here is copied from them, and none of it is affiliated with their makers. */
 import * as THREE from 'three';
 import * as K from './kit.js';
+import { legends } from './legends.js';
 import { Sculpt, human, horse, wings, base, grip, POSE, STAND, REAR, TROT, BASE_H, PI, HP, TAU, SK, CA, CB, MA, MB, LE, DK, WD, G1, G2, ST, PL, GL, BT, BR, HD, TM, FR, HR } from './kit.js';
 const { sph, shell, dome, cap, cyl, cone, box, tor, lat, poly, tube, drape, flag, star, brush } = K;
 
@@ -202,6 +203,7 @@ export const ARMIES = [
   { id: 'iron', name: 'Iron Guard', tag: 'Opposing force', era: 'modern', make: iron, names: { p: 'Conscript', n: 'Sidecar', b: 'Rocket Gunner', r: 'Rocket Truck', q: 'Heavy Gunship', k: 'The Marshal' },
     pal: [pal(0, { [CA]: [0xc22a2a, 0, .7, 0, 1], [CB]: [0xa79a78, .05, .82, 0, 1], [LE]: [0x6e4a2c, 0, .8], [MA]: [0x8d8f82, .7, .42], [MB]: [0xe8bf4c, 1, .28], [HD]: [0x9a8672, 0, .9, 0, 5], [G1]: [0xffe0a0, 0, .4, 1.8] }), pal(1, { [CA]: [0x9a1a1a, 0, .7, 0, 1], [CB]: [0x4b463a, .05, .82, 0, 1], [LE]: [0x3c2818, 0, .8], [MA]: [0x4a4c46, .7, .42], [MB]: [0xc99a2e, 1, .3], [HD]: [0x33302e, 0, .9, 0, 5], [G1]: [0xffb060, 0, .4, 2.0] })] },
 ];
+ARMIES.splice(2, 0, ...legends(pal));
 export const ARMY = Object.fromEntries(ARMIES.map(a => [a.id, a]));
 const cache = new Map();
 /* f: 0 for a man, -1 to -3 for a man who is shaved, short bearded or full bearded, 1 to 3 for a woman. Units without people in them share one model. */

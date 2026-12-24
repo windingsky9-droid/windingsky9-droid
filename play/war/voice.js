@@ -10,7 +10,7 @@ const STYLE = {
 };
 /* vowel formants for a man; a woman's are about a sixth higher */
 const VOW = { a: [760, 1220, 2550], o: [480, 880, 2500], e: [530, 1850, 2500], u: [330, 870, 2250], i: [290, 2250, 2950] };
-const CRY = { rome: ['a', 'o'], greece: ['a', 'a'], ringfall: ['o', 'a'], choir: ['u', 'o'], breach: ['o', 'o'], hold: ['e', 'o'], everon: ['a', 'e'], iron: ['u', 'a'], shogun: ['e', 'i'], norse: ['a', 'o'], egypt: ['a', 'i'], grave: ['u', 'a'] };
+const CRY = { rome: ['a', 'o'], greece: ['a', 'a'], macedon: ['a', 'e'], thorn: ['i', 'a'], ringfall: ['o', 'a'], choir: ['u', 'o'], breach: ['o', 'o'], hold: ['e', 'o'], everon: ['a', 'e'], iron: ['u', 'a'], shogun: ['e', 'i'], norse: ['a', 'o'], egypt: ['a', 'i'], grave: ['u', 'a'] };
 export class Voice {
   constructor(sfx) { this.s = sfx; this.next = 0; const S = window.speechSynthesis; if (S) { const f = () => this.fill(); f(); S.onvoiceschanged = f } }
   list() { return (window.speechSynthesis?.getVoices() || []).filter(v => /^en/i.test(v.lang)) }
