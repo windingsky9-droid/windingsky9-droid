@@ -4,6 +4,7 @@
     python wall.py right.exr 1920 800 48 wide right    only the right fire
     python wall.py moon.exr 1920 800 48 wide moon      the moon, the sky and the long strip lights
     python flicker.py <folder with the three> <frames folder> [frames] [part/parts]
+    python flicker.py <one finished picture.png> <frames folder> [frames] [part/parts]      a gentler version of the same
 
 Each frame is moon + left x (flame) + right x (another flame), with embers drawn on top in linear light and Blender's
 own film response at the end. Every wave has a whole number of turns, so the last frame runs into the first.
@@ -34,7 +35,15 @@ def load(name):
     return a.reshape(h, w, 4)[..., :3]              # row 0 is the bottom
 
 
-left, right, moon = map(load, ("left", "right", "moon"))
+if src.is_file():                                   # one finished picture: its warm light is what flickers
+    from PIL import Image
+    full = (np.asarray(Image.open(src).convert("RGB"), np.float32)[::-1] / 255) ** 2.2
+    heat = np.clip((full[..., 0] - full[..., 2]) / (full[..., 0] + 1e-3) * 1.15 - .12, 0, 1)[..., None]
+    side = np.linspace(0, 1, full.shape[1])[None, :, None]
+    left, right, moon = full * heat * (1 - side) / .74, full * heat * side / .40, full * (1 - heat)
+    sc.view_settings.view_transform, sc.view_settings.look = "Standard", "None"
+else:
+    left, right, moon = map(load, ("left", "right", "moon"))
 H, W, _ = moon.shape
 TAU = math.tau
 
@@ -81,14 +90,14 @@ for i in range(part, N, parts):
     a, b = fl(t), fr(t)
     img = moon * (1 + .30 * (a - 1) * warm) + left * (.74 * a) + right * (.40 * b)
     for j in range(C):
-        for sub in (0, .35, .7):                    # a little streak, as a camera would see it
+        for sub in (0, .11, .22, .33, .44):          # a little streak, as a camera would see it
             life = (t + sub / N + ember["phase"][j]) % 1
             fade = min(1, life * 7) * min(1, (1 - life) * 3)
             x = ember["x"][j] + ember["side"][j] * life + ember["sway"][j] * math.sin(TAU * (ember["turns"][j] * life + ember["phase"][j]))
             y = ember["y"][j] + ember["up"][j] * life
             near = ember["near"][j]
             pulse = .72 + .28 * math.sin(TAU * (ember["tick"][j] * t + ember["phase"][j] * 3))
-            spark(img, x, y, (.75 + 2.6 * near) * W / 1920, fade * pulse * (5.2 - 3.2 * near) / 3)
+            spark(img, x, y, (.75 + 2.6 * near) * W / 1920, fade * pulse * (5.2 - 3.2 * near) / 4)
     rgba[..., :3] = img
     pic.pixels.foreach_set(rgba.ravel())
     pic.save_render(str(out / f"{i:03}.png"), scene=sc)

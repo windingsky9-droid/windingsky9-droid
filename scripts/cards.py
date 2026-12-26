@@ -3,6 +3,7 @@
     python scripts/cards.py <Winding Display .ttf/.woff2> <Barlow SemiBold .ttf/.woff2> [names...]
 
 Writes assets/cards/<name>.webp (600 x 400, title and one line) and <name>-phone.webp (420 x 420, a big title only).
+With the word "titles" it draws the gold section headings instead (assets/titles/gold-*.webp).
 """
 import io
 import math
@@ -197,7 +198,40 @@ def card(name, w, h, phone):
     return out
 
 
+TITLES = {"play": "Come in and play", "sign": "Pick your sign", "move": "Play me at chess", "sky": "The sky today",
+          "stars": "Two stars, one system", "math": "Painted with maths", "me": "Who I am", "hood": "Under the hood"}
+
+
+def heading(name):
+    """Gold letters with a dark edge, so they read on a light page and on a dark one."""
+    W, H, text = 2000, 260, TITLES[name]
+    size = 150
+    while face(TITLE, size).getlength(text) > 1480:
+        size -= 2
+    f = face(TITLE, size)
+    m = Image.new("L", (W, H), 0)
+    d = ImageDraw.Draw(m)
+    d.text((W / 2, 176), text, 255, f, anchor="ms")
+    half, y = f.getlength(text) / 2 + 60, 128
+    for side in (-1, 1):                                                              # a line that thins out, and a small diamond
+        x0, x1 = W / 2 + side * half, W / 2 + side * 960
+        d.polygon([(x0, y - 5), (x1, y), (x0, y + 5)], fill=255)
+        d.polygon([(x0 + side * 34, y), (x0 + side * 8, y - 22), (x0 - side * 18, y), (x0 + side * 8, y + 22)], fill=255)
+    edge = m.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(1.2))
+    im = Image.new("RGBA", (W, H), (58, 32, 8, 0))
+    im.putalpha(edge)
+    strip = gold((W, 208), m.crop((0, 26, W, 234)))
+    im.alpha_composite(strip, (0, 26))
+    out = ROOT / "assets" / "titles" / f"gold-{name}.webp"
+    im.resize((W // 2, H // 2), Image.LANCZOS).save(out, quality=88, method=6)
+    return out
+
+
 if __name__ == "__main__":
+    if sys.argv[3:] == ["titles"]:
+        for n in TITLES:
+            print(heading(n).stat().st_size // 1024, "KB", n)
+        sys.exit()
     from multiprocessing import get_context
     jobs = [(n, *size) for n in sys.argv[3:] or CARDS for size in ((600, 400, False), (420, 420, True))]
     with get_context("fork").Pool(3) as pool:

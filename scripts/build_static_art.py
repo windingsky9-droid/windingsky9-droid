@@ -212,11 +212,11 @@ def about(phone):
             s.append(lines(x + 4, 374 + 20.5 * 1.45 * 3 + 8, facts, 19, C["muted"]))
     if not phone:
         s.append(f'<line x1="44" x2="{W - 44}" y1="502" y2="502" stroke="{C["line"]}"/>')
-        s.append(text(48, 537, "Open to junior, contract and project work.", 20.5, C["ink"]))
-        s.append(text(W - 48, 537, "Small Flask or API fixes from $40, scope agreed first.", 20.5, C["mint"], SANS, 600, "end"))
+        s.append(text(48, 537, "Everything on this page runs on code.", 20.5, C["ink"]))
+        s.append(text(W - 48, 537, "Click a picture. It opens.", 20.5, C["mint"], SANS, 600, "end"))
     else:
         s.append(f'<line x1="34" x2="{W - 34}" y1="1254" y2="1254" stroke="{C["line"]}"/>')
-        s.append(text(W / 2, 1298, "Open to junior, contract and project work. Fixes from $40.", 23, C["mint"], SANS, 600, "middle"))
+        s.append(text(W / 2, 1298, "Everything here runs on code. Click a picture, it opens.", 23, C["mint"], SANS, 600, "middle"))
     s.append(card_close(W, H, 24))
     return "\n".join(s)
 

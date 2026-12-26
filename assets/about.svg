@@ -94,8 +94,8 @@
 <text x="960.0" y="374.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="20.5" font-weight="400" fill="#eef2ff" text-anchor="start" >A knight can visit all 64</text><text x="960.0" y="403.7" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="20.5" font-weight="400" fill="#eef2ff" text-anchor="start" >squares once and get home.</text><text x="960.0" y="433.4" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="20.5" font-weight="400" fill="#eef2ff" text-anchor="start" >Mine usually gets taken.</text>
 <text x="960.0" y="471.2" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="19" font-weight="400" fill="#aab4d6" text-anchor="start" >2,000+ games, 76% accuracy</text>
 <line x1="44" x2="1236" y1="502" y2="502" stroke="rgba(226,233,255,0.14)"/>
-<text x="48.0" y="537.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="20.5" font-weight="400" fill="#eef2ff" text-anchor="start" >Open to junior, contract and project work.</text>
-<text x="1232.0" y="537.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="20.5" font-weight="600" fill="#5ef0c8" text-anchor="end" >Small Flask or API fixes from $40, scope agreed first.</text>
+<text x="48.0" y="537.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="20.5" font-weight="400" fill="#eef2ff" text-anchor="start" >Everything on this page runs on code.</text>
+<text x="1232.0" y="537.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="20.5" font-weight="600" fill="#5ef0c8" text-anchor="end" >Click a picture. It opens.</text>
 </g>
 <rect x=".5" y=".5" width="1279" height="559" rx="24" fill="none" stroke="rgba(255,255,255,0.10)"/>
 </svg>

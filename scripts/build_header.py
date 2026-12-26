@@ -164,9 +164,8 @@ def text_layer(name, cache):
     if not phone:
         d.text((x, y), "Python and Flask. three.js and WebGL2.", font=small, fill=MUTED, anchor="ls")
         y += int(s2 * 1.62)
-        d.text((x, y), "Open to junior, contract and project work.", font=small, fill=MUTED, anchor="ls")
+        d.text((x, y), "Everything here runs on code.", font=small, fill=MUTED, anchor="ls")
         y += int(s2 * 1.62)
-    runs(d, x, y, [("Flask and API fixes from ", small, MUTED), ("$40", smallb, MINT)])
     return layer
 
 
