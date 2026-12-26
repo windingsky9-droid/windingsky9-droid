@@ -872,7 +872,7 @@ var NET=(function(){
   function quiet(m){var san=B.pos.san(m);B.pos.play(m);G.line=(G.line?G.line+' ':'')+toUci(m);B.last={from:m.from,to:m.to};G.snaps.push({fen:B.pos.fen(),last:B.last,san:san,tags:[],clock:clk()});if(G.clock&&G.snaps.length>2){G.clock.on=B.pos.turn;G.clock.last=performance.now()}B.render();movesList()}
 
   /* --- a game --- */
-  function begin(){N.st='play';N.note='';N.left=N.myAgain=N.theirAgain=N.myDraw=N.theirDraw=false;N.gone=0;S.mode='net';newGame({side:N.mine,tc:N.tc});N.base=G.clock?G.clock.w:0;ui();keep();awake();knockKnock(N.opp+' is here')}
+  function begin(){N.st='play';N.note='';N.left=N.myAgain=N.theirAgain=N.myDraw=N.theirDraw=N.cut=false;N.gone=N.claimAt=0;S.mode='net';newGame({side:N.mine,tc:N.tc});N.base=G.clock?G.clock.w:0;ui();keep();awake();knockKnock(N.opp+' is here')}
   function stop(why){var p=N.p;say({t:'bye'});N.run++;N.st='menu';N.note=why;N.c=null;N.p=null;N.key=null;N.gid=null;clearInterval(N.hb);clearInterval(N.iv);clearInterval(G.tick);if(S.mode==='net'&&!G.over)G.over={winner:null,why:'stopped'};forget();sleepy();setTimeout(function(){try{p&&p.destroy()}catch(x){}},400);LI.halt();if(N.via==='li')N.via='link';ui();strips()}
   function ended(){if(N.st==='play')N.st='done';N.myDraw=N.theirDraw=false;forget();sleepy();ui()}
   function rematch(){if(N.role!=='host')return;N.mine=N.mine==='w'?'b':'w';N.gid=rnd(8);begin();setup()}
@@ -933,14 +933,17 @@ var NET=(function(){
       w.location.href=H+'/oauth?response_type=code&client_id=windingsky-chess-arena&redirect_uri='+enc(back())+'&scope='+enc('board:play')+'&code_challenge_method=S256&code_challenge='+ch+'&state='+st;
       var code=await new Promise(function(ok,no){var bc=new BroadcastChannel('wsky-lichess'),t=setInterval(function(){if(Date.now()>end)fin(new Error('the sign-in took too long'))},1000),end=Date.now()+6e5;function fin(e,c){clearInterval(t);bc.close();e?no(e):ok(c)}bc.onmessage=function(e){if(!e.data||e.data.state!==st)return;e.data.code?fin(null,e.data.code):fin(new Error('the sign-in was cancelled'))}});
       var r=await fetch(H+'/api/token',{method:'POST',body:new URLSearchParams({grant_type:'authorization_code',code:code,code_verifier:ver,redirect_uri:back(),client_id:'windingsky-chess-arena'})});if(!r.ok)throw new Error('Lichess refused the sign-in');tok=(await r.json()).access_token;me=await (await req('/api/account')).json();events()}
-    async function events(){ev&&ev.abort();var c=ev=new AbortController();while(!c.signal.aborted){try{await lines('/api/stream/event',c.signal,function(e){if(e.type==='gameStart'&&(N.st==='liseek'||N.st==='li'))play(e.game.gameId||e.game.id)})}catch(e){if(c.signal.aborted||e.status===401)return}await wait(3000)}}
+    async function events(){ev&&ev.abort();var c=ev=new AbortController();while(!c.signal.aborted){try{await lines('/api/stream/event',c.signal,function(e){var g=e.game||{};if(e.type==='gameStart'&&(N.st==='liseek'||N.st==='li')&&g.speed!=='correspondence'&&(!g.variant||g.variant.key==='standard')&&!(g.compat&&g.compat.board===false))play(g.gameId||g.id)})}catch(e){if(c.signal.aborted||e.status===401)return}await wait(3000)}}
     async function seekGame(t,i){sk&&sk.abort();var c=sk=new AbortController();N.st='liseek';N.t0=Date.now();N.note='';ui();try{var r=await fetch(H+'/api/board/seek',{method:'POST',signal:c.signal,headers:{Authorization:'Bearer '+tok},body:new URLSearchParams({rated:'false',time:t,increment:i})});if(!r.ok){var m='';try{m=(await r.json()).error}catch(e){}throw new Error(typeof m==='string'&&m?m:'error '+r.status)}var rd=r.body.getReader();while(!(await rd.read()).done);await wait(4000);if(N.st==='liseek'&&sk===c)seekGame(t,i)}catch(e){if(c.signal.aborted)return;N.st='li';N.note='Lichess: '+e.message;ui()}}
-    function play(g){if(id===g&&gm)return;sk&&sk.abort();gm&&gm.abort();id=g;var c=gm=new AbortController();N.run++;N.via='li';N.pub=true;(async function(){while(!c.signal.aborted){try{await lines('/api/board/game/stream/'+g,c.signal,function(d){if(c===gm)feed(d)});return}catch(e){if(c.signal.aborted)return;N.gone=N.gone||Date.now();ui();await wait(2500)}}})()}
+    function play(g){if(id===g&&gm)return;sk&&sk.abort();sk=null;gm&&gm.abort();id=g;var c=gm=new AbortController();N.run++;N.via='li';N.pub=true;(async function(){while(!c.signal.aborted){try{await lines('/api/board/game/stream/'+g,c.signal,function(d){if(c===gm)feed(d)})}catch(e){}if(c.signal.aborted||(!live()&&N.st!=='li'&&N.st!=='liseek'))return;N.cut=true;ui();await wait(2500)}})()}
     function nm(p){return p.aiLevel?'Computer '+p.aiLevel:clean(p.name||p.id||'Player')+(p.rating?' ('+p.rating+')':'')}
-    function feed(d){N.gone=0;if(d.type==='gameFull'){var w=d.white&&d.white.id===me.id;N.mine=w?'w':'b';N.me=nm(w?d.white:d.black);N.opp=nm(w?d.black:d.white);N.gid=d.id;N.tc=d.clock?d.clock.initial/1000+'+'+d.clock.increment/1000:'0';begin();apply(d.state)}
-      else if(d.type==='gameState')apply(d);else if(d.type==='chatLine'&&d.room==='player'&&d.username!=='lichess'&&(!me||d.username.toLowerCase()!==me.id))bubble(foeSide(),String(d.text).slice(0,80));else if(d.type==='opponentGone'){N.gone=d.gone?Date.now():0;ui();strips()}}
-    function apply(s){var l=s.moves?s.moves.split(' '):[],a=plies(),i;for(i=0;i<Math.min(l.length,a.length)&&l[i]===a[i];i++);if(i<a.length){while(plies().length>i){B.pos.undo();G.snaps.pop();G.line=plies().slice(0,-1).join(' ')}B.last=G.snaps[G.snaps.length-1].last;B.render()}
-      for(;i<l.length;i++){var m=B.pos.fromUci(l[i]);if(!m)break;if(i<l.length-1)quiet(m);else commit(m,false)}
+    function feed(d){N.cut=false;if(d.type!=='opponentGone')N.gone=N.claimAt=0;if(d.type==='gameFull'){var w=d.white&&d.white.id===me.id;N.mine=w?'w':'b';N.me=nm(w?d.white:d.black);N.opp=nm(w?d.black:d.white);N.gid=d.id;N.tc=d.clock?d.clock.initial/1000+'+'+d.clock.increment/1000:'0';begin();apply(d.state)}
+      else if(d.type==='gameState')apply(d);else if(d.type==='chatLine'&&d.room==='player'&&d.username!=='lichess'&&(!me||d.username.toLowerCase()!==me.id))bubble(foeSide(),String(d.text).slice(0,80));else if(d.type==='opponentGone'){N.gone=d.gone?N.gone||Date.now():0;N.claimAt=d.gone&&d.claimWinInSeconds!=null?Date.now()+d.claimWinInSeconds*1000:0;N.offered=false;ui();strips()}}
+    /* Lichess writes castling as king takes rook: e1h1 is our e1g1 */
+    var KR={e1h1:'e1g1',e1a1:'e1c1',e8h8:'e8g8',e8a8:'e8c8'};
+    function read(u){return B.pos.fromUci(u)||(KR[u]?B.pos.fromUci(KR[u]):null)}
+    function apply(s){var l=s.moves?s.moves.split(' '):[],a=plies(),i;for(i=0;i<Math.min(l.length,a.length)&&(l[i]===a[i]||KR[l[i]]===a[i]);i++);if(i<a.length){while(plies().length>i){B.pos.undo();G.snaps.pop();G.line=plies().slice(0,-1).join(' ')}B.last=G.snaps[G.snaps.length-1].last;B.render()}
+      for(;i<l.length;i++){var m=read(l[i]);if(!m)break;if(i<l.length-1)quiet(m);else commit(m,false)}
       if(G.clock){G.clock.w=+s.wtime;G.clock.b=+s.btime;G.clock.on=s.status==='started'&&l.length>1&&!G.over?B.pos.turn:null;G.clock.last=performance.now()}
       N.theirDraw=!!s[N.mine==='w'?'bdraw':'wdraw'];if(s.status!=='started'&&s.status!=='created'&&!G.over){var y={mate:'mate',resign:'resign',outoftime:'time',timeout:'left',stalemate:'stalemate',draw:'agreed',aborted:'stopped'}[s.status]||'agreed';if(y==='stopped')stop('The game was called off before it began.');else endGame(s.winner?s.winner[0]:null,y)}
       if(B.pos.turn===G.user)knockKnock();ui();strips();movesList()}
@@ -949,7 +952,7 @@ var NET=(function(){
       move:function(u){post('/api/board/game/'+id+'/move/'+u).catch(function(e){if(!live())return;B.pos.undo();G.snaps.pop();G.line=plies().slice(0,-1).join(' ');B.last=G.snaps[G.snaps.length-1].last;B.render();movesList();strips();N.note='Lichess did not take that move: '+e.message;ui()})},
       act:function(a){post('/api/board/game/'+id+'/'+a).catch(function(e){N.note='Lichess: '+e.message;ui()})},chat:function(t){post('/api/board/game/'+id+'/chat',{room:'player',text:t}).catch(function(){})}}})();
   /* the Lichess window comes back to this same page: hand the one-time code over and close */
-  function relay(){var q=new URLSearchParams(location.search),s=q.get('state');if(!s||!(q.get('code')||q.get('error')))return false;var bc=new BroadcastChannel('wsky-lichess');bc.postMessage({state:s,code:q.get('code')});setTimeout(function(){window.close()},300);return true}
+  function relay(){var q=new URLSearchParams(location.search),s=q.get('state');if(!s||!(q.get('code')||q.get('error')))return false;var bc=new BroadcastChannel('wsky-lichess');bc.postMessage({state:s,code:q.get('code')});history.replaceState(null,'',location.pathname);document.body.innerHTML='<div class="over" style="position:fixed;border-radius:0"><div class="card"><h3>'+(q.get('code')?'SIGNED IN':'NOT SIGNED IN')+'</h3><p>'+(q.get('code')?'Your board is ready in the other window.':'Nothing was shared.')+' You can close this one.</p></div></div>';setTimeout(function(){window.close()},300);return true}
   async function lichess(){N.note='';if(!LI.me){try{await LI.login()}catch(e){N.note='Lichess: '+e.message+'.';ui();return}}N.st='li';ui()}
 
   /* --- what you see --- */
@@ -974,14 +977,16 @@ var NET=(function(){
     if(net)el.innerHTML=h;
     if(net&&N.st==='wait'&&N.code)qr($('nQr'));
     if(on&&N.theirDraw)bar='<span>'+esc(N.opp)+' offers a draw.</span><button class="btn gold" data-n="draw">Accept</button><button class="btn" data-n="nodraw">Decline</button>';
-    else if(on&&N.gone)bar='<span><i class="spin"></i>'+esc(N.opp)+' lost the connection <b class="sec">'+mmss(N.gone)+'</b></span>'+(N.via!=='li'&&Date.now()-N.gone>45000?'<button class="btn gold" data-n="claim">'+(plies().length<2?'Call it off':'Claim the win')+'</button>':'<span class="dim">Waiting for them to come back</span>');
+    else if(on&&N.cut)bar='<span><i class="spin"></i>Reconnecting to Lichess…</span>';
+    else if(on&&N.gone)bar='<span><i class="spin"></i>'+esc(N.opp)+' lost the connection <b class="sec">'+mmss(N.gone)+'</b></span>'+(late()?'<button class="btn gold" data-n="claim">'+(plies().length<2?'Call it off':'Claim the win')+'</button>':'<span class="dim">Waiting for them to come back</span>');
     else if(N.st==='done'&&N.theirAgain&&!N.myAgain&&!N.left)bar='<span>'+esc(N.opp)+' wants a rematch.</span><button class="btn gold" data-n="again">⚔ Fight again</button>';
     $('netBar').innerHTML=bar;$('netBar').hidden=!net||!bar}
-  function tick(){var t=mmss(N.gone&&live()?N.gone:N.t0);document.querySelectorAll('#netBox .sec,#netBar .sec,#seekChip .sec').forEach(function(e){e.textContent=t});if(N.gone&&!N.offered&&Date.now()-N.gone>45000){N.offered=true;ui()}if(!N.gone)N.offered=false}
+  function late(){return N.via==='li'?!!N.claimAt&&Date.now()>=N.claimAt:Date.now()-N.gone>45000}
+  function tick(){var t=mmss(N.gone&&live()?N.gone:N.t0);document.querySelectorAll('#netBox .sec,#netBar .sec,#seekChip .sec').forEach(function(e){e.textContent=t});if(N.gone&&!N.offered&&late()){N.offered=true;ui()}if(!N.gone)N.offered=false}
   var sure=0;
   function act(k,b){switch(k){case 'seek':seek();break;case 'invite':invite();break;case 'cancel':case 'menu':stop('');break;case 'li':if(N.st==='done')stop('');lichess();break;case 'li10':LI.seek(10,0);break;case 'li15':LI.seek(15,10);break;case 'listop':LI.stopSeek();N.st='li';ui();break;case 'liout':LI.out();N.st='menu';ui();break;
       case 'while':S.mode='ai';save();ui();newGame();break;case 'show':S.mode='net';ui();break;case 'again':again();break;case 'draw':draw();break;case 'nodraw':noDraw();break;
-      case 'claim':if(plies().length<2)stop('');else endGame(G.user,'left');break;
+      case 'claim':if(N.via==='li')LI.act('claim-victory');else if(plies().length<2)stop('');else endGame(G.user,'left');break;
       case 'leave':if(live()&&plies().length>1&&Date.now()-sure>3000){sure=Date.now();b.textContent='Sure? Tap again';return}if(live()&&plies().length>1)resign();else if(live()&&N.via==='li')LI.act('abort');stop('');break;
       case 'copy':(navigator.clipboard?navigator.clipboard.writeText(url()):Promise.reject()).then(function(){b.textContent='Copied ✓'},function(){prompt('Copy this link',url())});break;
       case 'share':navigator.share({title:'WindingSkyy Chess',text:'Play me at chess. Code '+N.code,url:url()}).catch(function(){});break}}
