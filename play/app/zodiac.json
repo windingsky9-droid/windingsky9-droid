@@ -1,0 +1,31 @@
+{
+ "name": "Your sign in gold",
+ "short_name": "Zodiac",
+ "description": "Twelve gold medals you can turn in the light, one for every sign.",
+ "start_url": "../zodiac.html",
+ "scope": "../zodiac.html",
+ "display": "standalone",
+ "background_color": "#0b0d18",
+ "theme_color": "#0b0d18",
+ "categories": [
+  "entertainment"
+ ],
+ "icons": [
+  {
+   "src": "zodiac-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "zodiac-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "zodiac-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

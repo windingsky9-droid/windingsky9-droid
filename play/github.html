@@ -1,0 +1,1582 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sushi &amp; Ismael · GitHub Orrery</title>
+<meta name="description" content="Sushi and Ismael as a binary star, with my GitHub in orbit: every repo a planet painted in its languages, every pull request a moon, every commit a column on a zodiac year wheel.">
+<meta name="theme-color" content="#04050d">
+<style>
+:root {
+  --bg: #04050d; --ink: #eef1ff; --dim: #9aa3c7; --faint: #5d6690;
+  --gold: #f2c46d; --gold-hi: #ffe6ad; --cyan: #5ee6ff;
+  --panel: rgba(9, 11, 28, 0.66); --edge: rgba(242, 196, 109, 0.22);
+  --mono: ui-monospace, "Cascadia Code", "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+  --sans: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: var(--sans); overflow: hidden; -webkit-font-smoothing: antialiased; }
+#c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+#c:active { cursor: grabbing; }
+#c.point { cursor: pointer; }
+#labels { position: fixed; inset: 0; pointer-events: none; }
+.glass { background: var(--panel); border: 1px solid var(--edge); border-radius: 14px; backdrop-filter: blur(10px) saturate(1.2); -webkit-backdrop-filter: blur(10px) saturate(1.2); box-shadow: 0 10px 40px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .04); }
+.kicker { font: 600 11px/1.3 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--gold); }
+.glyph { width: 1em; height: 1em; display: inline-block; vertical-align: -.14em; fill: currentColor; }
+
+#hud { position: fixed; top: 18px; left: 18px; width: min(392px, calc(100vw - 36px)); padding: 18px 18px 14px; transition: opacity .5s; }
+#hud h1 { margin: 8px 0 6px; font-size: 26px; line-height: 1.1; font-weight: 750; letter-spacing: -.015em; }
+#hud h1 em { font-style: normal; background: linear-gradient(90deg, var(--gold-hi), var(--gold) 45%, var(--cyan)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+#hud p { margin: 0 0 12px; color: var(--dim); font-size: 13px; line-height: 1.45; }
+.stats, .mini { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stat { padding: 8px 9px 7px; border-radius: 10px; background: rgba(255, 255, 255, .035); border: 1px solid rgba(255, 255, 255, .05); min-width: 0; }
+.stat b { display: block; font: 700 19px/1.1 var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stat span { display: block; margin-top: 3px; font-size: 10.5px; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stat.wide { grid-column: span 3; display: flex; align-items: center; gap: 12px; }
+.stat.wide b { font: 700 15px/1.2 var(--sans); white-space: normal; }
+.stat.wide span { white-space: normal; line-height: 1.35; }
+.stat.wide > .glyph { width: 34px; height: 34px; flex: none; color: var(--gold); filter: drop-shadow(0 0 7px rgba(242, 196, 109, .55)); }
+
+#bar { position: fixed; top: 18px; right: 18px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; max-width: calc(100vw - 440px); transition: opacity .5s; }
+.badge { font: 600 11px/1 var(--mono); letter-spacing: .06em; padding: 10px 12px; border-radius: 999px; color: var(--dim); white-space: nowrap; }
+.badge i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 8px; background: var(--faint); vertical-align: 1px; }
+.badge.live i { background: #4ade80; box-shadow: 0 0 10px #4ade80; animation: pulse 2s infinite; }
+@keyframes pulse { 50% { opacity: .35; } }
+.btn { font: 600 12px/1 var(--sans); color: var(--ink); text-decoration: none; padding: 10px 13px; border-radius: 999px; border: 1px solid var(--edge); background: var(--panel); cursor: pointer; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); transition: border-color .2s, background .2s; white-space: nowrap; }
+.btn:hover, .btn:focus-visible { border-color: var(--gold); background: rgba(242, 196, 109, .13); outline: none; }
+.btn.primary { border-color: rgba(242, 196, 109, .6); color: var(--gold-hi); }
+
+#timeline { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); width: min(560px, calc(100vw - 600px)); min-width: 300px; padding: 11px 16px 13px; transition: opacity .5s; }
+#tl-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font: 600 12px/1.25 var(--mono); }
+#tl-date .glyph { color: var(--gold); }
+#tl-count { color: var(--dim); text-align: right; }
+#tl-track { position: relative; height: 4px; margin-top: 9px; border-radius: 4px; background: rgba(255, 255, 255, .08); overflow: hidden; }
+#tl-fill { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, var(--cyan), var(--gold)); box-shadow: 0 0 12px var(--gold); }
+
+#legend { position: fixed; left: 18px; bottom: 18px; padding: 12px 14px; font-size: 11.5px; color: var(--dim); width: 256px; transition: opacity .5s; }
+#legend .row { display: flex; align-items: center; gap: 9px; margin: 5px 0; }
+.dot { width: 9px; height: 9px; border-radius: 50%; flex: none; display: inline-block; }
+.dot.merged { background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+.dot.open { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+.dot.closed { background: #7d84a3; }
+.colkey { width: 9px; height: 16px; border-radius: 2px; flex: none; background: linear-gradient(to top, #2a6ff0, #7a3cf0 35%, #e23fc0 65%, #ffc45e); }
+
+#card { position: fixed; top: 74px; right: 18px; width: min(360px, calc(100vw - 36px)); max-height: calc(100vh - 176px); overflow: auto; padding: 18px; transform: translateX(26px); opacity: 0; pointer-events: none; transition: opacity .35s, transform .35s; scrollbar-width: thin; }
+#card.on { transform: none; opacity: 1; pointer-events: auto; }
+#card h2 { margin: 6px 0 4px; font-size: 23px; letter-spacing: -.01em; }
+#card h2 a { color: var(--ink); text-decoration: none; }
+#card h2 a:hover { color: var(--gold-hi); }
+#card .desc { color: var(--dim); font-size: 13px; line-height: 1.45; margin: 0 0 12px; }
+#card h3 { margin: 16px 0 8px; font: 600 10.5px/1 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--faint); }
+#card .x { position: absolute; top: 12px; right: 12px; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--edge); background: transparent; color: var(--dim); cursor: pointer; font-size: 16px; line-height: 1; }
+.langbar { display: flex; height: 8px; border-radius: 6px; overflow: hidden; margin: 6px 0 9px; gap: 2px; }
+.langbar i { display: block; height: 100%; min-width: 3px; }
+.langs { display: flex; flex-wrap: wrap; gap: 6px 12px; margin: 0; padding: 0; list-style: none; font-size: 12px; color: var(--dim); }
+.langs li { display: flex; align-items: center; gap: 6px; }
+.langs b { color: var(--ink); font-weight: 600; }
+.list { margin: 0; padding: 0; list-style: none; font-size: 12.5px; }
+.list li { display: flex; gap: 8px; align-items: baseline; padding: 6px 0; border-top: 1px solid rgba(255, 255, 255, .05); }
+.list li:first-child { border-top: 0; }
+.list .n { font-family: var(--mono); font-size: 11.5px; color: var(--faint); flex: none; }
+.list .t { flex: 1; min-width: 0; line-height: 1.35; }
+.list .s { font: 600 9.5px/1 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--dim); flex: none; }
+svg.spark { width: 100%; height: 46px; display: block; }
+.list.about li { align-items: flex-start; gap: 10px; padding: 9px 0; font-size: 13px; color: var(--dim); }
+.list.about .dot, .list.about .colkey { margin-top: 4px; }
+.list.about b { color: var(--ink); }
+.label.star .nm { font-size: 15px; letter-spacing: .14em; text-transform: uppercase; }
+
+#tip { position: fixed; z-index: 5; max-width: 340px; padding: 10px 12px; pointer-events: none; font-size: 12.5px; line-height: 1.45; opacity: 0; transition: opacity .15s; }
+#tip.on { opacity: 1; }
+#tip .h { font: 700 12px/1.35 var(--mono); color: var(--gold-hi); margin-bottom: 3px; }
+#tip .m { color: var(--dim); margin-bottom: 4px; }
+#tip .m b { color: var(--ink); }
+#tip .r { color: var(--cyan); font: 600 11px var(--mono); margin-right: 4px; }
+#tip .glyph { color: var(--gold); }
+
+.label { text-align: center; white-space: nowrap; text-shadow: 0 1px 8px #000, 0 0 3px #000; transform: translateY(-50%); }
+.label .nm { font: 700 13px/1.15 var(--sans); letter-spacing: .01em; }
+.label .mt { font: 600 10px/1.35 var(--mono); color: var(--gold); letter-spacing: .06em; }
+.label.fork .nm { color: var(--dim); font-weight: 600; font-size: 11.5px; }
+.label.fork .mt { color: var(--faint); }
+.label.now .mt { color: var(--gold-hi); font-size: 10.5px; }
+.label.now .glyph { color: var(--gold-hi); }
+
+#loader { position: fixed; inset: 0; display: grid; place-items: center; background: radial-gradient(circle at 50% 45%, #0c1030, var(--bg) 62%); z-index: 10; transition: opacity 1s; }
+#loader.off { opacity: 0; pointer-events: none; }
+#loader .ring { width: 64px; height: 64px; border-radius: 50%; border: 2px solid rgba(242, 196, 109, .15); border-top-color: var(--gold); animation: spin 1s linear infinite; margin: 0 auto 16px; }
+#loader .kicker { text-align: center; }
+#loader .err { max-width: 420px; margin: 14px auto 0; color: var(--dim); font-size: 13px; text-align: center; line-height: 1.5; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+body.clean #hud, body.clean #legend, body.clean #timeline, body.clean #card, body.clean #optpanel, body.clean #bar > :not(#clean) { opacity: 0; pointer-events: none; }
+body.shot #bar, body.shot #timeline, body.shot #loader, body.shot #optpanel, body.shot #roamhint { display: none; }
+
+/* view options panel */
+#optpanel { position: fixed; top: 70px; right: 18px; z-index: 7; padding: 14px 16px; display: none; flex-direction: column; gap: 9px; width: 190px; }
+#optpanel.on { display: flex; }
+#optpanel .kicker { margin-bottom: 3px; }
+#optpanel label { display: flex; align-items: center; gap: 9px; font: 600 12px/1 var(--sans); color: var(--dim); cursor: pointer; }
+#optpanel input[type=checkbox] { width: 15px; height: 15px; accent-color: var(--gold); cursor: pointer; }
+#optpanel .orow { display: flex; align-items: center; justify-content: space-between; gap: 10px; font: 600 11px/1 var(--mono); color: var(--faint); letter-spacing: .08em; text-transform: uppercase; }
+#optpanel .orow input[type=range] { flex: 1; accent-color: var(--gold); cursor: pointer; }
+/* free-roam hint */
+#roamhint { position: fixed; bottom: 92px; left: 50%; transform: translateX(-50%); z-index: 7; padding: 9px 16px; font: 600 12px/1 var(--sans); color: var(--dim); display: none; white-space: nowrap; }
+#roamhint.on { display: block; }
+#roamhint b { color: var(--gold-hi); } #roamhint span { color: var(--ink); font-family: var(--mono); font-size: 11px; }
+body.roaming #legend, body.roaming #timeline, body.roaming #card { opacity: 0; pointer-events: none; transition: opacity .4s; }
+body.roaming #roam { border-color: var(--gold); background: rgba(242, 196, 109, .16); color: var(--gold-hi); }
+
+/* guided tour: letterboxed cinema mode with a caption in the lower bar */
+#bar { z-index: 6; }
+#bar .tonly { display: none; }
+body.touring #bar .tonly { display: inline-block; }
+body.touring #bar .ntour { display: none; }
+#tc-n { font: 600 11px/1 var(--mono); color: var(--dim); padding: 0 4px; letter-spacing: .08em; }
+.lb { position: fixed; left: 0; right: 0; height: clamp(44px, 11vh, 120px); background: #000; z-index: 3; pointer-events: none; transform: scaleY(0); }
+#lb-top { top: 0; transform-origin: top; }
+#lb-bot { bottom: 0; transform-origin: bottom; }
+#lb-bot::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 90px; background: linear-gradient(to top, rgba(0, 0, 0, .7), transparent); }
+#tourcap { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 4; width: min(820px, calc(100vw - 28px)); text-align: center; pointer-events: none; opacity: 0; text-shadow: 0 2px 14px #000, 0 0 4px #000; }
+#tourcap h2 { margin: 6px 0 5px; font-size: clamp(19px, 2.5vw, 30px); line-height: 1.15; font-weight: 750; letter-spacing: -.012em; }
+#tourcap h2 .glyph { color: var(--gold-hi); }
+#tourcap p { margin: 0 auto; max-width: 680px; color: #cdd3f0; font-size: clamp(12.5px, 1.2vw, 15px); line-height: 1.45; }
+#tourcap p .glyph { color: var(--gold); }
+body.touring #hud, body.touring #legend, body.touring #timeline, body.touring #card { opacity: 0; pointer-events: none; }
+body.film #bar, body.film #loader, body.film #hud, body.film #legend, body.film #timeline { display: none; }
+@media (max-width: 1180px) { #legend { display: none; } #timeline { width: min(560px, calc(100vw - 36px)); } }
+@media (max-width: 760px) {
+  #hud { padding: 13px; top: 10px; left: 10px; width: calc(100vw - 20px); }
+  #hud h1 { font-size: 19px; } #hud p { display: none; } .stat b { font-size: 15px; } .stat span { white-space: normal; } .stat.wide > .glyph { width: 26px; height: 26px; }
+  #bar { top: auto; bottom: 84px; right: 10px; max-width: none; }
+  #card { top: auto; bottom: 10px; right: 10px; left: 10px; width: auto; max-height: 52vh; }
+  #timeline { bottom: 10px; }
+}
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<canvas id="c" aria-label="Sushi and Ismael as a binary star, with my GitHub repositories in orbit around them"></canvas>
+<div id="labels"></div>
+
+<header id="hud" class="glass">
+  <div class="kicker">Sushi &amp; Ismael · GitHub Orrery</div>
+  <h1>Two stars, <em>one system</em></h1>
+  <p>Sushi and Ismael orbit each other like a binary star. Every repo is a planet circling them both, striped with its languages. Pull requests are its moons, gold once merged. Each commit stands on the zodiac wheel where the Sun was that day.</p>
+  <div class="stats" id="stats"></div>
+</header>
+
+<div id="bar">
+  <span class="badge glass ntour" id="badge"><i></i>loading</span>
+  <button class="btn tonly" id="tc-prev" title="Previous stop (←)">←</button>
+  <span class="tonly" id="tc-n"></span>
+  <button class="btn tonly" id="tc-next" title="Next stop (→)">→</button>
+  <button class="btn primary" id="tourbtn" title="Fly through everything with captions (T)">✦ Tour</button>
+  <button class="btn ntour" id="replay" title="Rebuild my history day by day (Space)">▶ Replay</button>
+  <button class="btn ntour" id="about" title="What everything means (?)">What is this?</button>
+  <button class="btn ntour" id="home" title="Back to the whole system (Esc)">Home</button>
+  <button class="btn ntour" id="roam" title="Fly freely: WASD move, Q/E up-down, drag to look (F)">✈ Free roam</button>
+  <button class="btn ntour" id="opts" title="View options: effects, speed, colour (V)">⚙ View</button>
+  <button class="btn ntour" id="clean" title="Hide the panels (H)">Hide UI</button>
+  <button class="btn ntour" id="save" title="Save this frame as a PNG wallpaper (S)">Save PNG</button>
+  <a class="btn ntour" href="https://github.com/windingsky9-droid" target="_blank" rel="noopener">GitHub ↗</a>
+</div>
+
+<div class="lb" id="lb-top"></div>
+<div class="lb" id="lb-bot"></div>
+<div id="tourcap" aria-live="polite"><div class="kicker" id="tc-k"></div><h2 id="tc-h"></h2><p id="tc-p"></p></div>
+
+<aside id="card" class="glass" aria-live="polite"></aside>
+<div id="tip" class="glass" role="tooltip"></div>
+
+<div id="optpanel" class="glass">
+  <div class="kicker">View options</div>
+  <label><input type="checkbox" id="o-comets" checked> Comets</label>
+  <label><input type="checkbox" id="o-dust" checked> Dust &amp; disk</label>
+  <label><input type="checkbox" id="o-flare" checked> Star flares</label>
+  <label><input type="checkbox" id="o-bloom" checked> Bloom glow</label>
+  <label><input type="checkbox" id="o-grain" checked> Film grain</label>
+  <label><input type="checkbox" id="o-grade" checked> Rich colour</label>
+  <div class="orow"><span>Speed</span><input type="range" id="o-speed" min="0.2" max="2.5" step="0.1" value="1"></div>
+  <div class="orow"><span>Glow</span><input type="range" id="o-glow" min="0.2" max="1.4" step="0.05" value="0.7"></div>
+</div>
+
+<div id="roamhint" class="glass"><b>Free roam</b> · <span>W A S D</span> move · <span>Q E</span> up/down · <span>Shift</span> faster · drag to look · <span>F</span> to exit</div>
+
+<div id="legend" class="glass">
+  <div class="row"><span class="colkey"></span>commits that day, on the Sun's degree</div>
+  <div class="row"><span class="dot merged"></span>merged pull request</div>
+  <div class="row"><span class="dot open"></span>open pull request</div>
+  <div class="row"><span class="dot closed"></span>closed without merging</div>
+  <div class="row" style="color:var(--faint)">drag to orbit · scroll to zoom · click a planet · T for the tour</div>
+</div>
+
+<div id="timeline" class="glass">
+  <div id="tl-top"><span id="tl-date">&nbsp;</span><span id="tl-count"></span></div>
+  <div id="tl-track"><div id="tl-fill"></div></div>
+</div>
+
+<div id="loader"><div><div class="ring"></div><div class="kicker">charting windingsky9-droid</div><div class="err" id="err"></div></div></div>
+<noscript><p style="position:fixed;top:45%;width:100%;text-align:center">This page draws my GitHub in 3D and needs JavaScript.</p></noscript>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+// Both blobs are written by scripts/github_orrery.py. The page swaps in live data when GitHub answers.
+const SNAPSHOT = /*SNAPSHOT*/{"user":"windingsky9-droid","generated":"2026-12-13T09:43Z","repos":[{"name":"Ssushhii","description":"","url":"https://github.com/windingsky9-droid/Ssushhii","language":"HTML","languages":{"HTML":837846,"CSS":28090,"Python":25565,"JavaScript":13439,"Dockerfile":288,"Procfile":81},"stars":0,"forks":0,"fork":false,"created":"2026-08-14T06:04:26Z","commits":[["2026-08-14T06:04:27Z","Initial commit"],["2026-08-31T12:41:56Z","feat: add market observatory dependencies"],["2026-08-31T12:42:06Z","chore: add safe environment template"],["2026-08-31T12:42:18Z","feat: add Flask market observatory app"],["2026-08-31T12:42:31Z","feat: add Factor Weave REST client"],["2026-08-31T12:42:46Z","feat: add safe public pricing config"],["2026-08-31T12:43:05Z","feat: add research provider boundary"],["2026-08-31T12:43:51Z","feat: add market observatory dashboard"],["2026-08-31T12:44:25Z","feat: add dashboard interactions"],["2026-08-31T12:45:23Z","feat: add responsive dashboard styles"],["2026-08-31T12:46:15Z","test: add research provider coverage"],["2026-08-31T12:46:43Z","test: add Flask endpoint coverage"],["2026-08-31T12:46:57Z","docs: add market observatory readme"],["2026-08-31T12:47:10Z","ci: verify market observatory"],["2026-08-31T12:47:30Z","docs: add zero-cost launch checklist"],["2026-08-31T13:10:12Z","feat: add free early access funnel"],["2026-08-31T13:10:32Z","docs: add Fiverr seller kit"],["2026-08-31T13:10:55Z","feat: add reproducible public demo build"],["2026-08-31T13:11:09Z","test: verify static demo is secret free"],["2026-08-31T13:11:40Z","feat: link dashboard to early access funnel"],["2026-08-31T13:11:57Z","test: cover early access funnel"],["2026-08-31T13:17:40Z","feat: add developer service request funnel"],["2026-08-31T13:19:39Z","feat: add developer service CTA"],["2026-08-31T13:19:56Z","test: cover developer service funnel"],["2026-08-31T13:23:10Z","docs: add Fiverr price ramp"],["2026-08-31T13:24:03Z","fix: make early access form label independent"],["2026-08-31T13:24:16Z","fix: make service request form label independent"],["2026-09-17T20:29:32Z","Merge pull request #2 from windingsky9-droid/feature/market-observatory-mvp"],["2026-09-18T19:56:12Z","Polish observatory product and prepare revenue deployment"],["2026-09-18T19:57:38Z","Add privacy-safe 3D studio portfolio"],["2026-09-28T23:12:41Z","Add V12 cinematic real-time observatory to the portfolio"],["2026-09-29T00:09:00Z","Expand V12 observatory: moons, deep sky, free roam, energy lines"],["2026-09-29T03:51:44Z","Upgrade the observatory to V13: lensing black hole, pulsar, readings"],["2026-09-29T05:30:37Z","Upgrade the observatory to V14 and organize the portfolio"],["2026-09-29T05:33:24Z","Save observatory snapshots through the artifact viewer when present"],["2026-09-29T05:45:59Z","Add a 3D launch kit with post drafts, a gig and a store listing"],["2026-09-29T08:42:42Z","Add the Sky Wheel: the real planets for any moment, 1800–2050"],["2026-09-29T10:43:50Z","Set the Sky Wheel against the real stars and add a second print pack"],["2026-10-01T14:22:10Z","Observatory V15: the real sky, lens ghosts, clean view and film capture"],["2026-10-05T04:53:26Z","Add Cargo Profit Engine live funnel"],["2026-10-05T12:15:08Z","Add Sushir Halo tactical 3D showcase"],["2026-10-05T12:23:20Z","Add V8 clarity-first Halo tactical 3D showcase"],["2026-10-05T12:23:29Z","Feature V8 clarity-first 3D tactical showcase"],["2026-10-05T12:29:29Z","Add V9 Halo tactical showpiece"],["2026-10-05T12:29:37Z","Promote V9 tactical 3D showpiece"],["2026-10-05T12:40:24Z","Add V11 Halo tactical Director Cut"],["2026-10-05T12:40:26Z","Promote V11 Director Cut showcase"],["2026-10-05T12:46:11Z","Add V12 Halo Cinematic Operations showcase"],["2026-10-05T12:46:23Z","Promote V12 Cinematic Operations showcase"],["2026-10-06T08:35:03Z","Add a scoped developer service offer and direct intake link"],["2026-10-06T17:05:12Z","Add verified $40 Flask/API service sheet"],["2026-10-06T17:05:17Z","Add verified $40 Flask/API service sheet"],["2026-10-06T17:05:22Z","Link the service sheet and clarify fixed issue scope"],["2026-10-06T17:08:18Z","Add Sushir service promotional artwork"],["2026-10-06T17:08:22Z","Show the promotional card alongside the service scope"],["2026-10-06T17:43:32Z","Add shareable 15-second service promotional video"],["2026-10-06T17:43:37Z","Link the ready-to-share promotional video"],["2026-10-31T07:15:28Z","Sky Wheel Compare mode and print poster; portfolio Shop section"],["2026-10-31T22:10:09Z","Merge pull request #7: V15 real-sky observatory, Sky Wheel and portfolio shop"]],"pulls":[[1,"Build professional GitHub repository foundation","open","2026-08-31T10:24:25Z",null],[2,"Build Market Observatory zero-cost MVP","merged","2026-08-31T12:47:57Z","2026-09-17T20:29:32Z"],[3,"Launch Market Observatory zero-cost MVP","open","2026-08-31T13:55:43Z",null],[4,"Publish the demo: public name, static site, link previews, and a reachable contact path","open","2026-09-20T03:55:35Z",null],[5,"Add a live 3D product configurator to the portfolio","open","2026-09-20T13:00:22Z",null],[6,"Package the configurator as a template, and add a second product built from it","open","2026-09-20T13:07:58Z",null],[7,"Add the V15 real-sky observatory, the Sky Wheel and a shop to the portfolio","merged","2026-09-28T23:13:01Z","2026-10-31T22:10:09Z"],[8,"Redesign 3D studio portfolio, add interactive 3D demos and a Birth Sky MCP server","open","2026-09-29T13:53:04Z",null],[9,"Add Sushi & Ismael 3D binary star scene","open","2026-10-01T13:54:45Z",null],[10,"Add technical publisher site for organic traffic and future ads","open","2026-10-03T08:24:26Z",null],[11,"Add proof-first career value system","open","2026-10-06T07:50:39Z",null],[12,"Add SUSHI Skill Value Ecosystem — evidence-first career dashboard","closed","2026-10-08T12:59:12Z","2026-10-08T13:07:50Z"],[13,"Extract reusable tactical decision engine for Studio V3","open","2026-10-15T04:27:56Z",null],[14,"Document verified OMEN remote engineering evidence","open","2026-10-23T11:51:35Z",null],[15,"Add CodeQL and Dependabot security automation","open","2026-10-23T12:29:53Z",null],[16,"Give the project a clearer front door","open","2026-10-23T12:34:58Z",null],[17,"Show the source and tests in two dashboard code panels","open","2026-10-23T12:39:18Z",null],[18,"Add a copyable GPT code walkthrough prompt","open","2026-10-23T13:18:47Z",null],[19,"Harden live comparison handling and add OMEN/VS Code verification","open","2026-10-23T13:20:38Z",null],[20,"Add Winding Sky real-time 3D render showcase","open","2026-10-30T14:17:14Z",null],[21,"Add the Duo Display build log, making-of, installers and a visual README","open","2026-11-04T22:32:24Z",null],[22,"Turn the README into a live showcase and fix the Halo pages","open","2026-11-23T18:43:05Z",null]]},{"name":"windingsky9-droid","description":"Professional GitHub profile and public portfolio overview.","url":"https://github.com/windingsky9-droid/windingsky9-droid","language":"HTML","languages":{"HTML":197850,"Python":77357},"stars":0,"forks":0,"fork":false,"created":"2026-10-01T20:00:38Z","commits":[["2026-10-01T20:00:40Z","Initial commit"],["2026-10-01T20:01:13Z","Create professional GitHub profile README"],["2026-10-05T10:59:21Z","Refresh profile for hiring and project showcase"],["2026-10-05T12:23:32Z","Promote V8 tactical 3D work for hiring"],["2026-10-05T12:29:39Z","Feature V9 tactical 3D showpiece for hiring"],["2026-10-05T12:40:29Z","Feature V11 Director Cut for hiring"],["2026-10-05T12:46:26Z","Feature V12 Cinematic Operations for hiring"],["2026-10-06T08:23:49Z","Refresh developer profile with verified projects and scoped services"],["2026-10-31T17:43:53Z","Add an animated banner and a visual showcase to the profile"],["2026-10-31T22:11:26Z","Add live launch links for the observatory and Sky Wheel"],["2026-10-31T22:12:07Z","Merge pull request #3: animated banner, visual showcase and live demo links"],["2026-11-22T18:05:40Z","Rebuild the profile around a 3D header, live cards and a big gallery"],["2026-11-23T06:51:51Z","Point the chess card at WindingSkyy and add the playable arena"],["2026-12-11T06:17:59Z","Add a path-traced math section: Hopf fibration, Lorenz split and T(3,7) knot"],["2026-12-11T10:50:47Z","Add five more path-traced math renders: Klein bottle, Menger sponge, Möbius chess, zodiac armillary, complex landscape"],["2026-12-11T17:31:38Z","Fix three chess bugs: stale puzzle callbacks, clocks on undo, en passant in repetition"],["2026-12-11T17:33:02Z","Merge PR #5: math renders, sky card, chess arena and profile upgrade"]],"pulls":[[1,"Upgrade public GitHub profile","open","2026-10-03T09:31:29Z",null],[2,"Feature the Winding Sky 3D render on the profile","open","2026-10-30T14:15:11Z",null],[3,"Add an animated banner, a visual showcase and live demo links to the profile","merged","2026-10-31T17:44:13Z","2026-10-31T22:12:07Z"],[4,"Profile glow-up: animated hero, stack in orbit, brain loop, daily sky","open","2026-11-14T18:16:13Z",null],[5,"Rebuild the profile: 3D header, live sky/chess/work cards, big gallery","merged","2026-11-22T18:06:14Z","2026-12-11T17:33:02Z"]]}]}/*END SNAPSHOT*/;
+const GLYPHS = /*GLYPHS*/{"aries":{"d":"M854 0Q854 600 711.0 986.5Q568 1373 399 1373Q270 1373 253.0 1274.5Q236 1176 236 1142Q236 1014 320 886H186Q93 1018 93 1179Q93 1311 174.5 1404.5Q256 1498 402 1498Q774 1498 905 725Q913 676 918 636Q922 676 930 725Q1062 1498 1433 1498Q1580 1498 1661.0 1404.5Q1742 1311 1742 1179Q1742 1018 1649 886H1515Q1600 1014 1600 1143Q1600 1177 1583.0 1275.0Q1566 1373 1436 1373Q1268 1373 1125.0 986.5Q982 600 982 0Z","b":[93,0,1742,1498]},"taurus":{"d":"M917 860Q770 860 667.0 756.5Q564 653 564.0 506.0Q564 359 667.0 256.0Q770 153 917.0 153.0Q1064 153 1167.5 256.0Q1271 359 1271.0 506.0Q1271 653 1168.5 756.5Q1066 860 917 860ZM917 1010Q1048 1015 1124 1076Q1210 1142 1258.5 1232.0Q1307 1322 1387.5 1409.0Q1468 1496 1653 1496V1388Q1530 1388 1446.5 1232.0Q1363 1076 1232 968Q1211 949 1188 934Q1234 904 1277 863Q1423 714 1423 504Q1423 295 1275.5 147.5Q1128 0 917 0Q709 0 561.0 147.5Q413 295 413 504Q413 714 561 863Q602 905 650 935Q626 949 605 968Q476 1076 390.5 1232.0Q305 1388 183 1388V1496Q368 1496 461.0 1409.0Q554 1322 590.0 1232.0Q626 1142 711 1076Q788 1015 917 1010Z","b":[183,0,1653,1496]},"gemini":{"d":"M530 1276Q362 1298 192 1350V1498Q539 1408 919.0 1408.0Q1299 1408 1642 1498V1347Q1466 1300 1300 1276V222Q1466 199 1642 152V0Q1299 91 919.0 91.0Q539 91 192 0V148Q362 201 530 222ZM682 234Q798 247 915 247Q915 247 1148 234V1265Q1032 1252 915 1252Q915 1252 682 1265Z","b":[192,0,1642,1498]},"cancer":{"d":"M1251 241Q1345 241 1411.5 307.5Q1478 374 1478.0 469.0Q1478 564 1412.0 630.0Q1346 696 1251.0 696.0Q1156 696 1090.0 630.0Q1024 564 1024.0 469.0Q1024 374 1090.0 307.5Q1156 241 1251 241ZM1060 64Q748 66 566.0 86.0Q384 106 231 149V273Q484 189 666.0 178.0Q848 167 907 167Q1037 167 1029 193Q898 301 898 468Q898 615 1000.5 718.5Q1103 822 1250 822Q1399 822 1502.0 718.5Q1605 615 1605.0 468.0Q1605 321 1501 218Q1428 141 1305.0 103.0Q1182 65 1060 64ZM585 759Q679 759 745.5 825.0Q812 891 812.0 986.0Q812 1081 745.5 1147.0Q679 1213 585.0 1213.0Q491 1213 424.0 1147.0Q357 1081 357.0 986.0Q357 891 423.5 825.0Q490 759 585 759ZM775 1391Q1088 1389 1270.0 1368.5Q1452 1348 1605 1305V1182Q1352 1266 1171.0 1276.5Q990 1287 932 1287Q799 1287 807 1261Q938 1153 938 987Q938 839 835.5 735.5Q733 632 586 632Q437 632 334.0 735.5Q231 839 231 987Q231 1133 335 1236Q408 1313 530.5 1351.5Q653 1390 775 1391Z","b":[231,64,1605.0,1391]},"leo":{"d":"M660 396Q735 425 760.0 481.5Q785 538 785 577Q785 612 771 647Q742 722 685.5 747.0Q629 772 590 772Q554 772 519 758Q444 728 419.5 672.5Q395 617 395 578Q395 543 409 507Q439 431 494.5 406.5Q550 382 589 382Q624 382 660 396ZM672 1134Q672 1295 783.5 1395.5Q895 1496 1075 1496Q1247 1496 1356.0 1385.5Q1465 1275 1465 1099Q1465 912 1320.0 661.0Q1175 410 1175 230Q1179 106 1313 103Q1384 103 1484 191L1549 119Q1422 0 1311 0Q1212 0 1140.0 60.5Q1068 121 1068 232Q1068 431 1211.5 671.5Q1355 912 1355 1106Q1355 1240 1273.0 1322.5Q1191 1405 1059 1405Q932 1405 857.0 1327.5Q782 1250 782 1121Q782 1061 805.0 988.5Q828 916 853 854Q890 756 894.5 692.0Q899 628 899 611Q899 524 867 456Q816 341 700 296Q644 274 588 274Q528 274 441.5 311.5Q355 349 308 469Q286 523 286 579Q286 639 313 699Q364 813 481 859Q536 880 591 880Q667 880 741 839Q749 839 749 852Q749 878 710.5 970.0Q672 1062 672 1134Z","b":[286,0,1549,1496]},"virgo":{"d":"M680 1496Q743 1496 802.5 1397.0Q862 1298 862 1170Q902 1289 1001.0 1392.5Q1100 1496 1175 1496Q1237 1496 1278.0 1412.5Q1319 1329 1319 1110V908Q1367 1033 1432.5 1092.5Q1498 1152 1566 1152Q1626 1152 1676.0 1036.0Q1726 920 1726 647Q1726 239 1345 -82Q1346 -176 1492 -369H1324Q1278 -328 1204 -167Q1037 -268 862 -275V-159Q1053 -131 1177 -44L1168 173V1028Q1168 1046 1168 1063Q1168 1344 1122 1345Q1064 1344 997.5 1235.5Q931 1127 868 927V0H717V922Q717 1243 701.5 1296.0Q686 1349 651 1349Q651 1349 650 1349Q650 1349 649 1349Q608 1349 518.5 1236.0Q429 1123 410 908V0H261V1089Q261 1279 109 1470H251Q369 1391 405 1215Q428 1308 519.5 1402.0Q611 1496 680 1496ZM1319 618V58Q1577 308 1601 646Q1601 839 1578.5 908.5Q1556 978 1528 978Q1528 978 1524 978Q1494 978 1422.5 875.0Q1351 772 1319 618Z","b":[109,-369,1726,1496]},"libra":{"d":"M171 259H1665V107H171ZM728 506H171V658H525Q458 762 458 893Q458 1078 586.5 1207.5Q715 1337 900 1337Q1086 1337 1215.5 1207.5Q1345 1078 1345 893Q1345 762 1277 658H1665V506H1072V658H1071Q1089 671 1106 688Q1192 773 1192 894Q1192 1016 1107.0 1101.0Q1022 1186 900.0 1186.0Q778 1186 693.0 1101.0Q608 1016 608 894Q608 773 693 688Q709 671 728 658Z","b":[171,107,1665,1337]},"scorpio":{"d":"M1280 271Q1280 160 1331.5 97.5Q1383 35 1472 34H1561V152H1565L1768 -21L1565 -196L1561 -192V-74H1472Q1269 -74 1201 46Q1157 120 1149 238L1128 1028Q1128 1046 1128 1063Q1128 1344 1082 1345Q1024 1344 957.5 1235.5Q891 1127 828 927V0H677V922Q677 1243 661.5 1296.0Q646 1349 611 1349Q611 1349 610 1349Q610 1349 609 1349Q568 1349 478.5 1236.0Q389 1123 370 908V0H221V1089Q221 1279 69 1470H211Q329 1391 365 1215Q388 1308 479.5 1402.0Q571 1496 640 1496Q703 1496 762.5 1397.0Q822 1298 822 1170Q862 1289 961.0 1392.5Q1060 1496 1135 1496Q1197 1496 1238.0 1412.5Q1279 1329 1279 1110V908L1280 272Z","b":[69,-196,1768,1496]},"sagittarius":{"d":"M1514 728V1236L809 531L1126 214L1018 106L701 423L277 -1L276 0L170 106L169 107L593 531L276 848L277 849L383 955L384 956L701 639L1406 1344H898V1496H1666V728Z","b":[169,-1,1666,1496]},"capricorn":{"d":"M851 1496Q958 1496 998.5 1063.0Q1039 630 1064 634Q1173 855 1368 855Q1489 855 1565.5 760.0Q1642 665 1642 562Q1642 417 1570.5 331.5Q1499 246 1357 246Q1202 246 1080 379Q1036 219 973.0 111.5Q910 4 772 0H604V118L758 119Q880 123 985 499Q935 515 903.0 909.5Q871 1304 813 1304Q777 1304 700.0 1070.5Q623 837 623 642Q623 627 623 613L465 611Q465 864 394.5 1112.0Q324 1360 192 1366V1463Q339 1463 419.5 1352.0Q500 1241 540 966Q586 1167 631 1255Q672 1346 733.0 1421.0Q794 1496 851 1496ZM1137 510Q1230 365 1360 365Q1521 365 1530 562Q1523 719 1364 738Q1212 738 1137 510Z","b":[192,0,1642,1496]},"aquarius":{"d":"M176 413Q501 684 616 684Q661 684 674 644Q698 573 754.0 573.0Q810 573 896.0 644.0Q982 715 1038 715Q1092 715 1116 644Q1142 573 1199.0 573.0Q1256 573 1342 644Q1385 680 1426 680Q1550 680 1659 364L1565 313Q1502 498 1407 498Q1356 498 1296 445Q1210 369 1154.0 369.0Q1098 369 1073 444Q1045 522 986 522Q931 522 848 455Q761 384 706 384Q650 384 625 456Q601 526 547 526Q492 526 363.0 419.5Q234 313 229 313L176 411ZM176 884Q500 1153 616 1153Q660 1153 674 1114Q698 1044 754 1044Q809 1044 895 1114Q982 1186 1037.0 1186.0Q1092 1186 1115 1114Q1142 1044 1198 1044Q1255 1044 1341 1114Q1384 1149 1425 1149Q1550 1149 1659 834L1565 784Q1502 969 1407 969Q1356 969 1296 915Q1209 838 1154 838Q1098 838 1072 914Q1045 992 986 992Q931 992 847 924Q761 853 705 853Q650 853 625 925Q601 997 546.0 997.0Q491 997 362.5 890.5Q234 784 229 784L176 881Z","b":[176,313,1659,1186.0]},"pisces":{"d":"M1038 665 797 662Q765 324 487 3L322 0Q629 351 656 662H360V834H656Q628 1144 321 1496L487 1493Q765 1173 797 834H1039Q1070 1173 1349 1493L1514 1496Q1207 1144 1180 834H1475L1474 662H1178Q1207 351 1514 0L1348 3Q1069 324 1038 662Z","b":[321,0,1514,1496]}}/*END GLYPHS*/;
+
+const USER = 'windingsky9-droid';
+const Q = new URLSearchParams(location.search);
+const SHOT = Q.get('shot');            // fixed framing for README renders
+const MANUAL = Q.has('manual');        // frames are driven by window.__render(t)
+const OFFLINE = Q.has('offline') || !!SHOT;
+const STILL = Q.has('still') || !!SHOT;
+const TOUR = Q.has('tour');            // start the guided tour at once
+const FILM = Q.has('film');            // tour captions only, no buttons (for recording)
+const LOOK = !Q.has('nolook');         // the film look: vignette, grain, a little lens fringe
+if (SHOT) document.body.classList.add('shot');
+if (FILM) document.body.classList.add('film');
+
+const $ = s => document.querySelector(s);
+const DAY = 86400000, D2R = Math.PI / 180, TAU = Math.PI * 2;
+const SIGNS = ['aries', 'taurus', 'gemini', 'cancer', 'leo', 'virgo', 'libra', 'scorpio', 'sagittarius', 'capricorn', 'aquarius', 'pisces'];
+const cap = s => s[0].toUpperCase() + s.slice(1);
+const clamp01 = x => Math.min(1, Math.max(0, x));
+const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = (ms, o = { day: 'numeric', month: 'short', year: 'numeric' }) => new Date(ms).toLocaleDateString('en-GB', { timeZone: 'UTC', ...o });
+const dayKey = ms => new Date(ms).toISOString().slice(0, 10);
+const dayStart = ms => Math.floor(ms / DAY) * DAY;
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+
+// Display colours per language (GitHub's own, lifted a little to read on a dark sky).
+const LANG = { HTML: '#ec5a35', CSS: '#8a63e0', Python: '#4b8fd6', JavaScript: '#f1e05a', TypeScript: '#3d8bdf', Dockerfile: '#4fa3c7', Procfile: '#9b7fe0', Shell: '#89e051', 'Jupyter Notebook': '#f37726', Go: '#00add8', Rust: '#dea584', Java: '#d4892a', 'C#': '#3fb950', 'C++': '#f34b7d', C: '#a0a0b0', Ruby: '#e0435a', PHP: '#7b86c8', Vue: '#41b883', SCSS: '#c6538c', MDX: '#fcb32c', Markdown: '#5b8fe0', GLSL: '#6aa3c8', Svelte: '#ff3e00', Kotlin: '#a97bff', Swift: '#f05138', Lua: '#5d7fe0', Astro: '#ff5a03' };
+function langColor(name) {
+  if (LANG[name]) return LANG[name];
+  let h = 0; for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return `hsl(${h % 360}, 70%, 62%)`;
+}
+
+// Where the Sun stands on the ecliptic: the Astronomical Almanac's low-precision formula, good to about 0.01°.
+function sunLon(ms) {
+  const n = ms / DAY + 2440587.5 - 2451545.0;
+  const L = 280.460 + 0.9856474 * n, g = (357.528 + 0.9856003 * n) * D2R;
+  return (((L + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) % 360) + 360) % 360;
+}
+const signOf = lon => Math.floor(lon / 30) % 12;
+function glyphSVG(sign) {
+  const g = GLYPHS && GLYPHS[SIGNS[sign]];
+  if (!g) return '';
+  const [x0, y0, x1, y1] = g.b, pad = 70;
+  return `<svg class="glyph" viewBox="${x0 - pad} ${-y1 - pad} ${x1 - x0 + 2 * pad} ${y1 - y0 + 2 * pad}" aria-hidden="true"><path transform="scale(1,-1)" d="${g.d}"/></svg>`;
+}
+const degSign = ms => { const l = sunLon(ms), s = signOf(l); return `${Math.floor(l % 30)}° ${glyphSVG(s)} ${cap(SIGNS[s])}`; };
+
+function rng(seed) {
+  return () => {
+    seed = seed + 0x6D2B79F5 | 0;
+    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+const hash01 = n => rng(n * 9301 + 49297)();
+
+// ---------------------------------------------------------------- data model
+function model(data) {
+  const now = MANUAL ? (Date.parse(Q.get('now') || data.generated || '') || Date.now()) : Date.now();
+  const repos = data.repos.map(r => ({
+    ...r,
+    commits: r.commits.map(([iso, msg]) => ({ t: Date.parse(iso), msg, repo: r.name })).filter(c => c.t <= now + DAY).sort((a, b) => a.t - b.t),
+    pulls: r.pulls.map(([n, title, state, created, closed]) => ({ n, title, state, created: Date.parse(created), closed: closed ? Date.parse(closed) : null, repo: r.name })),
+    bytes: Object.entries(r.languages || {}).sort((a, b) => b[1] - a[1]),
+    createdMs: Date.parse(r.created),
+  }));
+  const own = repos.filter(r => !r.fork);
+  const all = own.flatMap(r => r.commits).sort((a, b) => a.t - b.t);
+  const days = new Map();
+  for (const c of all) { const k = dayKey(c.t); if (!days.has(k)) days.set(k, []); days.get(k).push(c); }
+  let streak = 0, run = 0, prev = null, busiest = null;
+  for (const k of [...days.keys()].sort()) {
+    const t = Date.parse(k);
+    run = prev !== null && t - prev === DAY ? run + 1 : 1; streak = Math.max(streak, run); prev = t;
+    const n = days.get(k).length; if (!busiest || n > busiest.n) busiest = { t, n };
+  }
+  const tally = {}; for (const r of own) for (const [l, b] of r.bytes) tally[l] = (tally[l] || 0) + b;
+  const langs = Object.entries(tally).sort((a, b) => b[1] - a[1]);
+  const langSum = langs.reduce((s, x) => s + x[1], 0) || 1;
+  const signs = new Array(12).fill(0); for (const c of all) signs[signOf(sunLon(c.t))]++;
+  const pulls = own.flatMap(r => r.pulls);
+  const starts = [...own.map(r => r.createdMs), ...(all.length ? [all[0].t] : [])];
+  const first = starts.length ? Math.min(...starts) : now - 30 * DAY;
+  return {
+    now, repos, own, all, days, streak, busiest, langs, langSum, signs, topSign: signs.indexOf(Math.max(...signs)), pulls, first,
+    merged: pulls.filter(p => p.state === 'merged').length, open: pulls.filter(p => p.state === 'open').length, generated: data.generated, live: !!data.live,
+  };
+}
+
+function renderStats(M) {
+  const top = M.langs[0], ts = M.topSign;
+  $('#stats').innerHTML = `
+    <div class="stat"><b>${M.all.length}</b><span>commits</span></div>
+    <div class="stat"><b>${M.pulls.length}</b><span>pull requests</span></div>
+    <div class="stat"><b>${M.merged}</b><span>merged</span></div>
+    <div class="stat"><b>${M.days.size}</b><span>days with commits</span></div>
+    <div class="stat"><b>${M.streak}</b><span>best streak (days)</span></div>
+    <div class="stat"><b>${M.busiest ? M.busiest.n : 0}</b><span>${M.busiest ? 'busiest · ' + fmt(M.busiest.t, { day: 'numeric', month: 'short' }) : 'busiest day'}</span></div>
+    <div class="stat wide">${glyphSVG(ts)}<div><b>Codes most under ${cap(SIGNS[ts])}</b><span>${M.signs[ts]} of ${M.all.length} commits landed while the Sun was in ${cap(SIGNS[ts])}.${top ? ` Top language: ${esc(top[0])} ${Math.round(100 * top[1] / M.langSum)}%.` : ''}</span></div></div>`;
+}
+
+// ---------------------------------------------------------------- renderer
+const canvas = $('#c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: MANUAL });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight, false);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.1, 5000);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
+
+const composer = new EffectComposer(renderer);
+composer.setPixelRatio(renderer.getPixelRatio());
+composer.setSize(innerWidth, innerHeight);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.70, 0.50, 0.85);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+// the film look, after tone mapping: lens fringe toward the edges, a soft vignette and fine moving grain
+const film = new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uGrain: { value: Q.has('nograin') ? 0 : 0.03 }, uGrade: { value: 1 }, uRes: { value: new THREE.Vector2(innerWidth, innerHeight).multiplyScalar(renderer.getPixelRatio()) } },
+  vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float uTime; uniform float uGrain; uniform float uGrade; uniform vec2 uRes; varying vec2 vUv;
+    float h(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+    void main() {
+      vec2 c = vUv - 0.5; float r2 = dot(c, c);
+      vec2 off = c * r2 * 0.014;
+      vec3 col = vec3(texture2D(tDiffuse, vUv + off).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - off).b);
+      // rich colour grade: lift saturation and contrast, warm the highlights, cool the shadows
+      vec3 gc = col; float lum = dot(gc, vec3(0.2126, 0.7152, 0.0722));
+      gc = mix(vec3(lum), gc, 1.28);
+      gc = (gc - 0.5) * 1.09 + 0.5;
+      gc += (gc - lum) * 0.0 + vec3(0.016, 0.004, -0.018) * (lum - 0.35);
+      col = mix(col, max(gc, 0.0), clamp(uGrade, 0.0, 1.0));
+      col *= mix(1.0, 0.66, smoothstep(0.1, 0.62, r2 * 1.3));
+      float g = h(floor(vUv * uRes) + floor(fract(uTime * 7.31) * 97.0)) - 0.5;
+      col += g * uGrain * (1.0 - 0.55 * dot(col, vec3(0.333)));
+      gl_FragColor = vec4(col, 1.0);
+    }`,
+});
+if (LOOK) composer.addPass(film);
+
+const labels = new CSS2DRenderer({ element: $('#labels') });
+labels.setSize(innerWidth, innerHeight);
+
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.dampingFactor = 0.06;
+controls.minDistance = 4;
+controls.maxDistance = 260;
+controls.maxPolarAngle = Math.PI * 0.88;
+controls.autoRotate = !SHOT;
+controls.autoRotateSpeed = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.08 : 0.22;
+
+scene.add(new THREE.AmbientLight(0x6070a0, 0.06));
+
+const NOISE = `
+float hash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float noise(vec3 x) {
+  vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(hash(i), hash(i + vec3(1, 0, 0)), f.x), mix(hash(i + vec3(0, 1, 0)), hash(i + vec3(1, 1, 0)), f.x), f.y),
+             mix(mix(hash(i + vec3(0, 0, 1)), hash(i + vec3(1, 0, 1)), f.x), mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), f.x), f.y), f.z);
+}
+float fbm(vec3 p) { float s = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { s += a * noise(p); p = p * 2.03 + vec3(1.7, 9.2, 3.1); a *= 0.5; } return s; }`;
+const VERT_WORLD = `
+varying vec3 vP; varying vec3 vN; varying vec3 vW;
+void main() { vP = position; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }`;
+const GALAXY = new THREE.Vector3(0.35, 0.88, 0.32).normalize();
+
+// ---------------------------------------------------------------- sky
+const sky = new THREE.Mesh(new THREE.SphereGeometry(1800, 64, 32), new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false,
+  uniforms: { uAxis: { value: GALAXY } },
+  vertexShader: `varying vec3 vD; void main() { vD = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: `${NOISE}
+    uniform vec3 uAxis; varying vec3 vD;
+    void main() {
+      vec3 d = normalize(vD);
+      float band = exp(-pow(dot(d, uAxis) * 2.6, 2.0));
+      float n = fbm(d * 2.6), m = fbm(d * 5.5 + 7.0);
+      vec3 c = vec3(0.006, 0.007, 0.018);
+      c += vec3(0.17, 0.06, 0.32) * pow(n, 2.6) * (0.22 + band);
+      c += vec3(0.02, 0.13, 0.19) * pow(m, 3.0) * band * 1.5;
+      c += vec3(0.10, 0.08, 0.05) * band * 0.16;
+      gl_FragColor = vec4(c, 1.0);
+    }`,
+}));
+scene.add(sky);
+
+function makeStars(count, seed) {
+  const r = rng(seed), pos = new Float32Array(count * 3), col = new Float32Array(count * 3), size = new Float32Array(count), ph = new Float32Array(count);
+  const v = new THREE.Vector3(), c = new THREE.Color();
+  for (let i = 0; i < count; i++) {
+    do v.set(r() * 2 - 1, r() * 2 - 1, r() * 2 - 1); while (v.lengthSq() > 1 || v.lengthSq() < 1e-4);
+    v.normalize();
+    if (r() < 0.45) v.addScaledVector(GALAXY, -v.dot(GALAXY) * (0.82 + r() * 0.18)).normalize();
+    v.multiplyScalar(800 + r() * 400);
+    pos.set([v.x, v.y, v.z], i * 3);
+    const k = r();
+    c.setHSL(k < 0.72 ? 0.6 - k * 0.1 : 0.08 + r() * 0.04, k < 0.72 ? 0.3 : 0.65, 0.72 + r() * 0.22);
+    col.set([c.r, c.g, c.b], i * 3);
+    size[i] = 0.9 + Math.pow(r(), 7) * 4.5;
+    ph[i] = r() * TAU;
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('aColor', new THREE.BufferAttribute(col, 3));
+  g.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
+  g.setAttribute('aPhase', new THREE.BufferAttribute(ph, 1));
+  return new THREE.Points(g, new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { uTime: { value: 0 }, uPR: { value: renderer.getPixelRatio() } },
+    vertexShader: `attribute vec3 aColor; attribute float aSize; attribute float aPhase; uniform float uTime; uniform float uPR; varying vec3 vC;
+      void main() { vC = aColor * (0.72 + 0.28 * sin(uTime * 1.6 + aPhase)); gl_PointSize = aSize * uPR; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `varying vec3 vC; void main() { float d = length(gl_PointCoord - 0.5); float a = smoothstep(0.5, 0.0, d); a *= a; gl_FragColor = vec4(vC * a * 1.5, a); }`,
+  }));
+}
+const stars = makeStars(7000, 7);
+scene.add(stars);
+
+// drifting dust that fills the system's volume: a flattened haze, dense and warm near the stars,
+// thin and cool out by the wheel, lit by both stars and gently swirling. Rebuilt with the system.
+function makeDust(outer) {
+  const count = 3000, r = rng(42);
+  const pos = new Float32Array(count * 3), col = new Float32Array(count * 3), size = new Float32Array(count), ph = new Float32Array(count);
+  const c = new THREE.Color();
+  for (let i = 0; i < count; i++) {
+    const u = r();
+    const rad = CORE_R * 0.55 + Math.pow(u, 0.7) * outer * 1.12;        // core to just past the wheel, denser inward
+    const a = r() * TAU, thick = (1.0 - 0.62 * u) * outer * 0.15;       // a thick haze near the stars, a thin veil at the rim
+    const y = (r() + r() + r() - 1.5) / 1.5 * thick;
+    pos.set([rad * Math.cos(a), y, -rad * Math.sin(a)], i * 3);
+    const warm = 1 - Math.min(1, rad / (outer * 0.52));
+    c.setHSL(0.58 - warm * 0.46, 0.5 + warm * 0.2, 0.5 + r() * 0.22);
+    col.set([c.r, c.g, c.b], i * 3);
+    size[i] = 0.5 + Math.pow(r(), 5) * 3.4;
+    ph[i] = r() * TAU;
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('aColor', new THREE.BufferAttribute(col, 3));
+  g.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
+  g.setAttribute('aPhase', new THREE.BufferAttribute(ph, 1));
+  const mat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { uTime: { value: 0 }, uPR: { value: renderer.getPixelRatio() } },
+    vertexShader: `attribute vec3 aColor; attribute float aSize; attribute float aPhase; uniform float uTime; uniform float uPR; varying vec3 vC;
+      void main() { vC = aColor * (0.5 + 0.5 * sin(uTime * 0.9 + aPhase));
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        gl_PointSize = aSize * uPR * (60.0 / max(-mv.z, 1.0)); gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `varying vec3 vC; void main() { float d = length(gl_PointCoord - 0.5); float a = smoothstep(0.5, 0.0, d); gl_FragColor = vec4(vC * a * 0.62, a * 0.62); }`,
+  });
+  mat.userData = {};
+  const pts = new THREE.Points(g, mat);
+  pts.userData.ownMaterial = true;
+  return pts;
+}
+
+// a circumstellar disk: fine motes orbiting the binary in the plane, filling the gap out to the first planet.
+// Warm and lilac near the stars, cooling outward; thin, glowing, slowly turning.
+function makeInnerDisk() {
+  const count = 1600, r = rng(91), rin = CORE_R * 1.02, rout = CORE_R * 2.15;
+  const pos = new Float32Array(count * 3), col = new Float32Array(count * 3), size = new Float32Array(count), ph = new Float32Array(count);
+  const c = new THREE.Color();
+  for (let i = 0; i < count; i++) {
+    const u = Math.pow(r(), 0.8), rad = rin + u * (rout - rin), a = r() * TAU;
+    pos.set([rad * Math.cos(a), (r() - 0.5) * 0.12 * (1.2 - u), -rad * Math.sin(a)], i * 3);
+    c.copy(PAIR[i & 1 ? 1 : 0].bond).lerp(LILAC, 0.35 + u * 0.4).lerp(new THREE.Color(0.4, 0.5, 0.9), u * 0.5);
+    col.set([c.r, c.g, c.b], i * 3);
+    size[i] = 0.55 + Math.pow(r(), 4) * 2.2;
+    ph[i] = r() * TAU;
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('aColor', new THREE.BufferAttribute(col, 3));
+  g.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
+  g.setAttribute('aPhase', new THREE.BufferAttribute(ph, 1));
+  const mat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { uTime: { value: 0 }, uPR: { value: renderer.getPixelRatio() } },
+    vertexShader: `attribute vec3 aColor; attribute float aSize; attribute float aPhase; uniform float uTime; uniform float uPR; varying vec3 vC;
+      void main() { vC = aColor * (0.55 + 0.45 * sin(uTime * 1.3 + aPhase));
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        gl_PointSize = aSize * uPR * (55.0 / max(-mv.z, 1.0)); gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `varying vec3 vC; void main() { float d = length(gl_PointCoord - 0.5); float a = smoothstep(0.5, 0.0, d); gl_FragColor = vec4(vC * a * 0.8, a * 0.8); }`,
+  });
+  return new THREE.Points(g, mat);
+}
+
+// comets: bright heads on long tilted elliptical orbits that sweep across the whole system,
+// each trailing a fading tail of points. Heads brighten near periapsis (closest to the stars).
+// update(t) recomputes every head and tail position in the ecliptic-tilted orbit plane.
+function makeComets(span) {
+  const N = 5, TAIL = 90, r = rng(314);
+  const orbits = [];
+  for (let i = 0; i < N; i++) {
+    const aSemi = span * (0.7 + r() * 0.8), ecc = 0.55 + r() * 0.34;    // long, lean ellipses
+    const inc = (r() - 0.5) * 1.5, lon = r() * TAU;                     // tilted every which way
+    const ci = Math.cos(inc), si = Math.sin(inc), cl = Math.cos(lon), sl = Math.sin(lon);
+    const hue = 0.5 + r() * 0.16;                                       // teal to blue-white heads
+    orbits.push({ aSemi, ecc, speed: (0.09 + r() * 0.11) * (r() < 0.5 ? 1 : -1), phase: r() * TAU, ci, si, cl, sl, hue });
+  }
+  const total = N * TAIL;
+  const pos = new Float32Array(total * 3), col = new Float32Array(total * 3), size = new Float32Array(total);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3).setUsage(THREE.DynamicDrawUsage));
+  g.setAttribute('aColor', new THREE.BufferAttribute(col, 3).setUsage(THREE.DynamicDrawUsage));
+  g.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
+  const c = new THREE.Color();
+  const mat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { uPR: { value: renderer.getPixelRatio() } },
+    vertexShader: `attribute vec3 aColor; attribute float aSize; uniform float uPR; varying vec3 vC;
+      void main() { vC = aColor; vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        gl_PointSize = aSize * uPR * (90.0 / max(-mv.z, 1.0)); gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `varying vec3 vC; void main() { float d = length(gl_PointCoord - 0.5); float a = smoothstep(0.5, 0.0, d); gl_FragColor = vec4(vC * a, a); }`,
+  });
+  const pts = new THREE.Points(g, mat);
+  pts.frustumCulled = false;
+  pts.userData.update = function (t) {
+    for (let i = 0; i < N; i++) {
+      const o = orbits[i], head = o.phase + t * o.speed;
+      for (let k = 0; k < TAIL; k++) {
+        const theta = head - k * 0.0085;                               // tighter spacing: a continuous streak
+        const rad = o.aSemi * (1 - o.ecc * o.ecc) / (1 + o.ecc * Math.cos(theta));
+        const x = rad * Math.cos(theta), z = rad * Math.sin(theta);
+        const xr = x * o.cl - z * o.sl, zr = x * o.sl + z * o.cl;       // rotate by node longitude
+        const idx = (i * TAIL + k) * 3;
+        pos[idx] = xr; pos[idx + 1] = zr * o.si; pos[idx + 2] = zr * o.ci;  // tilt out of plane
+        const f = 1 - k / TAIL;                                         // 1 at head, 0 at tail tip
+        const near = 1 - Math.min(1, rad / (o.aSemi * 1.3));           // brighter near the stars
+        c.setHSL(o.hue, 0.55, 0.6 + 0.35 * near);
+        const bright = (k === 0 ? 2.4 : f * f * 1.5) * (0.55 + 0.75 * near);  // blazing head, glowing trail
+        col[idx] = c.r * bright; col[idx + 1] = c.g * bright; col[idx + 2] = c.b * bright;
+        size[i * TAIL + k] = (k === 0 ? 9.0 : 3.0 * f) * (0.7 + 0.6 * near);
+      }
+    }
+    g.attributes.position.needsUpdate = true;
+    g.attributes.aColor.needsUpdate = true;
+    g.attributes.aSize.needsUpdate = true;
+  };
+  pts.userData.update(0);
+  return pts;
+}
+
+function glowTexture(stops) {
+  const s = 256, cv = document.createElement('canvas'); cv.width = cv.height = s;
+  const g = cv.getContext('2d'), gr = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+  for (const [o, c] of stops) gr.addColorStop(o, c);
+  g.fillStyle = gr; g.fillRect(0, 0, s, s);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const SPARK = glowTexture([[0, 'rgba(255,250,235,1)'], [0.15, 'rgba(255,214,140,0.8)'], [0.45, 'rgba(255,170,80,0.15)'], [1, 'rgba(0,0,0,0)']]);
+
+// a star flare: a tight core with four long diffraction spikes and four shorter diagonals,
+// drawn white so each star can tint it. Gives the two suns the brilliant cross-glint of a real star.
+function flareTexture() {
+  const s = 512, cv = document.createElement('canvas'); cv.width = cv.height = s;
+  const g = cv.getContext('2d'), c = s / 2;
+  g.fillStyle = '#000'; g.fillRect(0, 0, s, s);
+  g.globalCompositeOperation = 'lighter';
+  const core = g.createRadialGradient(c, c, 0, c, c, s * 0.16);
+  core.addColorStop(0, 'rgba(255,255,255,1)'); core.addColorStop(0.4, 'rgba(255,255,255,0.5)'); core.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = core; g.fillRect(0, 0, s, s);
+  const spike = (ang, len, wid, alpha) => {           // one tapered spike from the centre
+    g.save(); g.translate(c, c); g.rotate(ang);
+    const gr = g.createLinearGradient(0, 0, len, 0);
+    gr.addColorStop(0, `rgba(255,255,255,${alpha})`); gr.addColorStop(0.5, `rgba(255,255,255,${alpha * 0.25})`); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.beginPath(); g.moveTo(0, -wid); g.lineTo(len, 0); g.lineTo(0, wid); g.closePath(); g.fill();
+    g.restore();
+  };
+  for (const a of [0, Math.PI / 2, Math.PI, Math.PI * 1.5]) { spike(a, c * 0.98, 7, 0.9); }        // the long cross
+  for (const a of [Math.PI / 4, Math.PI * 0.75, Math.PI * 1.25, Math.PI * 1.75]) spike(a, c * 0.5, 4, 0.4);  // shorter diagonals
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const FLARE = flareTexture();
+
+// ---------------------------------------------------------------- the binary star: Sushi and Ismael
+// The same pair as the Sushi & Ismael scene: Sushi in ice-blue and lime, Ismael in gold and rose, joined by a
+// lilac double helix. Equal masses on a slightly eccentric Kepler orbit (e = 0.12), so neither star orbits the
+// other: both circle one shared centre, a little closer, a little further, always back. Every repo orbits the pair.
+const STAR_R = 1.45, BIN_A = 4.8, BIN_E = 0.12, BIN_P = 36;
+const CORE_R = BIN_A * (1 + BIN_E) / 2 + STAR_R + 1.0;
+const LILAC = new THREE.Color(0.72, 0.52, 1.0);
+const PAIR = [
+  { name: 'Sushi', look: 'ice-blue and lime', ink: '#c4f1ff', sub: '#b9ff7e', cols: [[0.02, 0.2, 1.0], [0.3, 0.75, 1.0], [0.75, 0.96, 1.0]], core: '150,215,255', halo: '140,255,80', light: new THREE.Color(0.8, 0.95, 1.15), bond: new THREE.Color(0.5, 1.0, 0.42) },
+  { name: 'Ismael', look: 'gold and rose', ink: '#ffe3a8', sub: '#ff9dbb', cols: [[1.0, 0.3, 0.04], [1.0, 0.7, 0.25], [1.0, 0.92, 0.7]], core: '255,205,130', halo: '255,105,150', light: new THREE.Color(1.15, 0.96, 0.82), bond: new THREE.Color(1.0, 0.48, 0.66) },
+];
+const LIGHTS = { uS1: { value: new THREE.Vector3() }, uS2: { value: new THREE.Vector3() }, uL1: { value: PAIR[0].light }, uL2: { value: PAIR[1].light } };
+const starMats = [];
+PAIR.forEach((st, k) => {
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { uTime: { value: 0 }, uSeed: { value: 5.3 + k * 11.7 }, uC0: { value: new THREE.Vector3(...st.cols[0]) }, uC1: { value: new THREE.Vector3(...st.cols[1]) }, uC2: { value: new THREE.Vector3(...st.cols[2]) } },
+    vertexShader: VERT_WORLD,
+    fragmentShader: `${NOISE}
+      uniform float uTime; uniform float uSeed; uniform vec3 uC0; uniform vec3 uC1; uniform vec3 uC2;
+      varying vec3 vP; varying vec3 vN; varying vec3 vW;
+      void main() {
+        vec3 p = normalize(vP);
+        float n = fbm(p * 3.4 + vec3(uSeed, uTime * 0.06, uTime * 0.03));
+        float m = fbm(p * 10.0 - vec3(uTime * 0.05, uSeed, uTime * 0.02));
+        float heat = smoothstep(0.3, 0.85, n * 0.75 + m * 0.4);
+        vec3 col = mix(mix(uC0, uC1, heat), uC2, smoothstep(0.86, 1.0, heat));
+        float mu = max(dot(normalize(vN), normalize(cameraPosition - vW)), 0.0);
+        gl_FragColor = vec4(col * (0.45 + 1.15 * pow(mu, 0.6)), 1.0);
+      }`,
+  });
+  starMats.push(mat);
+  const group = new THREE.Group();
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(STAR_R, 96, 64), mat);
+  mesh.userData = { kind: 'star', star: k };
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: glowTexture([[0, `rgba(${st.core},1)`], [0.13, `rgba(${st.core},0.7)`], [0.3, `rgba(${st.halo},0.24)`], [0.62, `rgba(${st.halo},0.05)`], [1, 'rgba(0,0,0,0)']]),
+    blending: THREE.AdditiveBlending, depthWrite: false, transparent: true,
+  }));
+  halo.scale.setScalar(STAR_R * 7.5);
+  const flare = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: FLARE, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true,
+    color: new THREE.Color(`rgb(${st.core})`).lerp(new THREE.Color(1, 1, 1), 0.5),
+  }));
+  flare.scale.setScalar(STAR_R * 16);
+  st.flare = flare;
+  const el = document.createElement('div');
+  el.className = 'label star';
+  el.innerHTML = `<div class="nm" style="color:${st.ink}">${st.name}</div><div class="mt" style="color:${st.sub}">${st.look}</div>`;
+  const label = new CSS2DObject(el);
+  label.position.set(0, k ? -(STAR_R + 1.15) : STAR_R + 1.35, 0);   // Sushi above, Ismael below: never on top of each other
+  group.add(mesh, halo, flare, new THREE.PointLight(st.light.clone().multiplyScalar(0.85), 1.3, 0, 0), label);
+  scene.add(group);
+  Object.assign(st, { group, mesh });
+});
+function pairAt(t) {          // Newton's method on Kepler's equation, as in the Sky Wheel
+  const Mn = TAU * t / BIN_P;
+  let E = Mn;
+  for (let i = 0; i < 6; i++) E -= (E - BIN_E * Math.sin(E) - Mn) / (1 - BIN_E * Math.cos(E));
+  return [BIN_A * (Math.cos(E) - BIN_E) / 2, BIN_A * Math.sqrt(1 - BIN_E * BIN_E) * Math.sin(E) / 2];
+}
+
+// the bond: a double helix of light between the two stars, with pulses running both ways
+const BOND_U = { uA: LIGHTS.uS1, uB: LIGHTS.uS2, uTime: { value: 0 }, uPR: { value: renderer.getPixelRatio() }, uC1: { value: PAIR[0].bond }, uC2: { value: PAIR[1].bond }, uMid: { value: LILAC } };
+const BOND_VERT = `attribute float aU; attribute float aS; uniform vec3 uA; uniform vec3 uB; uniform float uTime; uniform float uPR;
+  uniform vec3 uC1; uniform vec3 uC2; uniform vec3 uMid; varying vec3 vC;
+  void main() {
+    vec3 ax = uB - uA; float len = max(length(ax), 1e-3); vec3 d = ax / len;
+    vec3 n1 = normalize(cross(d, vec3(0.0, 1.0, 0.0))); vec3 n2 = cross(d, n1);
+    float u0 = ${(STAR_R * 0.9).toFixed(3)} / len, u = mix(u0, 1.0 - u0, aU);
+    float ang = aU * 18.85 + uTime * 1.4 + aS * 3.14159;
+    vec3 p = mix(uA, uB, u) + (n1 * cos(ang) + n2 * sin(ang)) * 0.72 * sin(3.14159 * aU);
+    float go = exp(-pow((fract(aU - uTime * 0.21) - 0.5) * 8.0, 2.0));
+    float back = exp(-pow((fract(0.4 - aU - uTime * 0.16) - 0.5) * 8.0, 2.0));
+    float pulse = max(go, back);
+    vC = mix(mix(uC1, uMid, smoothstep(0.0, 0.5, aU)), uC2, smoothstep(0.5, 1.0, aU)) * (0.32 + 1.0 * pulse);
+    vec4 mv = modelViewMatrix * vec4(p, 1.0);
+    gl_PointSize = min((1.8 + 2.4 * pulse) * 110.0 / -mv.z, 2.6 + 3.4 * pulse) * uPR;
+    gl_Position = projectionMatrix * mv;
+  }`;
+function bondGeometry(n, rungs) {
+  const u = new Float32Array(n * 2), side = new Float32Array(n * 2);
+  for (let i = 0; i < n; i++) for (let k = 0; k < 2; k++) { u[i * 2 + k] = rungs ? (i + 0.5) / n : i / (n - 1); side[i * 2 + k] = k; }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 6), 3));
+  g.setAttribute('aU', new THREE.BufferAttribute(u, 1));
+  g.setAttribute('aS', new THREE.BufferAttribute(side, 1));
+  return g;
+}
+const bond = new THREE.Points(bondGeometry(200, false), new THREE.ShaderMaterial({
+  uniforms: BOND_U, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: BOND_VERT,
+  fragmentShader: `varying vec3 vC; void main() { float d = length(gl_PointCoord - 0.5); float a = smoothstep(0.5, 0.05, d); gl_FragColor = vec4(vC * a, a); }`,
+}));
+const rungs = new THREE.LineSegments(bondGeometry(26, true), new THREE.ShaderMaterial({
+  uniforms: BOND_U, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: BOND_VERT,
+  fragmentShader: `varying vec3 vC; void main() { gl_FragColor = vec4(vC * 0.32, 0.32); }`,
+}));
+bond.frustumCulled = rungs.frustumCulled = false;
+const centre = new THREE.Sprite(new THREE.SpriteMaterial({ map: SPARK, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, color: 0xc7a6ff }));
+centre.scale.setScalar(0.9);
+centre.userData = { kind: 'centre' };
+scene.add(bond, rungs, centre);
+
+const GOLD = new THREE.MeshStandardMaterial({ color: 0xe2b259, metalness: 1, roughness: 0.27, emissive: 0x4a300c, emissiveIntensity: 0.7 });
+const armillary = new THREE.Group();
+const eclipticRing = new THREE.Mesh(new THREE.TorusGeometry(CORE_R - 0.35, 0.04, 12, 240), GOLD);
+eclipticRing.rotation.x = Math.PI / 2;
+const equatorRing = new THREE.Mesh(new THREE.TorusGeometry(CORE_R - 0.35, 0.028, 12, 240), GOLD);
+equatorRing.rotation.x = Math.PI / 2 + 23.44 * D2R;      // the real tilt of Earth's axis
+const colureRing = new THREE.Mesh(new THREE.TorusGeometry(CORE_R - 0.6, 0.02, 10, 240), GOLD);
+armillary.add(eclipticRing, equatorRing, colureRing);
+scene.add(armillary);
+const innerDisk = makeInnerDisk();
+scene.add(innerDisk);
+const comets = makeComets(CORE_R * 9);
+scene.add(comets);
+
+// ---------------------------------------------------------------- planets, moons, the year wheel
+const MOON_MAT = {
+  merged: new THREE.MeshStandardMaterial({ color: 0xf2c46d, emissive: 0xf2b24a, emissiveIntensity: 1.5, roughness: 0.45, metalness: 0.3 }),
+  open: new THREE.MeshStandardMaterial({ color: 0x5ee6ff, emissive: 0x3cc8ff, emissiveIntensity: 1.25, roughness: 0.45, metalness: 0.2 }),
+  closed: new THREE.MeshStandardMaterial({ color: 0x7d84a3, emissive: 0x000000, roughness: 0.8, metalness: 0.1 }),
+};
+const MOON_GEO = new THREE.SphereGeometry(1, 24, 16);
+const PLANET_GEO = new THREE.SphereGeometry(1, 96, 64);
+
+function planetMaterial(repo, seed) {
+  const top = repo.bytes.slice(0, 6);
+  const sum = top.reduce((s, x) => s + x[1], 0);
+  let shares = sum ? top.map(([, b]) => Math.max(b / sum, 0.035)) : [1];
+  const k = shares.reduce((a, b) => a + b, 0); shares = shares.map(s => s / k);
+  const cols = top.length ? top.map(([l]) => new THREE.Color(langColor(l))) : [new THREE.Color('#8d95b8')];
+  const stops = []; let acc = 0; for (const s of shares) { acc += s; stops.push(acc); }
+  while (cols.length < 6) cols.push(cols[cols.length - 1].clone());
+  while (stops.length < 6) stops.push(1);
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uCol: { value: cols }, uStop: { value: stops }, uCount: { value: Math.max(1, top.length) }, uTime: { value: 0 },
+      ...LIGHTS, uSeed: { value: seed }, uAtmo: { value: cols[0].clone().lerp(new THREE.Color(1, 1, 1), 0.35) }, uDim: { value: repo.fork ? 0.5 : 1 },
+    },
+    vertexShader: VERT_WORLD,
+    fragmentShader: `${NOISE}
+      uniform vec3 uCol[6]; uniform float uStop[6]; uniform int uCount; uniform float uTime; uniform float uSeed; uniform vec3 uAtmo; uniform float uDim;
+      uniform vec3 uS1; uniform vec3 uS2; uniform vec3 uL1; uniform vec3 uL2;
+      varying vec3 vP; varying vec3 vN; varying vec3 vW;
+      vec3 bands(float t) {
+        vec3 c = uCol[0];
+        for (int i = 1; i < 6; i++) { if (i >= uCount) break; float e = uStop[i - 1]; c = mix(c, uCol[i], smoothstep(e - 0.012, e + 0.012, t)); }
+        return c;
+      }
+      void main() {
+        vec3 p = normalize(vP);
+        float w = fbm(p * 2.4 + vec3(uSeed, uSeed * 0.37, uTime * 0.02));
+        float lat = p.y + (w - 0.5) * 0.32;
+        float t = fract(abs(lat) * 1.35 + 0.035 * sin(lat * 23.0 + uSeed));
+        vec3 surf = bands(t) * (0.72 + 0.5 * fbm(vec3(lat * 40.0, p.x * 3.0, p.z * 3.0 + uSeed)));
+        // a cloud deck drifting slowly in longitude, raising gloss where it covers the surface
+        float cl = smoothstep(0.54, 0.80, fbm(p * 3.7 + vec3(uTime * 0.04, uSeed * 1.7, -uTime * 0.03)));
+        surf = mix(surf, vec3(1.03, 1.04, 1.1), cl * 0.6);
+        vec3 N = normalize(vN), V = normalize(cameraPosition - vW);
+        vec3 L1 = normalize(uS1 - vW), L2 = normalize(uS2 - vW);
+        float n1 = dot(N, L1), n2 = dot(N, L2);
+        float d1 = smoothstep(-0.18, 0.8, n1), d2 = smoothstep(-0.18, 0.8, n2);
+        vec3 c = surf * (0.075 + 0.62 * (uL1 * d1 + uL2 * d2));
+        // specular glints off each star, tighter and brighter over cloud and smooth terrain
+        float sh = mix(16.0, 48.0, cl);
+        float s1 = pow(max(dot(N, normalize(L1 + V)), 0.0), sh) * max(n1, 0.0);
+        float s2 = pow(max(dot(N, normalize(L2 + V)), 0.0), sh) * max(n2, 0.0);
+        c += (uL1 * s1 + uL2 * s2) * (0.22 + 0.5 * cl);
+        // atmosphere: a fresnel rim, and a warm sunset crescent where the lit limb turns away
+        float day = smoothstep(-0.35, 0.55, n1) + smoothstep(-0.35, 0.55, n2);
+        float edge = 1.0 - max(dot(N, V), 0.0);
+        c += uAtmo * pow(edge, 2.4) * (0.12 + 0.58 * day);
+        c += (uL1 * d1 + uL2 * d2) * pow(edge, 3.6) * 0.55;
+        gl_FragColor = vec4(c * uDim, 1.0);
+      }`,
+  });
+}
+
+// a Saturn-style ring for the busiest planet: a flat banded annulus, tinted to the planet,
+// lit by both stars, with fine gaps and a soft shadow where the planet eclipses it.
+function makeSaturnRing(rFull, tint) {
+  const inner = rFull * 1.4, outer = rFull * 2.45;
+  const mat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
+    uniforms: { uInner: { value: inner }, uOuter: { value: outer }, uTint: { value: tint }, ...LIGHTS },
+    vertexShader: `varying vec2 vXY; varying vec3 vW; ${''}
+      void main() { vXY = position.xy; vW = (modelMatrix * vec4(position, 1.0)).xyz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `uniform float uInner; uniform float uOuter; uniform vec3 uTint; uniform vec3 uS1; uniform vec3 uS2; uniform vec3 uL1; uniform vec3 uL2;
+      varying vec2 vXY; varying vec3 vW;
+      float band(float x) { return 0.55 + 0.45 * sin(x * 6.2831853); }
+      void main() {
+        float r = length(vXY); float u = (r - uInner) / (uOuter - uInner);     // 0 inner .. 1 outer
+        float edge = smoothstep(0.0, 0.07, u) * smoothstep(1.0, 0.88, u);       // fade both rims
+        float fine = band(u * 9.0) * band(u * 23.0 + 0.3);                      // fine ringlets
+        float gap = smoothstep(0.02, 0.06, abs(u - 0.46));                      // a Cassini-style division
+        float a = edge * (0.28 + 0.5 * fine) * gap;
+        vec3 L1 = normalize(uS1 - vW), L2 = normalize(uS2 - vW);
+        float lit = 0.4 + 0.6 * (max(0.0, dot(normalize(vW), L1)) + max(0.0, dot(normalize(vW), L2)));
+        vec3 col = uTint * (0.7 + 0.5 * fine) * (uL1 + uL2) * 0.5 * lit;
+        gl_FragColor = vec4(col * a * 1.5, a);
+      }`,
+  });
+  const ring = new THREE.Mesh(new THREE.RingGeometry(inner, outer, 256, 2), mat);
+  ring.rotation.x = -Math.PI / 2;
+  ring.userData.ownMaterial = true;
+  return ring;
+}
+
+function orbitTrail(R, color) {
+  const N = 360, pos = new Float32Array((N + 1) * 3), ang = new Float32Array(N + 1);
+  for (let i = 0; i <= N; i++) { const a = i / N * TAU; pos.set([R * Math.cos(a), 0, -R * Math.sin(a)], i * 3); ang[i] = a; }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('aAng', new THREE.BufferAttribute(ang, 1));
+  return new THREE.Line(g, new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { uHead: { value: 0 }, uCol: { value: color }, uBase: { value: 0.08 } },
+    vertexShader: `attribute float aAng; varying float vA; void main() { vA = aAng; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `uniform float uHead; uniform vec3 uCol; uniform float uBase; varying float vA;
+      void main() { float d = mod(uHead - vA, 6.2831853); float a = uBase + 0.9 * exp(-d * 1.5); gl_FragColor = vec4(uCol * a, a); }`,
+  }));
+}
+
+function wheelTexture(inner, outer, size) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = size;
+  const g = cv.getContext('2d'), k = size / 2 / outer, cx = size / 2, cy = size / 2;
+  const ri = inner * k, ro = outer * k, W = ro - ri, lw = size / 1500;
+  const P = (lon, r) => [cx + r * Math.cos(lon * D2R), cy - r * Math.sin(lon * D2R)];
+  const grad = g.createRadialGradient(cx, cy, ri, cx, cy, ro);
+  grad.addColorStop(0, '#060920'); grad.addColorStop(0.55, '#0b1030'); grad.addColorStop(1, '#161c48');
+  g.fillStyle = grad;
+  g.beginPath(); g.arc(cx, cy, ro, 0, TAU); g.arc(cx, cy, ri, 0, TAU, true); g.fill();
+  for (let s = 0; s < 12; s += 2) {
+    g.fillStyle = 'rgba(242,196,109,0.05)';
+    g.beginPath(); g.arc(cx, cy, ro, -s * 30 * D2R, -(s + 1) * 30 * D2R, true); g.arc(cx, cy, ri, -(s + 1) * 30 * D2R, -s * 30 * D2R, false); g.closePath(); g.fill();
+  }
+  g.strokeStyle = 'rgba(242,196,109,0.85)';
+  for (const [r, w] of [[ri + lw, 2], [ro - lw, 2.5], [ri + W * 0.56, 1]]) { g.lineWidth = lw * w; g.beginPath(); g.arc(cx, cy, r, 0, TAU); g.stroke(); }
+  g.lineWidth = lw * 1.4;
+  for (let s = 0; s < 12; s++) { const [x1, y1] = P(s * 30, ri), [x2, y2] = P(s * 30, ro); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); }
+  for (let d = 0; d < 360; d++) {
+    const len = d % 10 === 0 ? W * 0.15 : d % 5 === 0 ? W * 0.09 : W * 0.045;
+    const [x1, y1] = P(d, ro - len), [x2, y2] = P(d, ro);
+    g.lineWidth = lw * (d % 10 === 0 ? 1.3 : 0.8); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+  }
+  const year = new Date().getUTCFullYear();
+  g.fillStyle = 'rgba(242,196,109,0.75)';
+  g.font = `600 ${Math.round(W * 0.075)}px "Segoe UI", system-ui, sans-serif`;
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (let m = 0; m < 12; m++) {
+    const lon = sunLon(Date.UTC(year, m, 1, 12)), [x, y] = P(lon, ri + W * 0.06);
+    g.save(); g.translate(x, y); g.rotate(Math.PI / 2 - lon * D2R);
+    g.fillText(new Date(Date.UTC(year, m, 1)).toLocaleString('en-GB', { month: 'short', timeZone: 'UTC' }).toUpperCase(), 0, 0); g.restore();
+    const [a1, b1] = P(lon, ri), [a2, b2] = P(lon, ri + W * 0.025); g.lineWidth = lw * 1.2; g.beginPath(); g.moveTo(a1, b1); g.lineTo(a2, b2); g.stroke();
+  }
+  g.shadowColor = 'rgba(255,205,120,0.9)'; g.shadowBlur = size / 260;
+  for (let s = 0; s < 12; s++) {
+    const gl = GLYPHS && GLYPHS[SIGNS[s]]; if (!gl) continue;
+    const lon = s * 30 + 15, [x, y] = P(lon, ri + W * 0.775), [x0, y0, x1, y1] = gl.b, sc = W * 0.3 / 1500;
+    g.save(); g.translate(x, y); g.rotate(Math.PI / 2 - lon * D2R); g.scale(sc, -sc); g.translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
+    g.fillStyle = '#ffdf9c'; g.fill(new Path2D(gl.d)); g.restore();
+  }
+  const t = new THREE.CanvasTexture(cv);
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+
+const COLUMN_MAT = new THREE.ShaderMaterial({
+  vertexShader: `varying vec3 vC; varying float vY; varying float vUp;
+    void main() {
+      vY = position.y;
+      #ifdef USE_INSTANCING_COLOR
+        vC = instanceColor;
+      #else
+        vC = vec3(1.0);
+      #endif
+      vUp = abs(normal.y);
+      gl_Position = projectionMatrix * viewMatrix * modelMatrix * instanceMatrix * vec4(position, 1.0);
+    }`,
+  fragmentShader: `varying vec3 vC; varying float vY; varying float vUp;
+    void main() {
+      float g = 0.26 + 0.74 * pow(vY, 1.5);
+      vec3 col = vC * g * (0.8 + 0.4 * vUp * step(0.99, vY)) + vC * smoothstep(0.92, 1.0, vY) * 0.5;
+      gl_FragColor = vec4(col, 1.0);
+    }`,
+});
+const COL_BOX = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
+const ARC_MAT = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  uniforms: { uA: { value: 0 }, uB: { value: 0 } },
+  vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: `uniform float uA; uniform float uB; varying vec2 vUv;
+    void main() {
+      float d = mod(vUv.x * 6.2831853 - uA, 6.2831853);
+      if (d > uB) discard;
+      float head = smoothstep(uB - 0.5, uB, d);
+      vec3 c = mix(vec3(0.25, 0.75, 1.0) * 0.9, vec3(1.0, 0.8, 0.45) * 2.6, head);
+      gl_FragColor = vec4(c, 1.0);
+    }`,
+});
+
+let SYS = null;            // everything built from one data model
+let M = null;
+
+function disposeSystem() {
+  if (!SYS) return;
+  scene.remove(SYS.group);
+  SYS.group.traverse(o => {
+    if (o.isCSS2DObject && o.element.parentNode) o.element.parentNode.removeChild(o.element);
+    if (o.geometry && ![MOON_GEO, PLANET_GEO, COL_BOX].includes(o.geometry)) o.geometry.dispose();
+    if (o.material && o.userData.ownMaterial) { o.material.map?.dispose(); o.material.dispose(); }
+  });
+  SYS = null;
+}
+
+function buildSystem(glide) {
+  disposeSystem();
+  const group = new THREE.Group(), bodies = [], pickables = [...PAIR.map(p => p.mesh), centre];
+  let R = 0, prevReach = 0;
+  let ringIdx = -1, ringBest = 0;                    // the busiest non-fork repo gets a Saturn ring
+  M.repos.forEach((repo, i) => { if (!repo.fork && repo.commits.length > ringBest) { ringBest = repo.commits.length; ringIdx = i; } });
+  M.repos.forEach((repo, i) => {
+    const c = repo.commits.length;
+    const rFull = repo.fork ? 0.5 : 0.8 + 0.38 * Math.log2(1 + c / 4);
+    const spread = Math.min(0.95, 0.045 * repo.pulls.length);
+    const reach = repo.fork ? rFull * 1.6 : rFull * (1.55 + spread);
+    R = i === 0 ? CORE_R + 2.4 + reach : R + prevReach + 1.6 + reach;
+    prevReach = reach;
+    const seed = 3 + i * 17.3;
+    const weeks = Math.max(1, (M.now - repo.createdMs) / (7 * DAY));
+    const omega = repo.fork ? 0.02 : 0.035 + 0.05 * Math.min(1, c / weeks / 6);
+    const holder = new THREE.Group();               // follows the planet, does not spin
+    const tilt = new THREE.Group(); tilt.rotation.z = 0.2 + hash01(i + 11) * 0.3;
+    const mat = planetMaterial(repo, seed);
+    const mesh = new THREE.Mesh(PLANET_GEO, mat);
+    mesh.userData = { kind: 'planet', index: i, ownMaterial: true };
+    tilt.add(mesh); holder.add(tilt);
+    let saturn = null;
+    if (i === ringIdx) { saturn = makeSaturnRing(rFull, mat.uniforms.uAtmo.value.clone()); saturn.scale.setScalar(1e-3); tilt.add(saturn); }
+    const trail = orbitTrail(R, mat.uniforms.uAtmo.value.clone().multiplyScalar(repo.fork ? 0.5 : 1.1));
+    trail.userData.ownMaterial = true;
+    const el = document.createElement('div');
+    el.className = 'label' + (repo.fork ? ' fork' : '');
+    el.innerHTML = `<div class="nm">${esc(repo.name)}</div><div class="mt"></div>`;
+    const label = new CSS2DObject(el); holder.add(label);
+    const moons = repo.pulls.map((p, k) => {
+      const n = repo.pulls.length;
+      const a = rFull * (1.5 + (n > 1 ? k / (n - 1) : 0) * spread);
+      const plane = new THREE.Group();
+      plane.rotation.set((hash01(p.n * 7 + i * 131) - 0.5) * 1.1, hash01(p.n * 13 + 5) * TAU, 0);
+      const moon = new THREE.Mesh(MOON_GEO, MOON_MAT.open);
+      moon.scale.setScalar(p.state === 'merged' ? 0.14 : p.state === 'open' ? 0.12 : 0.1);
+      moon.userData = { kind: 'moon', index: i, pr: p };
+      const ringPts = [];
+      for (let j = 0; j <= 96; j++) { const t = j / 96 * TAU; ringPts.push(new THREE.Vector3(a * Math.cos(t), 0, -a * Math.sin(t))); }
+      const ring = new THREE.Line(new THREE.BufferGeometry().setFromPoints(ringPts), new THREE.LineBasicMaterial({ color: 0x8796c8, transparent: true, opacity: 0, depthWrite: false }));
+      ring.userData.ownMaterial = true;
+      plane.add(moon, ring); holder.add(plane);
+      pickables.push(moon);
+      return { p, moon, ring, a, phase: hash01(p.n * 29 + i) * TAU + p.n, speed: (0.55 + hash01(p.n + 3) * 0.5) / Math.sqrt(a) };
+    });
+    group.add(holder, trail);
+    pickables.push(mesh);
+    bodies.push({ repo, holder, mesh, trail, label, el, moons, saturn, rFull, R, reach, theta0: sunLon(repo.createdMs) * D2R, omega, shown: -1 });
+  });
+
+  // the year wheel: one column per day of the last year, standing on the Sun's degree for that day
+  const inner = R + prevReach + 2.8, W = 3.9, outer = inner + W, track = inner + W * 0.28;
+  const tex = wheelTexture(inner, outer, innerWidth > 900 ? 4096 : 2048);
+  const band = new THREE.Mesh(new THREE.RingGeometry(inner, outer, 720, 1), new THREE.MeshStandardMaterial({
+    map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 0.8, roughness: 0.92, metalness: 0, envMapIntensity: 0.15, side: THREE.DoubleSide, color: 0x9aa0c0,
+  }));
+  band.rotation.x = -Math.PI / 2; band.position.y = -0.02; band.userData.ownMaterial = true;
+  const edgeIn = new THREE.Mesh(new THREE.TorusGeometry(inner, 0.07, 10, 360), GOLD); edgeIn.rotation.x = Math.PI / 2;
+  const edgeOut = new THREE.Mesh(new THREE.TorusGeometry(outer, 0.11, 12, 360), GOLD); edgeOut.rotation.x = Math.PI / 2;
+  group.add(band, edgeIn, edgeOut);
+  const dust = makeDust(outer); group.add(dust);
+
+  const end = dayStart(M.now), days = [];
+  const counts = [];
+  for (let i = 364; i >= 0; i--) {
+    const t = end - i * DAY, list = M.days.get(dayKey(t)) || [];
+    days.push({ t, lon: sunLon(t + DAY / 2), n: list.length });
+    counts.push(list.length);
+  }
+  const cmax = Math.max(1, ...counts);
+  const columns = new THREE.InstancedMesh(COL_BOX, COLUMN_MAT, days.length);
+  columns.frustumCulled = false;
+  columns.userData = { kind: 'day' };
+  const col = new THREE.Color();
+  const firstDay = dayStart(M.first);
+  days.forEach((d, i) => {
+    if (d.n) {
+      // heat ramp around the colour wheel: blue, violet, magenta, then gold for the busiest days
+      const t = Math.sqrt(d.n / cmax);
+      col.setHSL(((200 + 200 * t) % 360) / 360, 0.92, 0.46 + 0.14 * t).multiplyScalar(0.95 + 0.9 * t);
+    } else col.setRGB(0.018, 0.024, 0.055).multiplyScalar(d.t >= firstDay ? 1 : 0.5);
+    columns.setColorAt(i, col);
+    d.h = d.n ? 0.3 + 0.95 * Math.sqrt(d.n) : d.t >= firstDay ? 0.07 : 0.035;
+    d.q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), d.lon * D2R);
+    d.p = new THREE.Vector3(track * Math.cos(d.lon * D2R), 0, -track * Math.sin(d.lon * D2R));
+  });
+  group.add(columns); pickables.push(columns);
+
+  // span of activity along the inner edge, and the hand that points at the Sun's degree "now"
+  const arc = new THREE.Mesh(new THREE.TorusGeometry(inner + 0.02, 0.06, 8, 720), ARC_MAT);
+  arc.rotation.x = -Math.PI / 2; arc.position.y = 0.06;
+  const hand = new THREE.Group();
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 1, 10, 1, true).translate(0, 0.5, 0),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(1, 0.82, 0.5).multiplyScalar(3), transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }));
+  beam.userData.ownMaterial = true;
+  const beamH = 7.5; beam.scale.y = beamH; beam.position.x = track;
+  const tip = new THREE.Sprite(new THREE.SpriteMaterial({ map: SPARK, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, color: 0xffd98a }));
+  tip.position.set(track, beamH, 0); tip.scale.setScalar(1.6);
+  tip.userData.ownMaterial = true;
+  const ray = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(CORE_R + 0.2, 0.03, 0), new THREE.Vector3(track, 0.03, 0)]),
+    new THREE.LineDashedMaterial({ color: 0xf2c46d, dashSize: 0.5, gapSize: 0.35, transparent: true, opacity: 0.5, depthWrite: false }));
+  ray.computeLineDistances(); ray.userData.ownMaterial = true;
+  const nowEl = Object.assign(document.createElement('div'), { className: 'label now' });
+  const nowLabel = new CSS2DObject(nowEl); nowLabel.position.set(track, beamH + 1.1, 0);
+  hand.add(beam, tip, ray, nowLabel);
+  group.add(arc, hand);
+
+  scene.add(group);
+  SYS = { group, bodies, pickables, days, columns, inner, outer, track, arc, hand, nowEl, dust, lastCur: null };
+  homeView(!glide);
+}
+
+// ---------------------------------------------------------------- time: replay and the state of the system on any date
+const replay = { on: false, start: 0, dur: 15, p: 1 };
+const m4 = new THREE.Matrix4(), v3 = new THREE.Vector3();
+const countUpTo = (list, t) => { let lo = 0, hi = list.length; while (lo < hi) { const mid = (lo + hi) >> 1; if (list[mid].t <= t) lo = mid + 1; else hi = mid; } return lo; };
+
+function applyTime(cur) {
+  if (!SYS || SYS.lastCur === cur) return;
+  SYS.lastCur = cur;
+  const { days, columns } = SYS;
+  days.forEach((d, i) => {
+    const grow = d.t <= cur ? ease(clamp01((cur - d.t) / (1.5 * DAY) + 0.15)) : 0;
+    if (grow > 0) v3.set(0.95, d.h * grow, (TAU * SYS.track / 365) * 0.62); else v3.set(0, 0, 0);
+    m4.compose(d.p, d.q, v3);
+    columns.setMatrixAt(i, m4);
+  });
+  columns.instanceMatrix.needsUpdate = true;
+  columns.boundingSphere = null;
+  let total = 0;
+  for (const b of SYS.bodies) {
+    const born = clamp01((cur - b.repo.createdMs) / (2 * DAY));
+    const n = countUpTo(b.repo.commits, cur);
+    total += b.repo.fork ? 0 : n;
+    const r = b.repo.fork ? b.rFull : 0.8 + 0.38 * Math.log2(1 + n / 4);
+    b.mesh.scale.setScalar(Math.max(1e-3, r * ease(born)));
+    if (b.saturn) b.saturn.scale.setScalar(Math.max(1e-3, (r / b.rFull) * ease(born)));
+    b.holder.visible = b.label.visible = born > 0;
+    b.trail.material.uniforms.uBase.value = 0.08 * born;
+    b.label.position.set(0, r + 0.75, 0);
+    const prs = b.moons.filter(m => m.p.created <= cur).length;
+    if (b.shown !== n * 1000 + prs) { b.shown = n * 1000 + prs; b.el.querySelector('.mt').textContent = b.repo.fork ? 'fork' : `${plural(n, 'commit')} · ${plural(prs, 'PR')}`; }
+    for (const m of b.moons) {
+      m.moon.visible = m.p.created <= cur;
+      const done = m.p.closed !== null && m.p.closed <= cur;
+      m.moon.material = done && m.p.state === 'merged' ? MOON_MAT.merged : done && m.p.state === 'closed' ? MOON_MAT.closed : MOON_MAT.open;
+    }
+  }
+  const lon = sunLon(cur);
+  SYS.hand.rotation.y = lon * D2R;
+  const a = sunLon(M.first) * D2R, spanDays = (cur - M.first) / DAY;
+  SYS.arc.material.uniforms.uA.value = a;
+  SYS.arc.material.uniforms.uB.value = spanDays <= 0 ? 0 : spanDays >= 365 ? TAU : ((lon * D2R - a) % TAU + TAU) % TAU;
+  const atNow = cur >= M.now - DAY / 2;
+  SYS.nowEl.innerHTML = `<div class="mt">${atNow ? 'today' : esc(fmt(cur))} · ${degSign(cur)}</div>`;
+  const prs = M.pulls.filter(p => p.created <= cur).length;
+  $('#tl-date').innerHTML = `${atNow ? 'Today' : fmt(cur, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })} · Sun at ${degSign(cur)}`;
+  $('#tl-count').textContent = atNow && !replay.on ? `${plural(total, 'commit')} · ${plural(prs, 'PR')} since ${fmt(M.first)}` : `${plural(total, 'commit')} · ${plural(prs, 'PR')}`;
+  $('#tl-fill').style.width = `${100 * clamp01((cur - M.first) / Math.max(DAY, M.now - M.first))}%`;
+}
+
+function startReplay() {
+  if (!M) return;
+  focusOn(null);
+  replay.on = true; replay.start = clockT; replay.p = 0;
+  $('#replay').textContent = '■ Stop';
+}
+function stopReplay() { replay.on = false; replay.p = 1; $('#replay').textContent = '▶ Replay'; }
+
+// ---------------------------------------------------------------- camera: home view, focus, framing
+let focus = null, zoomEase = 0, shift = 0;
+const target0 = new THREE.Vector3();
+const homeTarget = R => target0.set(0, -R * 0.07, 0);
+function homeView(snap) {
+  const R = SYS.outer;
+  homeTarget(R);
+  const lonC = sunLon(M.all.length ? M.all[Math.floor(M.all.length * 0.6)].t : M.now) * D2R;
+  const az = lonC - 0.55;
+  const pos = new THREE.Vector3(Math.cos(az) * R * 1.95, R * 1.3, -Math.sin(az) * R * 1.95);
+  if (SHOT === 'hero') pos.set(Math.cos(az) * R * 1.85, R * 1.12, -Math.sin(az) * R * 1.85);
+  if (SHOT === 'top') pos.set(0.001, R * 2.35, 0.001);
+  if (SHOT === 'pair') { homeTarget(0); pos.set(CORE_R * 0.9, CORE_R * 1.25, CORE_R * 2.9); }
+  pos.multiplyScalar(Math.pow(Math.max(1, 1.45 / camera.aspect), 0.9));   // tall screens need more distance to fit the wheel
+  if (snap) { camera.position.copy(pos); controls.target.copy(target0); }
+  else { home.from = camera.position.clone(); home.to = pos; home.t = 0; }
+}
+const home = { from: null, to: null, t: 1 };
+
+function focusOn(i) {
+  const b = i === null ? null : SYS.bodies[i];
+  focus = b;
+  zoomEase = 1.6;
+  SYS.bodies.forEach(x => x.moons.forEach(m => { m.ring.material.opacity = b === x ? 0.22 : 0; }));
+  const card = $('#card');
+  if (b) { card.innerHTML = cardHTML(b); card.classList.add('on'); card.querySelector('.x').onclick = () => focusOn(null); controls.autoRotate = false; }
+  else { card.classList.remove('on'); }
+}
+
+function showAbout() {
+  focusOn(null);
+  const card = $('#card');
+  card.innerHTML = `<button class="x" aria-label="Close">×</button>
+    <div class="kicker">What am I looking at?</div>
+    <h2>Two stars, one system</h2>
+    <ul class="list about">
+      <li><span class="dot" style="background:#9fe8ff;box-shadow:0 0 8px #9fe8ff"></span><span class="t"><b>Sushi and Ismael</b> are the two stars. Sushi burns ice-blue and lime, Ismael gold and rose. They pull on each other equally, so neither orbits the other: both circle one shared centre, the lilac spark.</span></li>
+      <li><span class="dot" style="background:#c7a6ff;box-shadow:0 0 8px #c7a6ff"></span><span class="t"><b>The bond</b> is the lilac double helix between them. Pulses of light run both ways along it. Every ${BIN_P} seconds they swing a little closer and a little further apart, and always come back.</span></li>
+      <li><span class="dot" style="background:#ec5a35"></span><span class="t"><b>Planets</b> are repos, circling the pair and lit by both stars. Their stripes are the languages inside them. More commits make a bigger planet, and a busier repo orbits faster.</span></li>
+      <li><span class="dot open"></span><span class="t"><b>Moons</b> are pull requests: cyan while open, gold once merged, grey if closed.</span></li>
+      <li><span class="colkey" style="height:9px"></span><span class="t"><b>The wheel</b> is the last 365 days laid around the zodiac. Each column is one day's commits, standing where the Sun was that day. Taller and warmer means more.</span></li>
+      <li><span class="dot merged"></span><span class="t"><b>The beam</b> points at today. Press <b>Replay</b> to watch it all grow from the first commit.</span></li>
+    </ul>
+    <p class="desc" style="margin:14px 0 0">New here? Press <b>✦ Tour</b> (or <b>T</b>) and the camera flies you to each part with a one-line caption.</p>`;
+  card.classList.add('on');
+  card.querySelector('.x').onclick = () => card.classList.remove('on');
+}
+
+function cardHTML(b) {
+  const r = b.repo, total = r.bytes.reduce((s, x) => s + x[1], 0) || 1;
+  const bar = r.bytes.map(([l, n]) => `<i title="${esc(l)}" style="flex:${n};background:${langColor(l)}"></i>`).join('') || '<i style="flex:1;background:#555"></i>';
+  const chips = r.bytes.slice(0, 7).map(([l, n]) => { const pc = 100 * n / total; return `<li><span class="dot" style="background:${langColor(l)}"></span><b>${esc(l)}</b>${pc < 0.1 ? '&lt;0.1' : pc.toFixed(1)}%</li>`; }).join('');
+  const merged = r.pulls.filter(p => p.state === 'merged').length, open = r.pulls.filter(p => p.state === 'open').length;
+  const moons = [...r.pulls].reverse().map(p => `<li><span class="dot ${p.state}"></span><span class="n">#${p.n}</span><span class="t">${esc(p.title)}</span><span class="s">${p.state}</span></li>`).join('');
+  const latest = r.commits.slice(-6).reverse().map(c => `<li><span class="n">${fmt(c.t, { day: 'numeric', month: 'short' })}</span><span class="t">${esc(c.msg)}</span></li>`).join('');
+  const born = sunLon(r.createdMs);
+  return `<button class="x" aria-label="Close">×</button>
+    <div class="kicker">${r.fork ? 'Fork' : 'Planet'} · born ${fmt(r.createdMs)} · ${glyphSVG(signOf(born))} ${cap(SIGNS[signOf(born)])}</div>
+    <h2><a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.name)} ↗</a></h2>
+    ${r.description ? `<p class="desc">${esc(r.description)}</p>` : ''}
+    <div class="langbar">${bar}</div><ul class="langs">${chips}</ul>
+    ${r.fork ? '' : `<h3>Orbit</h3><div class="mini"><div class="stat"><b>${r.commits.length}</b><span>commits</span></div><div class="stat"><b>${merged}</b><span>merged PRs</span></div><div class="stat"><b>${open}</b><span>open PRs</span></div></div>${spark(r)}`}
+    ${moons ? `<h3>Moons · pull requests</h3><ul class="list">${moons}</ul>` : ''}
+    ${latest ? `<h3>Latest commits</h3><ul class="list">${latest}</ul>` : ''}`;
+}
+
+function spark(r) {
+  if (!r.commits.length) return '';
+  const start = dayStart(r.createdMs), weeks = Math.max(2, Math.ceil((M.now - start) / (7 * DAY)));
+  const n = new Array(weeks).fill(0);
+  for (const c of r.commits) n[Math.min(weeks - 1, Math.max(0, Math.floor((c.t - start) / (7 * DAY))))]++;
+  const max = Math.max(...n, 1), W = 300, H = 44;
+  const line = n.map((v, i) => `${(i / (weeks - 1) * W).toFixed(1)},${(H - 3 - v / max * (H - 8)).toFixed(1)}`).join(' ');
+  return `<h3>Commits per week · peak ${max}</h3><svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="sg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f2c46d" stop-opacity=".45"/><stop offset="1" stop-color="#f2c46d" stop-opacity="0"/></linearGradient></defs><polygon fill="url(#sg)" points="0,${H} ${line} ${W},${H}"/><polyline fill="none" stroke="#f2c46d" stroke-width="1.6" vector-effect="non-scaling-stroke" points="${line}"/></svg>`;
+}
+
+function updateViewOffset() {
+  const w = innerWidth, h = innerHeight;
+  const want = tour.on || w < 1100 || SHOT === 'top' ? 0 : focus ? 180 : -Math.min(170, w * 0.09);
+  shift += (want - shift) * 0.08;
+  if (Math.abs(shift) < 0.5 && want === 0) { camera.clearViewOffset(); return; }
+  camera.setViewOffset(w, h, shift, 0, w, h);
+}
+
+// ---------------------------------------------------------------- the guided tour: fly to each part, say what it means
+// Each stop names a camera pose that may follow a moving body. The camera cranes from wherever it is to the
+// stop's pose over TRANS seconds, then stays with it. Everything is timed from the frame clock, so a tour
+// recorded frame by frame in ?manual mode comes out the same as one watched live.
+const tour = { on: false, i: -1, t0: 0, stepT0: 0, out: -1, steps: [], fromPos: new THREE.Vector3(), fromTgt: new THREE.Vector3(), lift: 0 };
+const TRANS = 2.4;
+const pose = { pos: new THREE.Vector3(), tgt: new THREE.Vector3() };
+const capEl = $('#tourcap'), lbEls = [$('#lb-top'), $('#lb-bot')];
+let pendingLive = null, lbShown = -1;
+const azOf = v => Math.atan2(-v.z, v.x);
+function orbitAround(target, az, elev, dist, out) {
+  return out.set(Math.cos(az) * Math.cos(elev), Math.sin(elev), -Math.sin(az) * Math.cos(elev)).multiplyScalar(dist).add(target);
+}
+function setRings(b, op) { if (b) b.moons.forEach(m => { m.ring.material.opacity = op; }); }
+
+function buildTour() {
+  const own = SYS.bodies.filter(b => !b.repo.fork).sort((a, b) => b.repo.commits.length - a.repo.commits.length).slice(0, 3);
+  const fit = Math.pow(Math.max(1, 1.45 / camera.aspect), 0.9);   // tall screens stand further back
+  const steps = [{
+    k: 'The pair', h: `${PAIR[0].name} and ${PAIR[1].name}`, dur: 8,
+    p: `Two stars with the same pull, so neither orbits the other. They circle one shared centre every ${BIN_P} seconds, joined by a lilac double helix: a little closer, a little further, always back.`,
+    begin(s, t) { const [hx, hy] = pairAt(t); s.az = Math.atan2(hy, hx) + Math.PI / 2; },
+    pose(t, s, o) { o.tgt.set(0, 0.3, 0); orbitAround(o.tgt, s.az + 0.07 * (t - s.t0), 0.42, 15.5 * fit, o.pos); },
+  }];
+  own.forEach((b, n) => {
+    const r = b.repo, tot = r.bytes.reduce((s, x) => s + x[1], 0) || 1;
+    const langs = r.bytes.slice(0, 3).map(([l, v]) => `${esc(l)} ${Math.max(1, Math.round(100 * v / tot))}%`).join(', ');
+    steps.push({
+      k: n === 0 ? 'Every planet is a repo' : 'Another planet', h: esc(r.name), dur: 7,
+      p: `${plural(r.commits.length, 'commit')} and ${plural(r.pulls.length, 'pull request')} since ${fmt(r.createdMs)}. Its stripes are its languages${langs ? `: ${langs}` : ''}.`,
+      pose(t, s, o) { const P = b.holder.position; o.tgt.copy(P).multiplyScalar(0.88); orbitAround(P, azOf(P) + 1.45 + 0.03 * (t - s.t0), 0.3, (b.reach * 2.5 + 4) * fit, o.pos); },
+    });
+  });
+  const bp = [...own].sort((a, b) => b.repo.pulls.length - a.repo.pulls.length)[0];
+  if (bp && bp.repo.pulls.length) {
+    const pr = bp.repo.pulls, mg = pr.filter(p => p.state === 'merged').length, op = pr.filter(p => p.state === 'open').length, cl = pr.length - mg - op;
+    steps.push({
+      k: 'Moons are pull requests', h: `${plural(pr.length, 'moon')} around ${esc(bp.repo.name)}`, dur: 7, rings: bp,
+      p: `Gold once merged, cyan while open, grey if closed. ${mg} merged, ${op} still open${cl ? `, ${cl} closed` : ''}.`,
+      pose(t, s, o) { o.tgt.copy(bp.holder.position); orbitAround(o.tgt, azOf(o.tgt) - 1.1 + 0.05 * (t - s.t0), 0.8, (bp.reach * 2.1 + 3) * fit, o.pos); },
+    });
+  }
+  const busy = SYS.days.reduce((a, d) => (d.n > (a ? a.n : 0) ? d : a), null);
+  if (busy) steps.push({
+    k: 'The ring is your year', h: `Busiest day: ${fmt(busy.t, { day: 'numeric', month: 'long' })}`, dur: 7.5,
+    p: `Each column is a day you coded, standing where the Sun was that day. Taller and warmer means more. This one is ${plural(busy.n, 'commit')}.`,
+    pose(t, s, o) {
+      const lon = busy.lon * D2R, back = lon - 0.46 * fit + 0.012 * (t - s.t0), rr = SYS.track - 2.4;
+      o.tgt.set(busy.p.x, busy.h * 0.42, busy.p.z);
+      o.pos.set(rr * Math.cos(back), 3.4 + busy.h * 0.45, -rr * Math.sin(back));
+    },
+  });
+  const ts = M.topSign;
+  steps.push({
+    k: 'The beam is today', h: `Today · ${degSign(M.now)}`, dur: 6.5,
+    p: M.all.length ? `You code most under ${cap(SIGNS[ts])} ${glyphSVG(ts)}: ${M.signs[ts]} of ${M.all.length} commits landed while the Sun was there.` : 'The beam turns with the Sun, one degree a day.',
+    pose(t, s, o) {
+      const a = sunLon(M.now) * D2R, tr = SYS.track, back = a + 0.32 + 0.01 * (t - s.t0), rr = tr - 16 * fit;
+      o.tgt.set(tr * Math.cos(a), 3.4, -tr * Math.sin(a));
+      o.pos.set(rr * Math.cos(back), 9.5, -rr * Math.sin(back));
+    },
+  });
+  steps.push({
+    k: 'Watch it grow', h: `From your first commit to today`, p: '', dur: 12.5, replay: true, live: true,
+    begin(s) { s.az = sunLon(M.all.length ? M.all[Math.floor(M.all.length * 0.6)].t : M.now) * D2R - 0.55; },
+    pose(t, s, o) {
+      const R = SYS.outer, az = s.az + 0.018 * (t - s.t0);
+      o.tgt.set(0, -R * 0.07, 0);
+      o.pos.set(Math.cos(az) * R * 1.85, R * 1.05, -Math.sin(az) * R * 1.85).multiplyScalar(fit);
+    },
+  });
+  return steps;
+}
+
+function gotoStep(i, t) {
+  const prev = tour.steps[tour.i];
+  if (prev && prev.rings) setRings(prev.rings, 0);
+  tour.i = i; tour.stepT0 = t;
+  tour.fromPos.copy(camera.position); tour.fromTgt.copy(controls.target);
+  const s = tour.steps[i];
+  s.t0 = t; if (s.begin) s.begin(s, t);
+  s.pose(t, s, pose);
+  const hd = Math.hypot(pose.pos.x - tour.fromPos.x, pose.pos.z - tour.fromPos.z), dy = Math.abs(pose.pos.y - tour.fromPos.y);
+  tour.lift = Math.min(14, Math.max(0, hd * 0.2 - dy * 0.3));
+  if (s.rings) setRings(s.rings, 0.26);
+  if (s.replay) { replay.on = true; replay.start = t; replay.dur = s.dur - 2.6; replay.p = 0; }
+  else if (replay.on || replay.p < 1) stopReplay();
+  $('#tc-k').textContent = s.k; $('#tc-h').innerHTML = s.h; $('#tc-p').innerHTML = s.p;
+  $('#tc-n').textContent = `${i + 1} / ${tour.steps.length}`;
+}
+
+function startTour() {
+  if (!SYS || !M) return;
+  focusOn(null); tipEl.classList.remove('on');
+  tour.steps = buildTour(); tour.on = true; tour.t0 = clockT; tour.out = -1; tour.i = -1;
+  controls.autoRotate = false; home.t = 1; zoomEase = 0;
+  document.body.classList.add('touring');
+  $('#tourbtn').textContent = '■ End tour';
+  gotoStep(0, clockT);
+}
+
+function endTour(finished) {
+  if (!tour.on) return;
+  const s = tour.steps[tour.i];
+  if (s && s.rings) setRings(s.rings, 0);
+  tour.on = false; tour.out = clockT;
+  document.body.classList.remove('touring');
+  $('#tourbtn').textContent = '✦ Tour';
+  capEl.style.opacity = 0;
+  if (replay.on && !finished) stopReplay();
+  if (finished) { controls.autoRotate = !SHOT; } else idleAt = clockT;
+  try { localStorage.setItem('gh-orrery:toured', '1'); } catch { /* storage blocked */ }
+  if (pendingLive) { const live = pendingLive; pendingLive = null; use(live, true, true); }
+}
+
+function stepTour(d) {
+  if (!tour.on) return;
+  const i = Math.max(0, Math.min(tour.steps.length - 1, tour.i + d));
+  if (i !== tour.i) gotoStep(i, clockT);
+}
+
+// drives the camera and caption for one frame; false once the tour has ended
+function tourFrame(t) {
+  let s = tour.steps[tour.i];
+  if (t - tour.stepT0 >= s.dur) {
+    if (tour.i + 1 >= tour.steps.length) { endTour(true); return false; }
+    gotoStep(tour.i + 1, t); s = tour.steps[tour.i];
+  }
+  const e = t - tour.stepT0, k = ease(clamp01(e / TRANS));
+  s.pose(t, s, pose);
+  camera.position.lerpVectors(tour.fromPos, pose.pos, k);
+  camera.position.y += Math.sin(Math.PI * k) * tour.lift;
+  controls.target.lerpVectors(tour.fromTgt, pose.tgt, k);
+  if (s.live) $('#tc-p').innerHTML = `${$('#tl-date').innerHTML} · ${esc($('#tl-count').textContent)}`;
+  const a = clamp01((e - 0.6) / 0.7) * clamp01((s.dur - e) / 0.45);
+  capEl.style.opacity = a.toFixed(3);
+  capEl.style.transform = `translate(-50%, ${((1 - a) * 10).toFixed(1)}px)`;
+  return true;
+}
+
+// the letterbox slides in with the tour and out after it
+function letterbox(t) {
+  const k = tour.on ? ease(clamp01((t - tour.t0) / 1.2)) : tour.out >= 0 ? 1 - ease(clamp01((t - tour.out) / 0.9)) : 0;
+  const v = Math.round(k * 1000) / 1000;
+  if (v === lbShown) return;
+  lbShown = v;
+  for (const el of lbEls) el.style.transform = `scaleY(${v})`;
+}
+
+// ---------------------------------------------------------------- picking and tooltips
+const raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2(9, 9);
+let pointerPx = [0, 0], down = null, hover = null, needPick = false;
+const tipEl = $('#tip');
+canvas.addEventListener('pointermove', e => { pointer.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); pointerPx = [e.clientX, e.clientY]; needPick = true; });
+canvas.addEventListener('pointerleave', () => { pointer.set(9, 9); needPick = true; });
+canvas.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY, performance.now()]; controls.autoRotate = false; idleAt = clockT; });
+canvas.addEventListener('pointerup', e => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6 || performance.now() - down[2] > 600) return;
+  const h = pick();
+  if (h && (h.kind === 'planet' || h.kind === 'moon')) focusOn(h.index);
+  else if (h && (h.kind === 'star' || h.kind === 'centre')) showAbout();
+  else if (!h || h.kind !== 'day') focusOn(null);
+});
+
+function pick() {
+  if (!SYS) return null;
+  raycaster.setFromCamera(pointer, camera);
+  const hit = raycaster.intersectObjects(SYS.pickables, false)[0];
+  if (!hit) return null;
+  const u = hit.object.userData;
+  return u.kind === 'day' ? { kind: 'day', i: hit.instanceId } : u;
+}
+
+function showTip(h) {
+  if (!h) { tipEl.classList.remove('on'); canvas.classList.remove('point'); return; }
+  let html = '';
+  if (h.kind === 'star') { const st = PAIR[h.star]; html = `<div class="h" style="color:${st.ink}">${st.name}</div><div class="m">${cap(st.look)}. ${h.star ? 'The other half of the binary.' : 'Half of the binary star at the heart of this system.'} Click for what everything means.</div>`; }
+  if (h.kind === 'centre') html = `<div class="h">The shared centre</div><div class="m">Equal pull: neither star orbits the other. Both circle this point, and every repo orbits the pair.</div>`;
+  if (h.kind === 'planet') { const b = SYS.bodies[h.index]; html = `<div class="h">${esc(b.repo.name)}</div><div class="m">${b.repo.fork ? 'a fork' : `${plural(b.repo.commits.length, 'commit')} · ${plural(b.repo.pulls.length, 'moon')}`}. Click to fly in.</div>`; }
+  if (h.kind === 'moon') { const p = h.pr; html = `<div class="h">#${p.n} · ${p.state}</div><div class="m">${esc(p.title)}</div><div class="m">opened ${fmt(p.created)}${p.closed ? ` · ${p.state === 'merged' ? 'merged' : 'closed'} ${fmt(p.closed)}` : ''}</div>`; }
+  if (h.kind === 'day') {
+    const d = SYS.days[h.i], list = M.days.get(dayKey(d.t)) || [];
+    html = `<div class="h">${fmt(d.t, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}</div><div class="m">Sun at ${degSign(d.t + DAY / 2)} · <b>${plural(list.length, 'commit')}</b></div>`
+      + list.slice(0, 5).map(c => `<div><span class="r">${esc(c.repo)}</span>${esc(c.msg)}</div>`).join('') + (list.length > 5 ? `<div class="m">+ ${list.length - 5} more</div>` : '');
+  }
+  tipEl.innerHTML = html;
+  const x = Math.min(pointerPx[0] + 16, innerWidth - tipEl.offsetWidth - 10), y = Math.min(pointerPx[1] + 16, innerHeight - tipEl.offsetHeight - 10);
+  tipEl.style.left = x + 'px'; tipEl.style.top = y + 'px';
+  tipEl.classList.add('on'); canvas.classList.toggle('point', h.kind !== 'day');
+}
+
+// ---------------------------------------------------------------- the loop
+let clockT = 0, idleAt = 0, started = false;
+function frame(t) {
+  const dt = Math.min(0.1, Math.max(0, t - clockT));
+  clockT = t;
+  stars.material.uniforms.uTime.value = t;
+  innerDisk.material.uniforms.uTime.value = t; innerDisk.rotation.y = -t * 0.06;
+  comets.userData.update(t);
+  const [hx, hy] = pairAt(t);
+  PAIR[0].group.position.set(-hx, 0, hy);
+  PAIR[1].group.position.set(hx, 0, -hy);
+  LIGHTS.uS1.value.copy(PAIR[0].group.position);
+  LIGHTS.uS2.value.copy(PAIR[1].group.position);
+  for (const m of starMats) m.uniforms.uTime.value = t;
+  PAIR.forEach((st, k) => { if (st.flare) { st.flare.material.rotation = t * 0.04 * (k ? -1 : 1); st.flare.scale.setScalar(STAR_R * (15 + 2.2 * Math.sin(t * 1.7 + k * 2.1))); } });
+  BOND_U.uTime.value = t;
+  centre.scale.setScalar(0.75 + 0.2 * Math.sin(t * 2.2));
+  armillary.rotation.y = t * 0.05;
+  colureRing.rotation.y = t * 0.11;
+  if (SYS && M) {
+    if (SYS.dust) { SYS.dust.material.uniforms.uTime.value = t; SYS.dust.rotation.y = t * 0.012; }
+    if (replay.on) { replay.p = clamp01((t - replay.start) / replay.dur); if (replay.p >= 1) stopReplay(); }
+    const cur = replay.p < 1 ? (M.first - DAY) + ease(replay.p) * (M.now - M.first + DAY) : M.now;
+    applyTime(cur);
+    for (const b of SYS.bodies) {
+      const th = b.theta0 + b.omega * t;
+      b.holder.position.set(b.R * Math.cos(th), 0, -b.R * Math.sin(th));
+      b.trail.material.uniforms.uHead.value = ((th % TAU) + TAU) % TAU;
+      b.mesh.rotation.y = t * 0.18;
+      b.mesh.material.uniforms.uTime.value = t;
+      for (const m of b.moons) { const ph = m.phase + m.speed * t; m.moon.position.set(m.a * Math.cos(ph), 0, -m.a * Math.sin(ph)); }
+    }
+    SYS.hand.children[1].scale.setScalar(1.4 + 0.35 * Math.sin(t * 3));
+  }
+  if (SYS?.dust) SYS.dust.visible = opt.dust;
+  // camera: free-roam flies, else the tour drives it, or glide home, or follow the focused planet
+  if (roam.on) {
+    const sp = roam.speed * (roam.keys.has('shift') ? 2.8 : 1) * dt;
+    roamF.subVectors(controls.target, camera.position).normalize();
+    roamR.crossVectors(roamF, camera.up).normalize();
+    roamM.set(0, 0, 0);
+    if (roam.keys.has('w')) roamM.add(roamF); if (roam.keys.has('s')) roamM.sub(roamF);
+    if (roam.keys.has('d')) roamM.add(roamR); if (roam.keys.has('a')) roamM.sub(roamR);
+    if (roam.keys.has('e')) roamM.y += 1; if (roam.keys.has('q')) roamM.y -= 1;
+    if (roamM.lengthSq() > 0) { roamM.normalize().multiplyScalar(sp); camera.position.add(roamM); controls.target.add(roamM); }
+  } else if (!(tour.on && SYS && tourFrame(t))) {
+    if (home.t < 1) { home.t = Math.min(1, home.t + dt / 1.6); camera.position.lerpVectors(home.from, home.to, ease(home.t)); }
+    const prevT = controls.target.clone();
+    const want = focus ? focus.holder.position : target0;
+    controls.target.lerp(want, focus ? 0.12 : 0.06);
+    camera.position.add(v3.subVectors(controls.target, prevT));
+    if (zoomEase > 0) {
+      zoomEase -= dt;
+      const off = v3.subVectors(camera.position, controls.target), len = off.length();
+      const goal = focus ? focus.reach * 3.4 + 4 : len;
+      off.setLength(len + (goal - len) * 0.06); camera.position.copy(controls.target).add(off);
+    }
+    if (!controls.autoRotate && !SHOT && !focus && clockT - idleAt > 12) controls.autoRotate = true;
+  }
+  letterbox(t);
+  film.uniforms.uTime.value = t;
+  updateViewOffset();
+  controls.update();
+  if (needPick && !replay.on && !tour.on) { needPick = false; const h = pick(); if (h?.kind !== hover?.kind || h?.index !== hover?.index || h?.i !== hover?.i || h?.pr !== hover?.pr) hover = h; showTip(h); }
+  composer.render();
+  labels.render(scene, camera);
+  if (!started) { started = true; $('#loader').classList.add('off'); }
+}
+
+// ---------------------------------------------------------------- data: snapshot first, then live from GitHub
+function setBadge(text, live) { const b = $('#badge'); b.innerHTML = `<i></i>${text}`; b.classList.toggle('live', !!live); }
+function use(data, live, glide) {
+  M = model(data);
+  renderStats(M);
+  buildSystem(glide);
+  setBadge(live ? 'LIVE · GitHub API' : `SNAPSHOT · ${data.generated ? fmt(Date.parse(data.generated)) : 'baked'}`, live);
+}
+const size = d => d.repos.reduce((s, r) => s + r.commits.length + r.pulls.length, 0) + d.repos.length;
+
+async function fetchLive() {
+  const key = 'gh-orrery:' + USER;
+  try { const c = JSON.parse(localStorage.getItem(key) || 'null'); if (c && Date.now() - c.at < 30 * 60e3) return c.data; } catch { /* storage blocked */ }
+  const api = async p => { const r = await fetch('https://api.github.com/' + p, { headers: { Accept: 'application/vnd.github+json' } }); if (!r.ok) throw new Error(`${r.status} ${p}`); return r.json(); };
+  const list = await api(`users/${USER}/repos?per_page=100&type=owner`);
+  const repos = await Promise.all(list.filter(r => !r.private).map(async r => {
+    const base = `repos/${USER}/${r.name}`;
+    const e = { name: r.name, description: r.description || '', url: r.html_url, language: r.language, languages: {}, stars: r.stargazers_count, forks: r.forks_count, fork: r.fork, created: r.created_at, commits: [], pulls: [] };
+    e.languages = await api(`${base}/languages`).catch(() => ({}));
+    if (r.fork) return e;
+    const commits = [];
+    for (let page = 1; page <= 4; page++) { const batch = await api(`${base}/commits?per_page=100&page=${page}`); commits.push(...batch); if (batch.length < 100) break; }
+    e.commits = commits.filter(c => !(`${c.commit?.author?.name || ''}`.includes('[bot]') || `${c.author?.login || ''}`.endsWith('[bot]')))
+      .map(c => [c.commit.author.date, c.commit.message.split('\n')[0].slice(0, 120)]).sort((a, b) => a[0] < b[0] ? -1 : 1);
+    const pulls = await api(`${base}/pulls?state=all&per_page=100`);
+    e.pulls = pulls.map(p => [p.number, p.title.slice(0, 120), p.merged_at ? 'merged' : p.state, p.created_at, p.merged_at || p.closed_at]).sort((a, b) => a[3] < b[3] ? -1 : 1);
+    return e;
+  }));
+  repos.sort((a, b) => (a.fork - b.fork) || (a.created < b.created ? -1 : 1));
+  const data = { user: USER, generated: new Date().toISOString(), live: true, repos };
+  try { localStorage.setItem(key, JSON.stringify({ at: Date.now(), data })); } catch { /* storage blocked */ }
+  return data;
+}
+
+// ---------------------------------------------------------------- wiring
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+  renderer.setSize(w, h, false); composer.setSize(w, h); labels.setSize(w, h);
+  stars.material.uniforms.uPR.value = BOND_U.uPR.value = renderer.getPixelRatio();
+  film.uniforms.uRes.value.set(w, h).multiplyScalar(renderer.getPixelRatio());
+}
+addEventListener('resize', resize);
+$('#replay').onclick = () => replay.on ? stopReplay() : startReplay();
+$('#about').onclick = () => $('#card').classList.contains('on') && $('#card h2')?.textContent === 'Two stars, one system' ? $('#card').classList.remove('on') : showAbout();
+$('#home').onclick = () => { endTour(false); focusOn(null); stopReplay(); homeView(false); };
+$('#tourbtn').onclick = () => tour.on ? endTour(false) : startTour();
+$('#tc-prev').onclick = () => stepTour(-1);
+$('#tc-next').onclick = () => stepTour(1);
+controls.addEventListener('start', () => { if (tour.on) endTour(false); });   // grabbing the view hands it back to you
+$('#clean').onclick = () => { document.body.classList.toggle('clean'); $('#clean').textContent = document.body.classList.contains('clean') ? 'Show UI' : 'Hide UI'; };
+
+// ---------------------------------------------------------------- free roam + view options
+const roam = { on: false, keys: new Set(), speed: 26 };
+const roamF = new THREE.Vector3(), roamR = new THREE.Vector3(), roamM = new THREE.Vector3();
+const opt = { dust: true };
+function setRoam(on) {
+  roam.on = on; roam.keys.clear();
+  document.body.classList.toggle('roaming', on);
+  $('#roamhint').classList.toggle('on', on);
+  if (on) { if (tour.on) endTour(false); if (replay.on) stopReplay(); focusOn(null); controls.autoRotate = false; controls.enablePan = true; }
+  else { idleAt = clockT; }
+}
+$('#roam').onclick = () => setRoam(!roam.on);
+const ROAMKEYS = new Set(['w', 'a', 's', 'd', 'q', 'e', 'shift']);
+addEventListener('keydown', e => {
+  if (!roam.on || (e.target.closest && e.target.closest('input, textarea'))) return;
+  const k = e.key.toLowerCase(); if (ROAMKEYS.has(k)) { roam.keys.add(k); e.preventDefault(); }
+});
+addEventListener('keyup', e => { roam.keys.delete(e.key.toLowerCase()); });
+addEventListener('blur', () => roam.keys.clear());
+
+$('#opts').onclick = () => $('#optpanel').classList.toggle('on');
+const bindChk = (id, fn) => { const el = $(id); el.onchange = () => fn(el.checked); };
+bindChk('#o-comets', v => comets.visible = v);
+bindChk('#o-dust', v => { opt.dust = v; innerDisk.visible = v; if (SYS?.dust) SYS.dust.visible = v; });
+bindChk('#o-flare', v => PAIR.forEach(p => { if (p.flare) p.flare.visible = v; }));
+bindChk('#o-bloom', v => bloom.enabled = v);
+bindChk('#o-grain', v => film.uniforms.uGrain.value = v ? 0.03 : 0);
+bindChk('#o-grade', v => film.uniforms.uGrade.value = v ? 1 : 0);
+$('#o-speed').oninput = e => { timeScale = +e.target.value; };
+$('#o-glow').oninput = e => { bloom.strength = +e.target.value; };
+$('#save').onclick = () => {
+  composer.render();
+  renderer.domElement.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'windingsky-github-orrery.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); });
+};
+addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('input, textarea')) return;
+  if (roam.on) { if (e.key === 'f' || e.key === 'F') $('#roam').click(); if (e.key === 'Escape') $('#roam').click(); return; }
+  if (e.code === 'Space') { e.preventDefault(); if (tour.on) stepTour(1); else $('#replay').click(); }
+  if (e.key === 't' || e.key === 'T') $('#tourbtn').click();
+  if (tour.on && e.key === 'ArrowRight') stepTour(1);
+  if (tour.on && e.key === 'ArrowLeft') stepTour(-1);
+  if (e.key === 'Escape') $('#home').click();
+  if (e.key === 'h' || e.key === 'H') $('#clean').click();
+  if (e.key === 's' || e.key === 'S') $('#save').click();
+  if (e.key === 'f' || e.key === 'F') $('#roam').click();
+  if (e.key === 'v' || e.key === 'V') $('#opts').click();
+  if (e.key === '?') $('#about').click();
+});
+
+if (!SNAPSHOT) {
+  $('#err').textContent = 'No baked data in this copy. Run scripts/github_orrery.py, or open it online so it can ask GitHub directly.';
+}
+if (SNAPSHOT) use(SNAPSHOT, false);
+let toured = false;
+try { toured = !!localStorage.getItem('gh-orrery:toured'); } catch { /* storage blocked */ }
+if (SNAPSHOT && TOUR) { if (MANUAL) startTour(); else setTimeout(startTour, 600); }   // ?tour: straight in (also for recording)
+else if (!STILL && SNAPSHOT && !MANUAL && !toured && !Q.has('notour')) setTimeout(startTour, 1400);   // first visit: the guided tour
+else if (!STILL && SNAPSHOT) setTimeout(startReplay, 900);           // after that: the replay
+if (!OFFLINE) {
+  fetchLive().then(live => {
+    if (!SNAPSHOT || size(live) >= size(SNAPSHOT)) {
+      if (tour.on) pendingLive = live;                               // never pull the system out from under the tour
+      else { const keep = replay.on ? replay.p : null; use(live, true); if (keep !== null) replay.on = true; }
+    }
+    else setBadge(`SNAPSHOT · ${fmt(Date.parse(SNAPSHOT.generated))}`, false);
+  }).catch(err => { console.info('GitHub API unavailable, showing the snapshot:', err.message); if (!SNAPSHOT) $('#err').textContent = 'GitHub did not answer and this copy has no snapshot.'; });
+}
+window.__ready = !!SNAPSHOT;
+let timeScale = 1;
+window.__render = t => frame(t);
+window.__focus = i => focusOn(i);
+window.__camPos = () => camera.position.toArray();
+window.__replayAt = p => { replay.on = false; replay.p = p; };
+window.__tour = () => startTour();
+let simClock = 0, lastReal = performance.now() / 1000;
+if (!MANUAL) renderer.setAnimationLoop(() => {
+  const now = performance.now() / 1000; simClock += Math.min(0.1, now - lastReal) * timeScale; lastReal = now;
+  frame(simClock);
+});
+</script>
+</body>
+</html>

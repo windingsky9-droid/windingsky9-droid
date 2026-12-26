@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>WindingSky · twelve lights, twelve doors</title>
+<link rel="manifest" href="app/arcade.json">
+<link rel="apple-touch-icon" href="app/arcade-180.png">
+<meta name="apple-mobile-web-app-title" content="WindingSky">
+<script defer src="app/install.js" data-name="WindingSky" data-top="88"></script>
+<meta name="description" content="A stained glass zodiac window you can play. Every light is a door to a game, a 3D world or a tool by WindingSky, and the real Sun and Moon stand where they are right now.">
+<meta name="theme-color" content="#120819">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23120819'/%3E%3Cpath d='M16 5c4 4 4 6 0 9-4-3-4-5 0-9zm11 11c-4 4-6 4-9 0 3-4 5-4 9 0zM16 27c-4-4-4-6 0-9 4 3 4 5 0 9zM5 16c4-4 6-4 9 0-3 4-5 4-9 0z' fill='%23ff4f95'/%3E%3Ccircle cx='16' cy='16' r='2.6' fill='%23ffd9a0'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="hub/hub.css">
+</head>
+<body>
+<picture><source media="(max-aspect-ratio: 23/20)" srcset="hub/wall-phone.webp"><img class="poster" src="hub/wall.webp" alt="" aria-hidden="true" crossorigin></picture>
+<canvas id="light" aria-hidden="true"></canvas>
+<canvas id="petals" aria-hidden="true"></canvas>
+
+<header>
+  <h1>WindingSky</h1>
+  <p class="lead">Twelve lights, twelve doors. <br>Press the rose to play.</p>
+</header>
+<p id="now" class="now"></p>
+
+<nav id="window" aria-label="The window: every light opens something"></nav>
+<a id="plaque" class="plaque" href="war-table.html"><i></i><span><b></b><small></small></span><em>Open</em></a>
+<button id="sound" type="button" aria-pressed="false">Sound off</button>
+
+<main>
+  <h2>Every door, by name</h2>
+  <ul id="doors"></ul>
+  <footer>
+    <p>The window is path-traced in Blender from <a href="https://github.com/windingsky9-droid/windingsky9-droid/blob/main/scripts/gothic_scene.py">one Python script</a>; the light in the air and on the floor is worked out live in your browser. The Sun and the Moon on the rim stand at their real places in the zodiac at this moment.</p>
+    <p><a href="https://github.com/windingsky9-droid">Back to my GitHub</a> · Lettering: Pirata One (SIL Open Font License)</p>
+  </footer>
+</main>
+<script type="module" src="hub/hub.js"></script>
+</body>
+</html>

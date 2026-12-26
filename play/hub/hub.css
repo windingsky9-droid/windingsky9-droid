@@ -1,0 +1,82 @@
+@font-face { font-family: Pirata; src: url(pirata.woff2) format("woff2"); font-display: swap }
+:root { --u: 72px; --cy: 450px; --cream: #fff0e8; --blush: #ffc4da; --pink: #ff4f95; --gold: #f4c98c; --night: #120819; color-scheme: dark }
+* { box-sizing: border-box }
+html { background: var(--night); scroll-behavior: smooth; overflow-x: clip }
+body { margin: 0; color: var(--cream); font: 16px/1.55 ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif; overflow-x: hidden; -webkit-font-smoothing: antialiased }
+a { color: var(--blush) }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -2; pointer-events: none }
+#petals { z-index: -1 }
+#light { visibility: hidden }
+.gl #light { visibility: visible }
+.poster { position: absolute; z-index: -3; left: 0; right: 0; margin: 0 auto; top: 0; width: min(100%, calc(26 * var(--u))); height: calc(12.4 * var(--u)); object-fit: cover }
+.gl .poster { visibility: hidden }
+
+header { position: absolute; left: 20px; top: 20px; pointer-events: none }
+h1, h2, b, .card strong { font-family: Pirata, "Old English Text MT", serif; font-weight: 400; letter-spacing: .01em }
+h1 { margin: 0; font-size: clamp(44px, 4.6vw, 72px); line-height: 1; color: #fff; text-shadow: 0 0 2px #ff86b8, 0 0 14px #ff4f95cc, 0 2px 0 #7a1440 }
+h1 { position: absolute; clip-path: inset(50%); white-space: nowrap }
+.lead, .now { margin: 0; padding: 8px 14px; border-radius: 8px; background: #1b0b22c4; font-size: 15px; line-height: 1.5 }
+.now { position: absolute; right: 20px; top: 20px; text-align: right }
+.now i { font-style: normal; color: var(--gold) }
+
+/* the window: links sit on the lights, placed in the units of the Blender scene */
+#window > * { position: absolute; left: calc(50% + var(--x) * var(--u)); top: calc(var(--cy) - var(--z) * var(--u)); transform: translate(-50%, -50%); border-radius: 50% }
+#window a { width: calc(1.44 * var(--u)); height: calc(1.44 * var(--u)); outline: 0; -webkit-tap-highlight-color: transparent }
+#window a::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid #fff5; opacity: 0; transition: opacity .18s, inset .25s }
+#window a:is(:hover, .on)::after { opacity: 1; inset: calc(-.10 * var(--u)); border-color: #ffe6f0; box-shadow: 0 0 calc(.35 * var(--u)) #ff9cc8aa }
+#window a:focus-visible::after { opacity: 1; inset: calc(-.12 * var(--u)); border: 3px solid #fff }
+#window .rose { width: calc(2.9 * var(--u)); height: calc(2.9 * var(--u)); display: grid; place-content: center; text-align: center; text-decoration: none; color: #fff }
+#window .rose span { font: 400 clamp(21px, calc(.62 * var(--u)), 52px)/1 Pirata, serif; text-shadow: 0 0 3px #4a0220, 0 2px 0 #4a0220, 0 0 16px #ff2f7d, 0 0 30px #ff2f7d }
+#window .rose small { font-size: clamp(11px, calc(.2 * var(--u)), 15px); font-weight: 600; text-shadow: 0 1px 3px #3a0018, 0 0 8px #3a0018 }
+.body { width: calc(.62 * var(--u)); height: calc(.62 * var(--u)); display: grid; place-items: center; pointer-events: auto }
+.body svg { width: 100%; height: 100%; filter: drop-shadow(0 0 6px #ffcf8acc) }
+
+#window .cat { width: calc(1.5 * var(--u)); height: calc(2.3 * var(--u)); border: 0; border-radius: 40%; padding: 0; background: none; cursor: pointer }
+.plaque { position: absolute; left: 50%; top: min(calc(100svh - 20px), calc(var(--cy) + 6.2 * var(--u) + 150px)); transform: translate(-50%, -100%); width: min(600px, calc(100vw - 32px)); min-height: 84px; display: grid; grid-template-columns: 54px 1fr auto; gap: 16px; align-items: center; padding: 14px 18px; text-decoration: none; color: var(--cream); background: #1b0b22ea; border: 1px solid #f4c98c99; border-radius: 6px; box-shadow: inset 0 0 0 3px #1b0b22, inset 0 0 0 4px #f4c98c55, 0 10px 40px #0a0410cc }
+.plaque b { display: block; font-size: 27px; line-height: 1.1; color: #fff }
+.plaque small { display: block; font-size: 15px; line-height: 1.4; color: #f3dbe6 }
+.plaque em { font-style: normal; font-weight: 650; padding: 8px 16px; border-radius: 99px; color: #2a0618; background: linear-gradient(#ffd0e2, #ff86b8) }
+.plaque:hover em { background: linear-gradient(#fff, #ffb0d0) }
+.plaque:focus-visible, .card:focus-visible, button:focus-visible { outline: 3px solid #fff; outline-offset: 3px }
+.sign { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 40% 35%, var(--c), color-mix(in srgb, var(--c), #12041a 52%)); box-shadow: inset 0 0 0 2px #1c0d22, inset 0 0 0 4px #fbe9c8, 0 0 14px color-mix(in srgb, var(--c), transparent 45%) }
+.sign svg { width: 58%; height: 58%; fill: none; stroke: #fff6dc; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round }
+#sound { position: fixed; right: 20px; bottom: 20px; z-index: 3; font: 600 14px/1 inherit; font-family: inherit; color: var(--cream); background: #1b0b22e6; border: 1px solid #f4c98c80; border-radius: 99px; padding: 11px 16px; cursor: pointer }
+#sound[aria-pressed=true] { color: #2a0618; background: #ffb0d0 }
+
+main { position: absolute; top: calc(var(--cy) + 6.2 * var(--u) + max(230px, 6.4 * var(--u))); left: 0; right: 0; padding: 0 max(20px, 4vw) 48px; max-width: 1480px; margin: 0 auto }
+h2 { margin: 0 0 22px; font-size: 42px; line-height: 1.1; color: #fff; text-align: center; text-shadow: 0 0 14px #ff4f95aa, 0 2px 0 #4a0220 }
+#doors { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 262px), 1fr)); gap: 26px 22px }
+.card { display: block; height: 100%; text-decoration: none; color: var(--cream); background: linear-gradient(#1d0c25d9, #150a1df2 60%); border: 1px solid #ffc4da38; border-radius: 8px; padding: 14px 14px 18px; transition: transform .2s, border-color .2s, box-shadow .2s }
+.card:is(:hover, :focus-visible) { transform: translateY(-4px); border-color: #ffc4daaa; box-shadow: 0 10px 34px #ff4f9540 }
+.card img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 11; object-fit: cover; -webkit-mask: var(--arch) center / 100% 100%; mask: var(--arch) center / 100% 100% }
+:root { --arch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 70' preserveAspectRatio='none'%3E%3Cpath d='M0 70V34C2 17 22 7 50 0C78 7 98 17 100 34V70Z'/%3E%3C/svg%3E") }
+.card div { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: center; margin: 14px 0 6px }
+.card .sign { width: 44px; height: 44px }
+.card strong { font-size: 27px; line-height: 1.05; color: #fff }
+.card p { margin: 0; font-size: 15px; color: #f1dce6 }
+footer { margin-top: 48px; font-size: 14.5px; color: #e8d2de; text-align: center; max-width: 72ch; margin-inline: auto }
+footer p { margin: 0 0 10px }
+
+@media (max-aspect-ratio: 23/20) {
+  .poster { width: 100%; height: calc(17.6 * var(--u)) }
+  header { left: 0; right: 0; top: calc(var(--cy) + 6.45 * var(--u)); text-align: center }
+  .lead { background: none; padding: 0; font-size: min(14.5px, 3.75vw); white-space: nowrap }
+  #sound { position: absolute; top: calc(3.0 * var(--u)); left: 8px; right: auto; bottom: auto; font-size: 13px; padding: 9px 12px }
+  #window .cat { display: none }
+  .lead br { display: none }
+  .now { position: absolute; left: 16px; right: 16px; top: calc(var(--cy) + 6.45 * var(--u) + 24px); text-align: center; font-size: 13.5px }
+  .now { padding: 6px 12px; background: #1b0b22d9 } .now br { display: none }
+  .plaque { top: calc(var(--cy) + 6.45 * var(--u) + 80px); transform: translateX(-50%); padding: 12px 14px; gap: 12px }
+  .plaque b { font-size: 24px }
+  main { top: calc(var(--cy) + 6.45 * var(--u) + 236px); padding-inline: 16px }
+  #doors { gap: 12px }
+  .card { display: grid; grid-template: auto 1fr / 118px 1fr; column-gap: 14px; padding: 10px 12px 12px 10px }
+  .card img { grid-row: 1 / 3; aspect-ratio: 1; align-self: center }
+  .card div { margin: 4px 0; grid-template-columns: 1fr }
+  .card .sign { display: none }
+  .card strong { font-size: 24px }
+  .card p { font-size: 14.5px; line-height: 1.4 }
+  h2 { font-size: 34px }
+  #window .rose small { display: none }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } .card, #window a::after { transition: none } }

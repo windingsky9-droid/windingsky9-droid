@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Winding Sky</title>
+<meta name="claude:search" content="A small living planet grown from the words you type, with a river winding through its sky. Fly a paper crane through twelve zodiac gates, past whales and villages, under tonight's real stars, Moon and planets. Plain WebGL2 and JavaScript in one file, no libraries.">
+<meta name="description" content="A small living planet grown from the words you type, with a river winding through its sky.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#04060b">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kaisei+Decol:wght@700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+:root { color-scheme: dark; --paper: #f6f9fc; --ink: #0f2436; --soft: #4a6075; --seal: #cf3a24; --line: #c9d6e2; --lamp: #ffc861; --face: 'Zen Kaku Gothic New', 'Hiragino Sans', 'Segoe UI', system-ui, sans-serif; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; overflow: hidden; background: #04060b; color: #fff; font: 500 16px/1.5 var(--face); -webkit-text-size-adjust: 100%; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--lamp); outline-offset: 3px; }
+#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; opacity: 0; transition: opacity 1.4s; outline: none; }
+.ready #view { opacity: 1; }
+#view:focus-visible { outline: 3px solid var(--lamp); outline-offset: -3px; }
+
+/* the first screen: words beside the planet */
+#poster { position: fixed; left: max(5.5vw, env(safe-area-inset-left)); top: 50%; translate: 0 -50%; width: min(25rem, 38vw); transition: opacity .5s, translate .7s cubic-bezier(.3, 0, .2, 1); text-shadow: 0 1px 14px rgb(4 6 11 / .8); }
+.flying #poster { opacity: 0; translate: -3rem -50%; pointer-events: none; }
+h1 { font: 700 clamp(2.5rem, 4.6vw, 3.25rem)/1.06 'Kaisei Decol', 'Hiragino Mincho ProN', Georgia, serif; letter-spacing: -.01em; }
+#poster > p { margin: .8rem 0 1.5rem; font-size: 1.0625rem; color: #dbe6f0; max-width: 23rem; }
+label { display: block; font-weight: 700; margin-bottom: .4rem; }
+#name > div { display: flex; background: var(--paper); border-radius: .5rem; padding: .25rem; }
+#words { flex: 1; min-width: 0; height: 2.75rem; padding: 0 .75rem; background: none; border: 0; color: var(--ink); font-weight: 500; }
+#words::placeholder { color: #61778b; }
+#name button { min-height: 2.75rem; padding: 0 1rem; border: 0; border-radius: .35rem; background: var(--ink); color: #fff; font-weight: 700; }
+#name button:hover { background: #1d4262; }
+#ideas { list-style: none; padding: 0; margin: .7rem 0 0; display: flex; flex-wrap: wrap; gap: 0 1.1rem; }
+#ideas button { min-height: 2.75rem; padding: 0; background: none; border: 0; color: #cfe0ee; text-decoration: underline; text-decoration-color: rgb(207 224 238 / .4); text-underline-offset: .3em; text-shadow: inherit; }
+#ideas button:hover { color: #fff; text-decoration-color: #fff; }
+.go { display: flex; align-items: center; gap: 1.25rem; margin-top: 1.4rem; }
+#fly { min-height: 3.25rem; padding: 0 2.1rem; border: 0; border-radius: .5rem; background: var(--seal); color: #fff; font-size: 1.1875rem; font-weight: 700; transition: background .2s; }
+#fly:hover { background: #e24b33; }
+#sound { min-height: 2.75rem; background: none; border: 0; padding: 0; color: #cfe0ee; text-shadow: inherit; }
+#steer { margin-top: .9rem; font-size: .9375rem; color: #aebfce; }
+#poster .busy { display: none; }
+#poster .load { display: none; }
+body:not(.ready) #poster form, body:not(.ready) #ideas, body:not(.ready) .go, body:not(.ready) #steer { display: none; }
+body:not(.ready) .load { display: block !important; }
+.growing.ready .load { display: block !important; position: absolute; top: 100%; left: 0; right: 0; margin-top: 1rem; }
+.track { height: 3px; border-radius: 3px; background: rgb(255 255 255 / .2); overflow: hidden; }
+#bar { height: 100%; background: #fff; transform: scaleX(0); transform-origin: 0 50%; }
+#stage { margin-top: .5rem; font-size: .9375rem; color: #cfe0ee; }
+
+/* in the air */
+#hud { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity .8s; }
+.flying #hud { opacity: 1; transition-delay: 1.4s; }
+#hud button { pointer-events: auto; }
+#here { position: absolute; left: max(1.5rem, env(safe-area-inset-left)); bottom: max(1.25rem, env(safe-area-inset-bottom)); max-width: 17rem; text-shadow: 0 1px 10px rgb(4 12 22 / .75); }
+#worldNow { font: 700 1.375rem/1.2 'Kaisei Decol', 'Hiragino Mincho ProN', Georgia, serif; }
+#heard { font-size: .9375rem; color: #e6eef5; }
+#signs { list-style: none; padding: 0; position: absolute; left: 50%; bottom: max(1.35rem, env(safe-area-inset-bottom)); translate: -50% 0; display: flex; gap: .85rem; }
+#signs li { width: 1.25rem; height: 1.25rem; opacity: .55; transition: opacity .6s; }
+#signs svg { width: 100%; height: 100%; overflow: visible; fill: #fff; filter: drop-shadow(0 1px 3px rgb(4 12 22 / .7)); transition: fill .6s; display: block; }
+#signs .lit { opacity: 1; }
+#signs .lit svg { fill: var(--lamp); }
+#tools { position: absolute; right: max(1.25rem, env(safe-area-inset-right)); top: max(1.1rem, env(safe-area-inset-top)); display: flex; gap: .5rem; }
+#tools button { min-height: 2.75rem; padding: 0 1rem; border: 0; border-radius: .5rem; background: rgb(10 28 44 / .58); color: #fff; font-weight: 700; font-size: .9375rem; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+#tools button:hover { background: rgb(10 28 44 / .82); }
+#gate { position: absolute; left: 50%; top: 15%; translate: -50% 0; text-align: center; opacity: 0; transition: opacity .7s; text-shadow: 0 2px 22px rgb(4 12 22 / .8); width: min(90vw, 30rem); }
+#gate.on { opacity: 1; }
+#gateName { font: 700 clamp(2.25rem, 6vw, 3.25rem)/1.1 'Kaisei Decol', 'Hiragino Mincho ProN', Georgia, serif; }
+#gateNote { font-size: 1.0625rem; }
+
+/* field notes: a sheet of paper */
+#notes { position: fixed; right: max(1.25rem, env(safe-area-inset-right)); top: 4.75rem; width: min(21.5rem, calc(100vw - 2rem)); max-height: calc(100% - 6rem); overflow: auto; background: var(--paper); color: var(--ink); border-radius: .75rem; padding: 1.1rem 1.25rem 1.25rem; opacity: 0; translate: 0 -.5rem; visibility: hidden; transition: opacity .25s, translate .25s, visibility 0s .25s; }
+#notes.open { opacity: 1; translate: 0 0; visibility: visible; transition-delay: 0s; }
+#notes header { display: flex; align-items: center; justify-content: space-between; }
+#notes h2 { font: 700 1.375rem/1.2 'Kaisei Decol', 'Hiragino Mincho ProN', Georgia, serif; }
+#notes h3 { font-size: 1rem; font-weight: 700; margin: 1.05rem 0 .25rem; }
+#closeNotes { min-width: 2.75rem; min-height: 2.75rem; margin-right: -.6rem; border: 0; background: none; color: var(--ink); font-weight: 700; }
+#notes dl { display: grid; grid-template-columns: auto 1fr; }
+#notes dt, #notes dd { padding: .3rem 0; border-top: 1px solid var(--line); font-size: .9375rem; }
+#notes dt { color: var(--soft); padding-right: 1rem; }
+#notes dd { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+#hourRow { display: flex; align-items: center; gap: .8rem; margin-top: .35rem; }
+#hour { flex: 1; min-width: 0; height: 2.75rem; accent-color: var(--seal); }
+#hourText { font-weight: 700; font-variant-numeric: tabular-nums; }
+#credit { margin-top: .9rem; font-size: .875rem; color: var(--soft); }
+
+#sorry { display: none; position: fixed; inset: auto 1.5rem 1.5rem; padding: 1rem 1.25rem; border-radius: .75rem; background: var(--paper); color: var(--ink); max-width: 30rem; }
+.none #sorry, .lost #sorry { display: block; }
+.none .load { visibility: hidden; }
+
+@media (max-width: 860px), (max-aspect-ratio: 21/20) {
+  #poster { left: 1.25rem; right: 1.25rem; width: auto; max-width: 30rem; margin: 0 auto; top: auto; bottom: max(1.25rem, env(safe-area-inset-bottom)); translate: 0 0; }
+  .flying #poster { translate: 0 2rem; }
+  #poster > p { margin: .4rem 0 .9rem; font-size: 1rem; }
+  .go { margin-top: .5rem; } #steer { margin-top: .5rem; }
+  #ideas { margin-top: .3rem; }
+  .growing.ready .load { top: auto; bottom: 100%; margin: 0 0 1rem; }
+  #signs { bottom: max(1.1rem, env(safe-area-inset-bottom)); gap: clamp(.35rem, 1.9vw, .85rem); }
+  #signs li { width: 1.125rem; height: 1.125rem; }
+  #here { bottom: calc(max(1.1rem, env(safe-area-inset-bottom)) + 2.1rem); left: 1.25rem; }
+  #tools { left: 1rem; right: 1rem; justify-content: flex-end; }
+  #tools button { padding: 0 .8rem; }
+}
+@media (max-height: 560px) and (min-aspect-ratio: 21/20) { #ideas, #steer { display: none; } #poster > p { margin: .4rem 0 .8rem; } .go { margin-top: .8rem; } h1 { font-size: 2.25rem; } }
+@media (prefers-reduced-motion: reduce) { * { transition-duration: .01s !important; } }
+</style>
+</head>
+<body class="growing">
+<canvas id="view" tabindex="0" role="img" aria-label="A small planet with seas, forests and villages, wrapped by a river that flows through its sky"></canvas>
+<main id="poster">
+  <h1>Winding Sky</h1>
+  <p>A small planet grown from words, with a river running through its sky.</p>
+  <div class="load"><div class="track"><div id="bar"></div></div><div id="stage" role="status">Folding the paper</div></div>
+  <form id="name"><label for="words">Name a world</label><div><input id="words" maxlength="60" autocomplete="off" spellcheck="false" placeholder="autumn islands with whales"><button>Grow it</button></div></form>
+  <ul id="ideas" aria-label="Names to try"><li><button type="button">quiet snow</button></li><li><button type="button">blossom islands</button></li><li><button type="button">red canyon at dusk</button></li><li><button type="button">jungle storm</button></li></ul>
+  <div class="go"><button id="fly" type="button">Fly</button><button id="sound" type="button" aria-pressed="true"><span>Sound on</span></button></div>
+  <p id="steer">Drag or use the arrow keys to steer. Let go and the river carries you.</p>
+</main>
+<div id="hud" inert>
+  <div id="gate" role="status"><div id="gateName"></div><div id="gateNote"></div></div>
+  <div id="here"><div id="worldNow"></div><div id="heard"></div></div>
+  <ul id="signs" aria-label="The twelve gates"></ul>
+  <div id="tools"><button id="sound2" type="button" aria-pressed="true"><span>Sound on</span></button><button id="notesBtn" type="button" aria-expanded="false" aria-controls="notes">Field notes</button><button id="leave" type="button">Out to space</button></div>
+</div>
+<aside id="notes" inert aria-label="Field notes">
+  <header><h2 id="world">Winding Sky</h2><button id="closeNotes" type="button">Close</button></header>
+  <h3><label for="hour">Hour where you are</label></h3>
+  <div id="hourRow"><input id="hour" type="range" min="0" max="23.99" step="0.05"><span id="hourText">08:00</span></div>
+  <h3>This world, measured</h3>
+  <dl><dt>Land</dt><dd id="nLand"></dd><dt>Highest peak</dt><dd id="nHigh"></dd><dt>Length of the river</dt><dd id="nRiver"></dd><dt>Trees</dt><dd id="nTrees"></dd><dt>Houses</dt><dd id="nHouses"></dd><dt>Whales</dt><dd id="nWhales"></dd></dl>
+  <h3>The real sky, right now</h3>
+  <dl><dt>Sun</dt><dd id="nSun"></dd><dt>Moon</dt><dd id="nMoon"></dd><dt>Planets</dt><dd id="nPlanets"></dd><dt>Stars</dt><dd id="nStars"></dd></dl>
+  <h3>Drawing it</h3>
+  <dl><dt>Frames</dt><dd id="nFps"></dd><dt>JavaScript per frame</dt><dd id="nCpu"></dd><dt>Graphics card per frame</dt><dd id="nGpu"></dd><dt>Draw calls</dt><dd id="nCalls"></dd><dt>Triangles</dt><dd id="nTris"></dd><dt>Pixels</dt><dd id="nSize"></dd></dl>
+  <p id="credit">Stars and constellation figures from d3-celestial by Olaf Frohn (BSD licence).</p>
+</aside>
+<div id="sorry" role="alert">This world needs WebGL2 and a graphics card that is awake. Try a current version of Chrome, Edge, Firefox or Safari, or reload the page.</div>
+<script>
+'use strict';
+/* Winding Sky. One file, no libraries: WebGL2 and plain JavaScript.
+   Star catalogue and constellation figures: d3-celestial, (c) 2015 Olaf Frohn, BSD-3-Clause. */
+/*DATA*/
+/*SCRIPT*/
+start();
+</script>
+</body>
+</html>

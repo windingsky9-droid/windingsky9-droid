@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Market Observatory turns factor research into a clear, decision-ready market snapshot.">
+  <title>Market Observatory — Research the setup, not the hype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="Market Observatory home">
+      <span class="brand-mark">MO</span><span>Market Observatory</span>
+    </a>
+    <nav><a href="#research">Research</a><a href="#built">Under the glass</a><a href="#method">Method</a></nav>
+    <a class="ghost-btn" href="../index.html">All twelve doors</a>
+  </header>
+
+  <main id="top">
+    <section class="hero shell">
+      <div class="hero-layout">
+        <div class="hero-copy-block">
+          <div class="eyebrow"><span class="live-dot"></span> Market intelligence without the noise</div>
+          <h1>Research the <em>setup</em>,<br>not the hype.</h1>
+          <p class="hero-copy">A clean factor snapshot for traders, creators, and curious investors. Search a ticker, inspect the regime, and see comparable profiles in seconds.</p>
+          <form id="research-form" class="ticker-form" autocomplete="off">
+            <label class="sr-only" for="ticker-input">Ticker symbol</label>
+            <div class="search-wrap">
+              <span class="search-icon">⌕</span>
+              <input id="ticker-input" name="ticker" value="SPY" maxlength="10" placeholder="Enter ticker — SPY, AAPL, NVDA" aria-describedby="form-status">
+              <button class="primary-btn" type="submit"><span>Run research</span><span>↗</span></button>
+            </div>
+            <div id="form-status" class="form-status">A demo with made-up numbers: no live market data.</div>
+          </form>
+          <div class="proof-row"><span>Demo numbers</span><span>•</span><span>Nothing you type leaves this page</span></div>
+        </div>
+        <div class="hero-visual panel" aria-label="Animated orbital signal map">
+          <div class="visual-topline"><span class="kicker">Orbital signal map</span><span id="scene-state">DEMO TELEMETRY</span></div>
+          <div class="scene-wrap">
+            <canvas id="signal-canvas" role="img" aria-label="Animated three-dimensional orbital signal map"></canvas>
+            <div class="scene-core"><strong id="scene-ticker">SPY</strong><span id="scene-posture">AWAITING SNAPSHOT</span></div>
+            <div class="scene-callout scene-callout-a"><span>COMPOSITE</span><strong id="scene-score">—</strong></div>
+            <div class="scene-callout scene-callout-b"><span>MOMENTUM</span><strong id="scene-momentum">—</strong></div>
+            <div class="scene-callout scene-callout-c"><span>REGIME</span><strong id="scene-regime">BALANCED</strong></div>
+          </div>
+          <div class="visual-footer"><span><i class="signal-key key-lime"></i> constructive</span><span><i class="signal-key key-cyan"></i> factor flow</span><span><i class="signal-key key-violet"></i> context</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="research" class="shell research-shell">
+      <div class="section-heading">
+        <div><span class="kicker">Research snapshot</span><h2 id="result-title">SPY / Waiting for research</h2></div>
+        <span id="source-badge" class="source-badge">DEMO READY</span>
+      </div>
+      <div id="research-error" class="error-banner" hidden></div>
+      <div class="research-grid">
+        <article class="score-card panel">
+          <span class="panel-label">Composite profile</span>
+          <div class="score-line"><strong id="composite-score">—</strong><span>/100</span></div>
+          <div class="meter"><span id="score-meter"></span></div>
+          <h3 id="posture">Search a ticker</h3>
+          <p id="summary">Run a research snapshot to populate factor and market context.</p>
+          <small id="as-of">Source will appear here.</small>
+        </article>
+        <article class="panel metrics-card">
+          <div class="panel-top"><span class="panel-label">Factor lens</span><span class="micro">Point-in-time research</span></div>
+          <div class="metric-grid">
+            <div><span>Momentum</span><strong id="metric-momentum">—</strong></div>
+            <div><span>RSI (14)</span><strong id="metric-rsi">—</strong></div>
+            <div><span>Realized vol</span><strong id="metric-vol">—</strong></div>
+            <div><span>Beta vs SPY</span><strong id="metric-beta">—</strong></div>
+          </div>
+        </article>
+        <article class="panel context-card">
+          <span class="panel-label">Market context</span>
+          <h3 id="market-regime">Awaiting snapshot</h3>
+          <p id="market-note">Regime and volatility context will be summarized here.</p>
+          <div class="context-rule"></div>
+          <span class="panel-label">Comparable profiles</span>
+          <div id="comparables" class="chips"><span>—</span></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="built" class="shell offer-section">
+      <div class="offer-heading"><span class="kicker">Under the glass</span><h2>One ticker in, one clear picture out.</h2><p>Type any symbol above and watch every part of the page answer it at once.</p></div>
+      <div class="offer-grid">
+        <article class="offer-card"><div class="offer-icon">01</div><span class="panel-label">Canvas</span><h3>The signal map</h3><p>A small solar system drawn line by line on a canvas. The higher the score, the more lights circle it. It stands still for people who ask their device for less motion.</p></article>
+        <article class="offer-card offer-card-featured"><div class="offer-icon">02</div><span class="panel-label">Factor lens</span><h3>Four numbers, one mood</h3><p>A score out of 100, with momentum, RSI, volatility and beta beside it and one plain sentence about the mood.</p></article>
+        <article class="offer-card"><div class="offer-icon">03</div><span class="panel-label">Honest labels</span><h3>Demo means demo</h3><p>The numbers here are made from the letters of the ticker, always the same for the same symbol, and the page says so.</p></article>
+      </div>
+    </section>
+
+    <section id="method" class="shell method-section">
+      <div><span class="kicker">Designed for signal hygiene</span><h2>Less prediction theater.<br>More research discipline.</h2></div>
+      <div class="method-list">
+        <div><span>01</span><p><strong>See the source.</strong> Every snapshot is clearly labeled as deterministic demo data or live Factor Weave data.</p></div>
+        <div><span>02</span><p><strong>Keep secrets off the client.</strong> Provider credentials remain server-side instead of leaking into browser JavaScript.</p></div>
+        <div><span>03</span><p><strong>Say what is not known.</strong> A score is a summary of the past. It does not say where a price goes next.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="shell">
+    <div class="brand footer-brand"><span class="brand-mark">MO</span><span>Market Observatory</span></div>
+    <p><strong>Research tool, not investment advice.</strong> Market data and factor signals can be incomplete, delayed, or wrong. Nothing here guarantees performance or recommends a transaction.</p>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
