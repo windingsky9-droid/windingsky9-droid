@@ -1,6 +1,7 @@
 """The whole war-band standing as a shield wall, with the name in gold on an oak beam.
 
     python wall.py out.png width height samples [wide|tall] [light 0..1]
+    python wall.py out.exr width height samples wide left|right|moon      one lamp group on its own, for flicker.py
 
 The last number moves the firelight from left to right, which is how the looping version is made.
 Set $SAXON_FONT to a .woff2 or .ttf for the lettering and $SAXON_TEX to the folder paint.py wrote.
@@ -227,7 +228,7 @@ def lettering(text, height, mat, loc, track=.06):
 
 
 # ---------- the scene ----------
-def build(out, w, h, samples, plan="wide", fire=.2):
+def build(out, w, h, samples, plan="wide", fire=.2, part=""):
     sc = B.setup(str(Path(out).resolve()), w, h, samples, look="AgX - Medium High Contrast")
     B.sky(B.hexc("#05070c"), B.hexc("#101b30"), .5)
     tall = plan == "tall"
@@ -275,7 +276,7 @@ def build(out, w, h, samples, plan="wide", fire=.2):
     em.node_tree.links.new(g("Emission", (*B.hexc("#ff7a1a"), 1), 26.0).outputs[0], em.node_tree.nodes["Material Output"].inputs[0])
     c = 170
     pos = np.stack([rng.uniform(-7.5, 7.5, c), rng.uniform(-6, 6, c), rng.uniform(.2, 6.4, c) ** 1.0], 1)
-    B.scatter(B.ball_template(8), (pos, rng.uniform(.004, .016, c), np.tile(np.eye(3), (c, 1, 1))), em)
+    B.scatter(B.ball_template(8), (pos, rng.uniform(.004, .016, c), np.tile(np.eye(3), (c, 1, 1))), em, None, "Embers")
     # the name
     bw = 6.3 if tall else 9.9
     by = -1.62
@@ -287,9 +288,19 @@ def build(out, w, h, samples, plan="wide", fire=.2):
                 B.ball((sx * (bw / 2 - dx), by - .205, dz), .036, k.gilt, None, 18)
     lettering("SUSHIR SAXON", .47 if tall else .66, k.name, (0, by - .215, .37), .09 if tall else .13)
     # light: fire in front, moon behind, and one long strip for the blades to catch
-    fx = -7 + 14 * fire
-    B.area((fx, -6.0, 1.9), 1500, (1.0, .53, .22), 1.4, (fx * .15, 0, 1.7))
-    B.area((-fx * .8, -7.5, 1.0), 170, (1.0, .42, .16), 1.2, (0, 0, 1.4))
+    fx = -7 + 14 * {"left": .12, "right": .84}.get(part, fire)
+    if part != "moon":
+        B.area((fx, -6.0, 1.9), 1500, (1.0, .53, .22), 1.4, (fx * .15, 0, 1.7))
+        B.area((-fx * .8, -7.5, 1.0), 170, (1.0, .42, .16), 1.2, (0, 0, 1.4))
+    if part in ("left", "right"):                                   # nothing but this fire: no sky, no moon, no embers
+        B.sky((0, 0, 0), (0, 0, 0), 0)
+        for name in ("Backdrop", "Embers"):
+            bpy.data.objects[name].hide_render = True
+    elif part == "moon":
+        bpy.data.objects["Embers"].hide_render = True
+    if part in ("left", "right"):
+        B.camera((0, -17.9, 2.05), (0, 0, 2.22), 50, fstop=.55, focus=(0, -.3, 1.4), far=200)
+        return sc
     B.area((0, -8.5, 7.8), 430, (1.0, .92, .82), 6.5, (0, 0, 1.3), size_y=1.2)
     B.area((0, -5.0, 9.5), 520, (.72, .84, 1.0), 12, (0, 2, 4.6), size_y=.7)
     B.area((6.5, 7.0, 8.5), 3600, (.46, .68, 1.0), 2.4, (0, .6, 2.2))
@@ -303,5 +314,8 @@ def build(out, w, h, samples, plan="wide", fire=.2):
 
 if __name__ == "__main__":
     out, w, h, samples, *rest = sys.argv[1:]
-    build(out, int(w), int(h), int(samples), rest[0] if rest else "wide", float(rest[1]) if len(rest) > 1 else .2)
+    part = rest[1] if len(rest) > 1 and rest[1] in ("left", "right", "moon") else ""
+    sc = build(out, int(w), int(h), int(samples), rest[0] if rest else "wide", float(rest[1]) if len(rest) > 1 and not part else .2, part)
+    if part:
+        sc.render.image_settings.file_format, sc.render.image_settings.color_depth = "OPEN_EXR", "16"
     bpy.ops.render.render(write_still=True)
