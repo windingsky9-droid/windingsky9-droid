@@ -126,7 +126,7 @@ addEventListener('scroll', () => {
 }, { passive: true });
 
 /* ---------- the war table ---------- */
-const M = /*CAMERA*/[[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 0, 1]]/*END*/;
+const M = /*CAMERA*/[[1.194444, 0.323152, -0.38154, 21.800652], [0.0, -1.092504, -1.482272, 17.778601], [0.0, 0.646305, -0.763079, 43.601303]]/*END*/;
 const dot = (r, p) => r[0] * p[0] + r[1] * p[1] + r[2] * (p[2] || 0) + r[3];
 const W0 = dot(M[2], [0, 0, 0]);
 const put = p => { const w = dot(M[2], p); return [dot(M[0], p) / w * 1500, dot(M[1], p) / w * 1000, W0 / w]; };
