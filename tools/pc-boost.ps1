@@ -5,7 +5,13 @@
   Run it from PowerShell (it asks for admin rights by itself):
     powershell -ExecutionPolicy Bypass -File "$HOME\pc-boost.ps1"
 
+  Start here if you only want to look (changes nothing, no admin needed):
+    powershell -ExecutionPolicy Bypass -File "$HOME\pc-boost.ps1" -Report
+
   Options:
+    -Report             only look: space, disk health, memory, startup apps, what could
+                        be cleaned. Saves pc-report.txt on your Desktop. Changes nothing.
+    -Yes                do not ask before cleaning (without it you see the list first)
     -SkipCleanup        do not delete temp/cache files
     -SkipGameTune       do not touch the power plan, Game Mode or Game Bar recording
     -SkipQueueFix       do not touch DNS or firewall rules
@@ -18,12 +24,15 @@
     -Undo               put DNS, power plan, firewall rules, notifications and the
                         graphics card choice back the way they were
 
-  Safety: it makes a restore point first, never deletes your own files, only
-  moves Downloads when you add -Apply, and writes a log to your Desktop.
+  Safety: it makes a restore point first, never deletes your own files, shows
+  what it would clean and asks before deleting, leaves temp files from the last
+  two days alone, only moves Downloads when you add -Apply, and writes a log to
+  your Desktop.
 #>
 param(
   [switch]$SkipCleanup, [switch]$SkipGameTune, [switch]$SkipQueueFix, [switch]$SkipJoinFix, [switch]$ResetMods,
-  [switch]$EmptyRecycleBin, [switch]$OrganizeDownloads, [switch]$Apply, [switch]$Undo
+  [switch]$EmptyRecycleBin, [switch]$OrganizeDownloads, [switch]$Apply, [switch]$Undo,
+  [switch]$Report, [switch]$Yes
 )
 
 $ErrorActionPreference = 'SilentlyContinue'
@@ -38,6 +47,112 @@ $GpuSet     = Join-Path $StateDir 'gpu-prefs-set.csv'
 $PushKey    = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\PushNotifications'
 $GpuKey     = 'HKCU:\Software\Microsoft\DirectX\UserGpuPreferences'
 
+function Say($text)  { Write-Host "`n== $text" -ForegroundColor Cyan }
+function Ok($text)   { Write-Host "   [ok] $text" -ForegroundColor Green }
+function Info($text) { Write-Host "   $text" }
+function Warn($text) { Write-Host "   [!]  $text" -ForegroundColor Yellow }
+function Show-Table($rows) { $rows | Format-Table -AutoSize | Out-String -Width 118 | ForEach-Object { Write-Host ($_.Trim("`r", "`n")) } }
+
+function Get-FreeGB {
+  Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3' | ForEach-Object {
+    [pscustomobject]@{ Drive = $_.DeviceID; FreeGB = [math]::Round($_.FreeSpace / 1GB, 1); SizeGB = [math]::Round($_.Size / 1GB, 1) }
+  }
+}
+
+# --- what is safe to clean: only temp and crash files nobody touched for two days --------
+function Get-OldFiles($folder) {
+  if (-not $folder -or -not (Test-Path -LiteralPath $folder)) { return }
+  $cut = (Get-Date).AddDays(-2)
+  # Folder links are skipped, so this never reaches files outside the folder.
+  $todo = New-Object System.Collections.Stack
+  $todo.Push($folder)
+  while ($todo.Count) {
+    foreach ($i in Get-ChildItem -LiteralPath $todo.Pop() -Force) {
+      if ($i.Attributes -band [IO.FileAttributes]::ReparsePoint) { continue }
+      if ($i.PSIsContainer) { $todo.Push($i.FullName) }
+      elseif ($i.LastWriteTime -lt $cut -and $i.CreationTime -lt $cut -and $i.FullName -ne $PSCommandPath) { $i }
+    }
+  }
+}
+
+function Test-RestartPending {
+  (Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending') -or
+  (Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired')
+}
+
+function Get-CleanList {
+  $places = @(
+    @('Your temp files', $env:TEMP),
+    @('Windows temp files', "$env:WINDIR\Temp"),
+    @('App crash dumps', "$env:LOCALAPPDATA\CrashDumps"),
+    @('Old error reports', "$env:ProgramData\Microsoft\Windows\WER\ReportArchive"),
+    @('Error reports waiting to send', "$env:ProgramData\Microsoft\Windows\WER\ReportQueue")
+  )
+  # An update that is installing, or waiting for a restart, still needs its download.
+  if (-not (Test-RestartPending) -and -not (Get-Process TiWorker, wusa)) {
+    $places += , @('Windows Update leftovers', "$env:WINDIR\SoftwareDistribution\Download")
+  }
+  foreach ($p in $places) {
+    $files = @(Get-OldFiles $p[1])
+    if ($files.Count) {
+      [pscustomobject]@{ What = $p[0]; Files = $files.Count; MB = [math]::Round(($files | Measure-Object Length -Sum).Sum / 1MB, 1); Folder = $p[1]; Items = $files }
+    }
+  }
+}
+
+function Get-BigFolders($count) {
+  Get-ChildItem $env:USERPROFILE -Directory -Force |
+    Where-Object { $_.Name -ne 'AppData' -and -not ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) } |
+    ForEach-Object { [pscustomobject]@{ Folder = $_.Name; GB = [math]::Round(((Get-ChildItem $_.FullName -Recurse -Force -File | Measure-Object Length -Sum).Sum) / 1GB, 2) } } |
+    Sort-Object GB -Descending | Select-Object -First $count
+}
+
+# --- look only: -Report ---------------------------------------------------------
+if ($Report) {
+  $file = Join-Path ([Environment]::GetFolderPath('Desktop')) 'pc-report.txt'
+  Start-Transcript -Path $file -Force | Out-Null
+  $os = Get-CimInstance Win32_OperatingSystem
+  Say 'Your PC'
+  Info ('{0}, on for {1:N0} hours' -f $os.Caption, ((Get-Date) - $os.LastBootUpTime).TotalHours)
+  Info (@(Get-CimInstance Win32_Processor)[0].Name.Trim())
+  foreach ($g in Get-CimInstance Win32_VideoController) { Info ('{0}  (driver {1})' -f $g.Name, $g.DriverVersion) }
+  $total = $os.TotalVisibleMemorySize / 1MB; $free = $os.FreePhysicalMemory / 1MB
+  Info ('Memory: {0:N1} of {1:N1} GB in use' -f ($total - $free), $total)
+  if ($free / $total -lt 0.15) { Warn 'Memory is nearly full. Close the biggest programs below before you play.' }
+  if (Test-RestartPending) { Warn 'Windows is waiting for a restart to finish an update. Restart once: that alone often fixes slowness.' }
+  if (((Get-Date) - $os.LastBootUpTime).TotalDays -gt 7) { Warn 'Not restarted for over a week. A restart clears a lot.' }
+
+  Say 'Drives'
+  $drives = @(Get-FreeGB)
+  Show-Table $drives
+  foreach ($d in $drives) { if ($d.SizeGB -and $d.FreeGB / $d.SizeGB -lt 0.15) { Warn "$($d.Drive) is nearly full. Windows slows down with less than 15% free." } }
+  $disks = @(Get-PhysicalDisk | Select-Object FriendlyName, MediaType, HealthStatus)
+  if ($disks.Count) {
+    Show-Table $disks
+    if ($disks | Where-Object HealthStatus -ne 'Healthy') { Warn 'A disk is not healthy. Copy your important files somewhere else first.' } else { Ok 'Every disk says it is healthy' }
+  }
+
+  Say 'Programs using the most memory right now'
+  Show-Table (Get-Process | Group-Object ProcessName | ForEach-Object {
+      [pscustomobject]@{ Program = $_.Name; GB = [math]::Round(($_.Group | Measure-Object WorkingSet64 -Sum).Sum / 1GB, 2) } } |
+    Sort-Object GB -Descending | Select-Object -First 8)
+
+  Say 'Programs that start with Windows'
+  $start = @(Get-CimInstance Win32_StartupCommand | Select-Object -ExpandProperty Name -Unique | Sort-Object)
+  foreach ($n in $start) { Info $n }
+  if ($start.Count) { Info 'Turn off what you do not need: Ctrl+Shift+Esc > Startup apps > right-click > Disable.' }
+
+  Say 'What the clean-up could free (nothing was deleted)'
+  $list = @(Get-CleanList)
+  if ($list.Count) { Show-Table ($list | Select-Object What, Files, MB) } else { Ok 'Temp folders are already clean' }
+
+  Say 'Biggest folders in your user profile'
+  Show-Table (Get-BigFolders 10)
+  Stop-Transcript | Out-Null
+  Write-Host "`nNothing was changed. The report is on your Desktop: $file" -ForegroundColor Green
+  return
+}
+
 # --- run as admin -----------------------------------------------------------
 $me = [Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
 if (-not $me.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
@@ -48,21 +163,11 @@ if (-not $me.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
   exit
 }
 
-function Say($text)  { Write-Host "`n== $text" -ForegroundColor Cyan }
-function Ok($text)   { Write-Host "   [ok] $text" -ForegroundColor Green }
-function Info($text) { Write-Host "   $text" }
-
 function Set-Dword($path, $name, $value) {
   # Only create the key when it is missing: New-Item -Force on an existing key would wipe it.
   if (-not (Test-Path $path)) { New-Item $path -Force | Out-Null }
   Set-ItemProperty -Path $path -Name $name -Value $value -Type DWord
   return $?
-}
-
-function Get-FreeGB {
-  Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3' | ForEach-Object {
-    [pscustomobject]@{ Drive = $_.DeviceID; FreeGB = [math]::Round($_.FreeSpace / 1GB, 1); SizeGB = [math]::Round($_.Size / 1GB, 1) }
-  }
 }
 
 function Get-ReforgerFolder {
@@ -161,37 +266,41 @@ else { Info 'Skipped: System Restore is off, or Windows already made one in the 
 
 # --- 1. cleanup ---------------------------------------------------------------
 if (-not $SkipCleanup) {
-  Say 'Cleaning temp and cache files (files in use are skipped)'
-  $targets = @(
-    $env:TEMP,
-    "$env:WINDIR\Temp",
-    "$env:LOCALAPPDATA\CrashDumps",
-    "$env:ProgramData\Microsoft\Windows\WER\ReportArchive",
-    "$env:ProgramData\Microsoft\Windows\WER\ReportQueue"
-  )
-  foreach ($t in $targets) {
-    if (-not (Test-Path $t)) { continue }
-    $size = (Get-ChildItem $t -Recurse -Force -File | Measure-Object Length -Sum).Sum
-    Get-ChildItem $t -Force | Where-Object { $_.FullName -ne $PSCommandPath } | Remove-Item -Recurse -Force
-    Ok ('{0}  ({1:N0} MB looked at)' -f $t, ($size / 1MB))
+  Say 'What can be cleaned (temp and crash files older than two days, nothing deleted yet)'
+  $list = @(Get-CleanList)
+  if (-not $list.Count) { Ok 'Already clean' }
+  else {
+    Show-Table ($list | Select-Object What, Files, MB, Folder)
+    $sum = [math]::Round(($list | Measure-Object MB -Sum).Sum)
+    $go = $Yes -or ((Read-Host "   Delete these? About $sum MB. Type Y for yes, anything else for no") -match '^\s*y(es)?\s*$')
+    if ($go) {
+      foreach ($p in $list) {
+        $gone = 0; $busy = 0
+        foreach ($f in $p.Items) { try { Remove-Item -LiteralPath $f.FullName -Force -ErrorAction Stop; $gone++ } catch { $busy++ } }
+        Ok ('{0}: {1} deleted, {2} in use and left alone' -f $p.What, $gone, $busy)
+      }
+      Delete-DeliveryOptimizationCache -Force
+      if ($?) { Ok 'Copies of updates kept for other PCs' }
+    } else { Info 'Nothing deleted.' }
   }
-  Stop-Service wuauserv, bits -Force
-  Get-ChildItem "$env:WINDIR\SoftwareDistribution\Download" -Force | Remove-Item -Recurse -Force
-  Start-Service wuauserv, bits
-  Ok 'Windows Update download cache (Windows re-downloads only what it still needs)'
-  Delete-DeliveryOptimizationCache -Force
-  if ($?) { Ok 'Delivery Optimization cache' }
-  if ($EmptyRecycleBin) { Clear-RecycleBin -Force; Ok 'Recycle Bin emptied' }
+  if ($EmptyRecycleBin) {
+    if ($Yes -or ((Read-Host '   Empty the Recycle Bin too? This cannot be undone. Type Y for yes') -match '^\s*y(es)?\s*$')) { Clear-RecycleBin -Force; Ok 'Recycle Bin emptied' }
+  }
 
   Say 'Biggest folders in your user profile (you decide what to delete)'
-  Get-ChildItem $env:USERPROFILE -Directory -Force |
-    Where-Object { $_.Name -ne 'AppData' -and -not ($_.Attributes -band [IO.FileAttributes]::ReparsePoint) } |
-    ForEach-Object { [pscustomobject]@{ Folder = $_.Name; GB = [math]::Round(((Get-ChildItem $_.FullName -Recurse -Force -File | Measure-Object Length -Sum).Sum) / 1GB, 2) } } |
-    Sort-Object GB -Descending | Select-Object -First 8 | Format-Table -AutoSize | Out-String | Write-Host
+  Show-Table (Get-BigFolders 8)
   Say 'Files over 1 GB in Downloads'
   Get-ChildItem "$env:USERPROFILE\Downloads" -Recurse -Force -File | Where-Object Length -gt 1GB |
     Sort-Object Length -Descending | Select-Object -First 10 @{ n = 'GB'; e = { [math]::Round($_.Length / 1GB, 2) } }, FullName |
     Format-Table -AutoSize | Out-String | Write-Host
+}
+
+# --- keep solid-state drives quick ---------------------------------------------
+foreach ($d in Get-PhysicalDisk | Where-Object MediaType -eq 'SSD') {
+  foreach ($v in $d | Get-Disk | Get-Partition | Where-Object DriveLetter) {
+    Optimize-Volume -DriveLetter $v.DriveLetter -ReTrim
+    if ($?) { Ok "Told SSD $($v.DriveLetter): which blocks are free (TRIM)" }
+  }
 }
 
 # --- 2. game tune ----------------------------------------------------------------
