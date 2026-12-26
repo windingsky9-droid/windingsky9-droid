@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>War Table</title>
+<meta name="claude:search" content="A 3D war chess game: real chess rules with whole armies of sculpted men and women who march, duel and fight each capture in an arena. Play the computer, a friend or yourself, replay games, solve puzzles, walk the board as any unit, and change armies, battlefields, colours, weather and voices by typing what you want. Also known as battle chess, animated 3D chess, wizard chess.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Big+Shoulders+Display:wght@800;900&display=swap">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<link rel="stylesheet" href="war/war.css">
+</head>
+<body class="loading">
+<canvas id="cv" tabindex="-1" aria-label="The 3D board. The flat board beside it has the same squares as buttons."></canvas>
+<div id="bars" aria-hidden="true"><i></i><i></i></div>
+
+<div id="load"><b>War Table</b><p id="loadmsg">Raising the arena</p><progress id="loadbar" max="100" value="8" aria-label="Loading"></progress></div>
+
+<main id="start" hidden>
+  <h1>War Table</h1>
+  <section class="side w" aria-label="White army"><div class="nm"><button class="arr" data-army="white" data-d="-1" aria-label="Previous white army">‹</button><button class="arr" data-army="white" data-d="1" aria-label="Next white army">›</button><h2 id="nW"></h2><p id="tW"></p><div class="sw" id="cW" role="group" aria-label="White colours"></div></div></section>
+  <section class="side b" aria-label="Black army"><div class="nm"><button class="arr" data-army="black" data-d="-1" aria-label="Previous black army">‹</button><button class="arr" data-army="black" data-d="1" aria-label="Next black army">›</button><h2 id="nB"></h2><p id="tB"></p><div class="sw" id="cB" role="group" aria-label="Black colours"></div></div></section>
+  <section class="card" id="setup" aria-label="Choose a game">
+    <div class="tabs" id="modes" role="tablist" aria-label="Ways to play"></div>
+    <div id="pane"></div>
+    <div class="go"><button id="play" class="big">Play</button><button id="dice" class="alt">Surprise me</button></div>
+  </section>
+</main>
+
+<div id="hud" hidden>
+  <div class="plate" id="pTop"></div>
+  <div class="plate" id="pBot"></div>
+  <aside id="col" aria-label="Game">
+    <div id="ev" title="Who is winning"><i></i><span></span></div>
+    <div id="flat" role="grid" aria-label="Flat board"></div>
+    <div id="open"></div>
+    <ol id="moves" aria-label="Moves"></ol>
+    <div id="acts"></div>
+  </aside>
+  <div id="say" aria-hidden="true"></div>
+</div>
+
+<nav id="tools" aria-label="Tools"></nav>
+
+<form id="ask" autocomplete="off"><label class="sr" for="q">Type a move or a wish</label><input id="q" name="q" placeholder="Type a move or a wish: e4, snow at night, girls only, roam" enterkeyhint="go" maxlength="4000"><button type="button" id="mic" aria-label="Talk to the table" aria-pressed="false"></button><button type="submit" id="send">Go</button><ul id="sug" role="listbox" aria-label="Ideas" hidden></ul></form>
+
+<aside id="drawer" hidden aria-label="Settings"><header><h2>Settings</h2><input id="find" type="search" placeholder="Find a setting" aria-label="Find a setting"><button class="x" id="shut" aria-label="Close settings"></button></header><div id="scenes"></div><div id="opts"></div><footer><button id="reset" class="alt">Reset everything</button></footer></aside>
+
+<div id="roam" hidden><div id="rTop"></div><div id="rBar"></div><div id="stick" aria-hidden="true"><i></i></div><div id="rBtns"></div></div>
+
+<dialog id="dlg"></dialog>
+<div id="toast" role="status"></div>
+<div id="live" class="sr" aria-live="polite"></div>
+<div id="fps" hidden></div>
+<noscript>This game needs JavaScript.</noscript>
+<script src="war/engine.js"></script>
+<script type="module" src="war/main.js"></script>
+</body>
+</html>
