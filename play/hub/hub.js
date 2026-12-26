@@ -2,15 +2,14 @@
 // every pixel looks back along the sunbeams to see which piece of glass lit it.
 const $ = (s, el = document) => el.querySelector(s), root = document.documentElement, TAU = Math.PI * 2;
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const R = 'https://rawcdn.githack.com/windingsky9-droid/Ssushhii/577dedc7c30d6bafe16ef8f09178a832e075afe0/';
 
 const ROSE = { name: 'War Table', text: 'Chess in 3D where every piece is a soldier and every capture is a fight.', href: 'war-table.html', pic: 'war', c: '#e0245e', sign: 'Rose' };
 const DOORS = [
-  { sign: 'Aries', name: 'Watch a battle', text: 'Two armies play each other on the War Table. You sit back.', href: 'war-table.html?demo', pic: 'battle', c: '#d8323f' },
+  { sign: 'Aries', name: 'Sushir Saxon', text: 'My Halo war-band: seven shields, what each one does, and a war table that shows it.', href: 'saxon.html', pic: 'saxon', c: '#d8323f' },
   { sign: 'Taurus', name: 'Sky Wheel', text: 'A chart of the real sky for any moment from 1800 to 2050.', href: 'sky-wheel.html', pic: 'wheel', c: '#1f9d63' },
   { sign: 'Gemini', name: 'WindingSkyy Arena', text: 'Rome against Greece, war horns, and puzzles from my own games.', href: 'chess.html', pic: 'arena', c: '#e77fae' },
   { sign: 'Cancer', name: 'My room', text: 'Walk round it in 3D and drag the slider from sundown to midnight.', href: 'room.html', pic: 'room', c: '#3d6fe0' },
-  { sign: 'Leo', name: '3D Studio', text: 'My studio page, with two live 3D demos.', href: R + 'portfolio/index.html', pic: 'studio', c: '#d8323f' },
+  { sign: 'Leo', name: 'Your sign in gold', text: 'Twelve medals that catch the light, and where the Sun really was on your birthday.', href: 'zodiac.html', pic: 'sign', c: '#d8323f' },
   { sign: 'Virgo', name: 'Systems Lab', text: 'Plain guides on APIs, demo mode, WebGL and working with AI.', href: 'https://sushir-systems-lab.netlify.app', pic: 'lab', c: '#1f9d63' },
   { sign: 'Libra', name: 'Market Observatory', text: 'A research dashboard. The numbers are demo data and say so.', href: 'market/index.html', pic: 'market', c: '#e77fae' },
   { sign: 'Scorpio', name: 'Erebus', text: 'A black hole that bends the light behind it into a ring.', href: 'observatory.html?shot=erebus', pic: 'erebus', c: '#3d6fe0' },

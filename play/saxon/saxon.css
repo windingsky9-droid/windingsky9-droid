@@ -1,4 +1,4 @@
-@font-face{font-family:Metamorphous;src:url(metamorphous.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Metamorphous;src:url(display.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Barlow;src:url(barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:Barlow;src:url(barlow-600.woff2) format("woff2");font-weight:600;font-display:swap}
 :root{color-scheme:dark;--night:#0b1020;--woad:#17408f;--gold:#ffcf6b;--linen:#faf8f2;--dark:#17130f;--foe:#ff5a45}

@@ -1,6 +1,9 @@
 """The twelve signs as cast gold medals over engraved enamel, path-traced in Blender.
 
-    python medals.py key out.png size samples [angle]
+    python medals.py key out.png size samples [angle]      a picture, clear background
+    python medals.py key folder  size samples maps         what play/zodiac.html needs to light the medal live:
+                                                           key-n.webp  slope x | slope y | hollows, side by side
+                                                           key-c.webp  colours and outline
 
 Thirty beads run round every rim, because a sign is thirty degrees of the Sun's path. The enamel shows the
 sign's element: ruby for fire, emerald for earth, amethyst for air, sapphire for water. The engraving under
@@ -41,7 +44,7 @@ def loops(paths):
 
 
 def enamel(bright, deep, waves=96, sway=2.4, rings=20):
-    m, b, g = B.principled("Enamel", B.hexc(bright), Metallic=.9, Roughness=.27, Coat_Weight=.30, Coat_Roughness=.22)
+    m, b, g = B.principled("Enamel", B.hexc(bright), Metallic=.9, Roughness=.27, Coat_Weight=.10, Coat_Roughness=.20)
     at = g("TexCoord").outputs["Object"]
     xyz, r = g("SeparateXYZ", at), g("VectorMath", at, op="LENGTH").outputs["Value"]
     turn = g("Math", g("Math", xyz.outputs[1], xyz.outputs[0], op="ARCTAN2"), float(waves), op="MULTIPLY")
@@ -112,12 +115,63 @@ def medal(key, parent=None):
     return root
 
 
+def glow(what):
+    """Swap every material for a plain light that shows one thing: its slope, its hollows or its colour."""
+    for m in bpy.data.materials:
+        t = m.node_tree
+        b = next((n for n in t.nodes if n.type == "BSDF_PRINCIPLED"), None)
+        if not b:
+            continue
+        out = next(n for n in t.nodes if n.type == "OUTPUT_MATERIAL")
+        e = t.nodes.new("ShaderNodeEmission")
+        if what == "slope":
+            nor, half = b.inputs["Normal"], t.nodes.new("ShaderNodeVectorMath")
+            half.operation, half.inputs[1].default_value, half.inputs[2].default_value = "MULTIPLY_ADD", (.5, .5, .5), (.5, .5, .5)
+            src = nor.links[0].from_socket if nor.is_linked else t.nodes.new("ShaderNodeNewGeometry").outputs["Normal"]
+            t.links.new(src, half.inputs[0])
+            t.links.new(half.outputs[0], e.inputs[0])
+        elif what == "hollow":
+            ao = t.nodes.new("ShaderNodeAmbientOcclusion")
+            ao.samples, ao.inputs["Distance"].default_value = 8, .35
+            t.links.new(ao.outputs["AO"], e.inputs[0])
+        else:
+            col = b.inputs["Base Color"]
+            if col.is_linked:
+                t.links.new(col.links[0].from_socket, e.inputs[0])
+            else:
+                e.inputs[0].default_value = col.default_value
+        t.links.new(e.outputs[0], out.inputs[0])
+
+
+def maps(key, folder, size, samples):
+    from PIL import Image
+    sc, got = bpy.context.scene, {}
+    sc.cycles.use_denoising, sc.view_settings.look, sc.render.dither_intensity = False, "None", 1
+    for what, view in (("slope", "Raw"), ("hollow", "Raw"), ("colour", "Standard")):
+        sc.view_settings.view_transform = view
+        glow(what)
+        sc.render.filepath = str(folder / f"{key}-{what}.png")
+        bpy.ops.render.render(write_still=True)
+        got[what] = Image.open(sc.render.filepath).convert("RGBA")
+    (nx, ny, _, _), hollow = got["slope"].split(), got["hollow"].split()[0]
+    wide = Image.new("L", (size * 3, size))
+    for i, im in enumerate((nx, ny, hollow)):
+        wide.paste(im, (i * size, 0))
+    wide.save(folder / f"{key}-n.webp", quality=84, method=6)
+    got["colour"].save(folder / f"{key}-c.webp", quality=84, method=6)
+    for what in got:
+        (folder / f"{key}-{what}.png").unlink()
+
+
 if __name__ == "__main__":
     key, out, size, samples, *rest = sys.argv[1:]
     sc = B.setup("", int(size), int(size), int(samples), transparent=True)
     salon()
     root = medal(key)
     B.camera((0, -.03, 8.2), (0, -.03, 0), 134)
+    if rest == ["maps"]:
+        maps(key, Path(out).resolve(), int(size), int(samples))
+        sys.exit()
     S.pose(root, float(rest[0]) if rest else -14)
     sc.render.filepath = str(Path(out).resolve())
     bpy.ops.render.render(write_still=True)
