@@ -1,0 +1,183 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 760" width="1280" height="760" role="img" aria-labelledby="t d">
+<title id="t">Sushir: character sheet</title>
+<desc id="d">Sushir&#x27;s character sheet, every number real. Level 1,014: one level per chess win. Class: Backend Mage, subclass Sky Painter. Stats: 2,122 chess games; 1,014 wins, 1,041 losses, 67 draws; 76% average accuracy; 64% of winning positions converted; 27% of lost positions saved; Moon position error 0.028 degrees. Special moves: Retrograde Check, Aspect Hunt, Community Gambit, Path Trace. Inventory: a Python plush, a glowing Flask, a planet lamp, 2,122 stars, 12 signs, a community chess board, 3 polaroids. Equipped: Python, Flask, REST/JSON, pytest, three.js, WebGL2, GLSL, Blender Cycles, GitHub Actions, Playwright, python-chess, ephemeris math. Weakness: hangs the knight, 515 times. The code panel types out the spiral that places every game in the chess galaxy.</desc>
+<defs>
+<radialGradient id="bg" cx="68%" cy="30%" r="95%"><stop offset="0" stop-color="#0d1536"/><stop offset="1" stop-color="#02040c"/></radialGradient>
+<clipPath id="card"><rect width="1280" height="760" rx="28"/></clipPath>
+<linearGradient id="xpg" x1="0" x2="1"><stop offset="0" stop-color="#ff8fb8"/><stop offset=".5" stop-color="#b9a6ff"/><stop offset="1" stop-color="#ffd88a"/></linearGradient><linearGradient id="shg" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<style>
+.s{animation:tw 3s ease-in-out infinite alternate}
+.s1{animation-duration:2.2s}.s2{animation-duration:3.5s;animation-delay:-1.1s}
+.s3{animation-duration:4.7s;animation-delay:-2.3s}.s4{animation-duration:2.9s;animation-delay:-.6s}
+@keyframes tw{from{opacity:.15}to{opacity:1}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important}}
+
+.xp{animation:xp 2.4s cubic-bezier(.2,.8,.2,1) .4s both}
+@keyframes xp{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.shine{animation:sh 3.2s linear 2.8s infinite}
+@keyframes sh{from{transform:translateX(-140px)}to{transform:translateX(420px)}}
+.blink{animation:bl 1.1s steps(1) infinite}@keyframes bl{50%{opacity:0}}
+.bar{animation:xp 1.6s cubic-bezier(.2,.8,.2,1) both}
+</style>
+</defs>
+<g clip-path="url(#card)">
+<rect width="1280" height="760" fill="url(#bg)"/>
+
+<circle cx="302.1" cy="78.4" r="0.44" fill="#ffffff" opacity="0.44" class="s s1"/>
+<circle cx="1267.2" cy="44.7" r="0.55" fill="#ffffff" opacity="0.57" class=""/>
+<circle cx="979.5" cy="148.3" r="0.46" fill="#cfe3ff" opacity="0.52" class="s s1"/>
+<circle cx="55.3" cy="35.2" r="0.69" fill="#ffd88a" opacity="0.52" class=""/>
+<circle cx="897.1" cy="110.2" r="0.78" fill="#ffffff" opacity="0.39" class=""/>
+<circle cx="564.7" cy="139.6" r="0.47" fill="#ffd88a" opacity="0.70" class="s s1"/>
+<circle cx="372.4" cy="19.5" r="0.41" fill="#ffffff" opacity="0.40" class=""/>
+<circle cx="1228.6" cy="13.8" r="0.38" fill="#ffe7c4" opacity="0.93" class=""/>
+<circle cx="1276.4" cy="434.3" r="0.47" fill="#ffffff" opacity="0.47" class="s s3"/>
+<circle cx="374.9" cy="757.6" r="0.74" fill="#ffffff" opacity="0.47" class="s s1"/>
+<circle cx="525.6" cy="28.0" r="0.45" fill="#ffe7c4" opacity="0.50" class=""/>
+<circle cx="638.2" cy="24.1" r="0.37" fill="#ffffff" opacity="0.50" class=""/>
+<circle cx="402.6" cy="88.8" r="0.61" fill="#ffffff" opacity="0.93" class="s s2"/>
+<circle cx="854.0" cy="46.0" r="0.36" fill="#cfe3ff" opacity="0.73" class=""/>
+<circle cx="673.8" cy="20.1" r="0.35" fill="#cfe3ff" opacity="0.71" class=""/>
+<circle cx="53.0" cy="60.6" r="1.30" fill="#ffffff" opacity="0.89" class=""/>
+<circle cx="1059.3" cy="64.7" r="0.57" fill="#ffffff" opacity="0.58" class="s s4"/>
+<circle cx="512.1" cy="58.7" r="1.43" fill="#ffffff" opacity="0.83" class="s s2"/>
+<circle cx="994.0" cy="50.9" r="1.31" fill="#ffffff" opacity="0.47" class=""/>
+<circle cx="612.7" cy="89.8" r="0.59" fill="#ffffff" opacity="0.57" class="s s1"/>
+<circle cx="981.3" cy="749.2" r="0.69" fill="#ffffff" opacity="0.76" class="s s2"/>
+<circle cx="1261.9" cy="258.4" r="0.46" fill="#ffffff" opacity="0.71" class="s s4"/>
+<circle cx="1202.6" cy="150.1" r="1.05" fill="#ffffff" opacity="0.75" class="s s1"/>
+<circle cx="965.8" cy="67.4" r="0.41" fill="#ffffff" opacity="0.84" class="s s2"/>
+<circle cx="1275.5" cy="683.3" r="0.44" fill="#ffffff" opacity="0.59" class="s s2"/>
+<circle cx="526.8" cy="10.0" r="0.36" fill="#ffd88a" opacity="0.67" class=""/>
+<circle cx="797.7" cy="118.6" r="0.35" fill="#ffffff" opacity="0.93" class=""/>
+<circle cx="399.7" cy="69.4" r="0.37" fill="#cfe3ff" opacity="0.48" class=""/>
+<circle cx="995.7" cy="113.0" r="0.37" fill="#ffffff" opacity="0.53" class="s s3"/>
+<circle cx="201.6" cy="73.5" r="0.35" fill="#ffffff" opacity="0.54" class="s s3"/>
+<circle cx="220.6" cy="113.4" r="0.45" fill="#ffffff" opacity="0.43" class=""/>
+<circle cx="619.8" cy="51.5" r="0.36" fill="#ffffff" opacity="0.87" class="s s2"/>
+<circle cx="512.8" cy="129.4" r="0.35" fill="#ffffff" opacity="0.94" class=""/>
+<circle cx="195.2" cy="119.1" r="1.21" fill="#ffffff" opacity="0.84" class="s s2"/>
+<text x="48.0" y="58.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="15" font-weight="500" fill="#ffd88a" text-anchor="start" letter-spacing="4">CHARACTER SHEET · WINDINGSKY9-DROID</text>
+<text x="48.0" y="118.0" font-family="Georgia, 'Times New Roman', 'DejaVu Serif', serif" font-size="58" font-weight="600" fill="#ffd88a" text-anchor="start" >Sushir</text>
+<text x="262.0" y="104.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="19" font-weight="600" fill="#eef2ff" text-anchor="start" >Class: Backend Mage  ·  Subclass: Sky Painter</text>
+<text x="262.0" y="130.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="15.5" font-weight="400" fill="#aab4d6" text-anchor="start" >Alignment: chaotic cute  ·  Home base: a lavender room with a Python in it</text>
+<text x="1232.0" y="84.0" font-family="Georgia, 'Times New Roman', 'DejaVu Serif', serif" font-size="44" font-weight="700" fill="#ffd88a" text-anchor="end" >LV 1,014</text>
+<text x="1232.0" y="108.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="400" fill="#aab4d6" text-anchor="end" >one level per chess win</text>
+<clipPath id="xpclip"><rect x="882" y="120" width="350" height="12" rx="6"/></clipPath>
+<rect x="882" y="120" width="350" height="12" rx="6" fill="rgba(255,255,255,0.08)"/>
+<g clip-path="url(#xpclip)"><rect class="xp" style="transform-origin:882px 0" x="882" y="120" width="346" height="12" fill="url(#xpg)"/><rect class="shine" x="882" y="120" width="60" height="12" fill="url(#shg)"/></g>
+<text x="1232.0" y="150.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="13" font-weight="400" fill="#6f7aa3" text-anchor="end" >XP: one win away from level 1,015</text>
+<line x1="48" y1="152" x2="860" y2="152" stroke="rgba(226,233,255,0.14)"/>
+<text x="48.0" y="178.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="15" font-weight="500" fill="#ffd88a" text-anchor="start" letter-spacing="4">STATS · ALL REAL</text>
+<text x="48.0" y="214.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="17" font-weight="400" fill="#aab4d6" text-anchor="start" >Chess games played</text>
+<text x="452.0" y="214.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="17" font-weight="600" fill="#eef2ff" text-anchor="end" >2,122</text>
+<rect x="48" y="223" width="404" height="5" rx="2.5" fill="rgba(255,255,255,0.08)"/>
+<rect class="bar" style="transform-origin:48px 0;animation-delay:0.30s" x="48" y="223" width="404.0" height="5" rx="2.5" fill="#ffd88a"/>
+<text x="48.0" y="252.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="17" font-weight="400" fill="#aab4d6" text-anchor="start" >Wins · losses · draws</text>
+<text x="452.0" y="252.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="17" font-weight="600" fill="#eef2ff" text-anchor="end" >1,014 · 1,041 · 67</text>
+<rect x="48" y="261" width="404" height="5" rx="2.5" fill="rgba(255,255,255,0.08)"/>
+<rect class="bar" style="transform-origin:48px 0;animation-delay:0.45s" x="48" y="261" width="193.9" height="5" rx="2.5" fill="#7cc4ff"/>
+<text x="48.0" y="290.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="17" font-weight="400" fill="#aab4d6" text-anchor="start" >Average accuracy</text>
+<text x="452.0" y="290.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="17" font-weight="600" fill="#eef2ff" text-anchor="end" >76%</text>
+<rect x="48" y="299" width="404" height="5" rx="2.5" fill="rgba(255,255,255,0.08)"/>
+<rect class="bar" style="transform-origin:48px 0;animation-delay:0.60s" x="48" y="299" width="307.0" height="5" rx="2.5" fill="#5ef0c8"/>
+<text x="48.0" y="328.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="17" font-weight="400" fill="#aab4d6" text-anchor="start" >Winning positions converted</text>
+<text x="452.0" y="328.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="17" font-weight="600" fill="#eef2ff" text-anchor="end" >64%</text>
+<rect x="48" y="337" width="404" height="5" rx="2.5" fill="rgba(255,255,255,0.08)"/>
+<rect class="bar" style="transform-origin:48px 0;animation-delay:0.75s" x="48" y="337" width="258.6" height="5" rx="2.5" fill="#b9a6ff"/>
+<text x="48.0" y="366.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="17" font-weight="400" fill="#aab4d6" text-anchor="start" >Lost positions saved</text>
+<text x="452.0" y="366.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="17" font-weight="600" fill="#eef2ff" text-anchor="end" >27%</text>
+<rect x="48" y="375" width="404" height="5" rx="2.5" fill="rgba(255,255,255,0.08)"/>
+<rect class="bar" style="transform-origin:48px 0;animation-delay:0.90s" x="48" y="375" width="109.1" height="5" rx="2.5" fill="#ff8fb8"/>
+<text x="48.0" y="404.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="17" font-weight="400" fill="#aab4d6" text-anchor="start" >Moon position error</text>
+<text x="452.0" y="404.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="17" font-weight="600" fill="#eef2ff" text-anchor="end" >0.028°</text>
+<rect x="48" y="413" width="404" height="5" rx="2.5" fill="rgba(255,255,255,0.08)"/>
+<rect class="bar" style="transform-origin:48px 0;animation-delay:1.05s" x="48" y="413" width="391.9" height="5" rx="2.5" fill="#ff906c"/>
+<text x="500.0" y="178.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="15" font-weight="500" fill="#ffd88a" text-anchor="start" letter-spacing="4">SPECIAL MOVES</text>
+<path d="M500 208 l7 -7 l7 7 l-7 7 z" fill="#ffd88a"/>
+<text x="522.0" y="214.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="18" font-weight="700" fill="#eef2ff" text-anchor="start" >Retrograde Check</text>
+<text x="522.0" y="238.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14.5" font-weight="400" fill="#aab4d6" text-anchor="start" >speed &lt; 0: the planet appears to move backwards</text>
+<path d="M500 265 l7 -7 l7 7 l-7 7 z" fill="#ffd88a"/>
+<text x="522.0" y="271.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="18" font-weight="700" fill="#eef2ff" text-anchor="start" >Aspect Hunt</text>
+<text x="522.0" y="295.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14.5" font-weight="400" fill="#aab4d6" text-anchor="start" >every planet pair, checked against every orb</text>
+<path d="M500 322 l7 -7 l7 7 l-7 7 z" fill="#ffd88a"/>
+<text x="522.0" y="328.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="18" font-weight="700" fill="#eef2ff" text-anchor="start" >Community Gambit</text>
+<text x="522.0" y="352.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14.5" font-weight="400" fill="#aab4d6" text-anchor="start" >anyone can move a piece on my profile</text>
+<path d="M500 379 l7 -7 l7 7 l-7 7 z" fill="#ffd88a"/>
+<text x="522.0" y="385.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="18" font-weight="700" fill="#eef2ff" text-anchor="start" >Path Trace</text>
+<text x="522.0" y="409.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14.5" font-weight="400" fill="#aab4d6" text-anchor="start" >math and galaxies, rendered in Blender Cycles</text>
+<text x="900.0" y="178.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="15" font-weight="500" fill="#ffd88a" text-anchor="start" letter-spacing="4">INVENTORY</text>
+<circle cx="905" cy="209" r="3" fill="#ff8fb8"/>
+<text x="918.0" y="214.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="16" font-weight="400" fill="#eef2ff" text-anchor="start" >1 Python plush (blue, coiled)</text>
+<circle cx="905" cy="240" r="3" fill="#ff8fb8"/>
+<text x="918.0" y="245.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="16" font-weight="400" fill="#eef2ff" text-anchor="start" >1 Flask (glowing, pink)</text>
+<circle cx="905" cy="271" r="3" fill="#ff8fb8"/>
+<text x="918.0" y="276.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="16" font-weight="400" fill="#eef2ff" text-anchor="start" >1 planet lamp</text>
+<circle cx="905" cy="302" r="3" fill="#ff8fb8"/>
+<text x="918.0" y="307.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="16" font-weight="400" fill="#eef2ff" text-anchor="start" >2,122 stars, one per game</text>
+<circle cx="905" cy="333" r="3" fill="#ff8fb8"/>
+<text x="918.0" y="338.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="16" font-weight="400" fill="#eef2ff" text-anchor="start" >12 signs, 30° each</text>
+<circle cx="905" cy="364" r="3" fill="#ff8fb8"/>
+<text x="918.0" y="369.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="16" font-weight="400" fill="#eef2ff" text-anchor="start" >1 community chess board</text>
+<circle cx="905" cy="395" r="3" fill="#ff8fb8"/>
+<text x="918.0" y="400.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="16" font-weight="400" fill="#eef2ff" text-anchor="start" >3 polaroids, three moods</text>
+<rect x="48" y="452" width="720" height="268" rx="16" fill="rgba(2,6,20,0.72)" stroke="rgba(226,233,255,0.14)"/>
+<rect x="48" y="452" width="720" height="40" rx="16" fill="rgba(255,255,255,0.05)"/>
+<rect x="48" y="476" width="720" height="16" fill="rgba(255,255,255,0.05)"/>
+<circle cx="70" cy="472" r="6" fill="#ff5f56"/>
+<circle cx="90" cy="472" r="6" fill="#ffbd2e"/>
+<circle cx="110" cy="472" r="6" fill="#27c93f"/>
+<text x="140.0" y="478.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="400" fill="#aab4d6" text-anchor="start" >signature move: the chess galaxy · scripts/chess_galaxy.py</text>
+<clipPath id="ln0"><rect x="94" y="508" height="26" width="0"><animate attributeName="width" values="0.0;8.4;16.8;25.3;33.7;42.1;50.5;58.9;67.4;75.8;84.2;92.6;101.0;109.5;117.9;126.3;134.7;143.1;151.6;160.0;168.4;176.8;185.2;193.7;202.1;210.5;218.9;227.3;235.8;244.2;252.6;261.0;269.4;277.9;286.3;294.7;303.1;311.5;320.0;328.4;336.8;345.2;353.6;362.1;370.5;378.9;387.3;395.7;404.2;412.6;421.0" calcMode="discrete" dur="0.70s" begin="0.80s" fill="freeze"/></rect></clipPath>
+<text x="66.0" y="526.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="400" fill="#6f7aa3" text-anchor="start" >1</text>
+<text x="94" y="526" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="14" clip-path="url(#ln0)" xml:space="preserve"><tspan fill="#eef2ff">pitch</tspan><tspan fill="#aab4d6"> </tspan><tspan fill="#aab4d6">=</tspan><tspan fill="#aab4d6"> </tspan><tspan fill="#ff906c">1</tspan><tspan fill="#aab4d6"> </tspan><tspan fill="#aab4d6">/</tspan><tspan fill="#aab4d6"> </tspan><tspan fill="#7cc4ff">math</tspan><tspan fill="#aab4d6">.</tspan><tspan fill="#eef2ff">tan</tspan><tspan fill="#aab4d6">(</tspan><tspan fill="#7cc4ff">math</tspan><tspan fill="#aab4d6">.</tspan><tspan fill="#eef2ff">radians</tspan><tspan fill="#aab4d6">(</tspan><tspan fill="#ff906c">14</tspan><tspan fill="#aab4d6">)</tspan><tspan fill="#aab4d6">)</tspan><tspan fill="#6f7aa3">  # 14° arms</tspan></text>
+<clipPath id="ln1"><rect x="94" y="535" height="26" width="0"><animate attributeName="width" values="0.0;8.4;16.8;25.3;33.7;42.1;50.5;58.9;67.4;75.8;84.2;92.6;101.0;109.5;117.9;126.3;134.7;143.1;151.6;160.0;168.4;176.8;185.2;193.7;202.1;210.5;218.9;227.3;235.8;244.2" calcMode="discrete" dur="0.41s" begin="1.58s" fill="freeze"/></rect></clipPath>
+<text x="66.0" y="553.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="400" fill="#6f7aa3" text-anchor="start" >2</text>
+<text x="94" y="553" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="14" clip-path="url(#ln1)" xml:space="preserve"><tspan fill="#ff8fb8">for</tspan><tspan fill="#aab4d6"> </tspan><tspan fill="#eef2ff">i</tspan><tspan fill="#aab4d6">,</tspan><tspan fill="#aab4d6"> </tspan><tspan fill="#eef2ff">g</tspan><tspan fill="#aab4d6"> </tspan><tspan fill="#ff8fb8">in</tspan><tspan fill="#aab4d6"> </tspan><tspan fill="#7cc4ff">enumerate</tspan><tspan fill="#aab4d6">(</tspan><tspan fill="#eef2ff">games</tspan><tspan fill="#aab4d6">)</tspan><tspan fill="#aab4d6">:</tspan><tspan fill="#6f7aa3"></tspan></text>
+<clipPath id="ln2"><rect x="94" y="562" height="26" width="0"><animate attributeName="width" values="0.0;8.4;16.8;25.3;33.7;42.1;50.5;58.9;67.4;75.8;84.2;92.6;101.0;109.5;117.9;126.3;134.7;143.1;151.6;160.0;168.4;176.8;185.2;193.7;202.1;210.5;218.9;227.3;235.8;244.2;252.6;261.0;269.4;277.9;286.3;294.7;303.1;311.5;320.0;328.4;336.8;345.2;353.6;362.1;370.5;378.9;387.3;395.7;404.2" calcMode="discrete" dur="0.67s" begin="2.07s" fill="freeze"/></rect></clipPath>
+<text x="66.0" y="580.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="400" fill="#6f7aa3" text-anchor="start" >3</text>
+<text x="94" y="580" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="14" clip-path="url(#ln2)" xml:space="preserve"><tspan fill="#aab4d6">    </tspan><tspan fill="#eef2ff">s</tspan><tspan fill="#aab4d6"> </tspan><tspan fill="#aab4d6">=</tspan><tspan fill="#aab4d6"> </tspan><tspan fill="#ff906c">0.55</tspan><tspan fill="#aab4d6"> </tspan><tspan fill="#aab4d6">*</tspan><tspan fill="#aab4d6"> </tspan><tspan fill="#eef2ff">u</tspan><tspan fill="#aab4d6"> </tspan><tspan fill="#aab4d6">+</tspan><tspan fill="#aab4d6"> </tspan><tspan fill="#ff906c">0.45</tspan><tspan fill="#aab4d6"> </tspan><tspan fill="#aab4d6">*</tspan><tspan fill="#aab4d6"> </tspan><tspan fill="#eef2ff">v</tspan><tspan fill="#6f7aa3">  # older = closer in</tspan></text>
+<clipPath id="ln3"><rect x="94" y="589" height="26" width="0"><animate attributeName="width" values="0.0;8.4;16.8;25.3;33.7;42.1;50.5;58.9;67.4;75.8;84.2;92.6;101.0;109.5;117.9;126.3;134.7;143.1;151.6;160.0;168.4;176.8;185.2;193.7;202.1;210.5;218.9;227.3;235.8;244.2;252.6;261.0;269.4;277.9;286.3" calcMode="discrete" dur="0.48s" begin="2.82s" fill="freeze"/></rect></clipPath>
+<text x="66.0" y="607.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="400" fill="#6f7aa3" text-anchor="start" >4</text>
+<text x="94" y="607" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="14" clip-path="url(#ln3)" xml:space="preserve"><tspan fill="#aab4d6">    </tspan><tspan fill="#eef2ff">r</tspan><tspan fill="#aab4d6"> </tspan><tspan fill="#aab4d6">=</tspan><tspan fill="#aab4d6"> </tspan><tspan fill="#b9a6ff">R0</tspan><tspan fill="#aab4d6"> </tspan><tspan fill="#aab4d6">+</tspan><tspan fill="#aab4d6"> </tspan><tspan fill="#aab4d6">(</tspan><tspan fill="#b9a6ff">R1</tspan><tspan fill="#aab4d6"> </tspan><tspan fill="#aab4d6">-</tspan><tspan fill="#aab4d6"> </tspan><tspan fill="#b9a6ff">R0</tspan><tspan fill="#aab4d6">)</tspan><tspan fill="#aab4d6"> </tspan><tspan fill="#aab4d6">*</tspan><tspan fill="#aab4d6"> </tspan><tspan fill="#eef2ff">s</tspan><tspan fill="#aab4d6"> </tspan><tspan fill="#aab4d6">*</tspan><tspan fill="#aab4d6">*</tspan><tspan fill="#aab4d6"> </tspan><tspan fill="#ff906c">0.85</tspan><tspan fill="#6f7aa3"></tspan></text>
+<clipPath id="ln4"><rect x="94" y="616" height="26" width="0"><animate attributeName="width" values="0.0;8.4;16.8;25.3;33.7;42.1;50.5;58.9;67.4;75.8;84.2;92.6;101.0;109.5;117.9;126.3;134.7;143.1;151.6;160.0;168.4;176.8;185.2;193.7;202.1;210.5;218.9;227.3;235.8;244.2;252.6;261.0;269.4;277.9;286.3;294.7;303.1;311.5;320.0;328.4;336.8;345.2;353.6;362.1;370.5;378.9;387.3;395.7;404.2;412.6;421.0;429.4;437.8" calcMode="discrete" dur="0.73s" begin="3.37s" fill="freeze"/></rect></clipPath>
+<text x="66.0" y="634.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="400" fill="#6f7aa3" text-anchor="start" >5</text>
+<text x="94" y="634" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="14" clip-path="url(#ln4)" xml:space="preserve"><tspan fill="#aab4d6">    </tspan><tspan fill="#eef2ff">theta</tspan><tspan fill="#aab4d6"> </tspan><tspan fill="#aab4d6">=</tspan><tspan fill="#aab4d6"> </tspan><tspan fill="#eef2ff">arm</tspan><tspan fill="#aab4d6"> </tspan><tspan fill="#aab4d6">*</tspan><tspan fill="#aab4d6"> </tspan><tspan fill="#7cc4ff">math</tspan><tspan fill="#aab4d6">.</tspan><tspan fill="#eef2ff">pi</tspan><tspan fill="#aab4d6"> </tspan><tspan fill="#aab4d6">+</tspan><tspan fill="#aab4d6"> </tspan><tspan fill="#eef2ff">pitch</tspan><tspan fill="#aab4d6"> </tspan><tspan fill="#aab4d6">*</tspan><tspan fill="#aab4d6"> </tspan><tspan fill="#7cc4ff">math</tspan><tspan fill="#aab4d6">.</tspan><tspan fill="#eef2ff">log</tspan><tspan fill="#aab4d6">(</tspan><tspan fill="#eef2ff">r</tspan><tspan fill="#aab4d6"> </tspan><tspan fill="#aab4d6">/</tspan><tspan fill="#aab4d6"> </tspan><tspan fill="#b9a6ff">R0</tspan><tspan fill="#aab4d6">)</tspan><tspan fill="#6f7aa3"></tspan></text>
+<clipPath id="ln5"><rect x="94" y="643" height="26" width="0"><animate attributeName="width" values="0.0;8.4;16.8;25.3;33.7;42.1;50.5;58.9;67.4;75.8;84.2;92.6;101.0;109.5;117.9;126.3;134.7;143.1;151.6;160.0;168.4;176.8;185.2;193.7;202.1;210.5;218.9;227.3;235.8;244.2;252.6;261.0;269.4;277.9;286.3;294.7;303.1;311.5;320.0;328.4;336.8;345.2;353.6;362.1;370.5;378.9;387.3;395.7;404.2;412.6;421.0;429.4" calcMode="discrete" dur="0.71s" begin="4.18s" fill="freeze"/></rect></clipPath>
+<text x="66.0" y="661.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="400" fill="#6f7aa3" text-anchor="start" >6</text>
+<text x="94" y="661" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="14" clip-path="url(#ln5)" xml:space="preserve"><tspan fill="#aab4d6">    </tspan><tspan fill="#eef2ff">x</tspan><tspan fill="#aab4d6">,</tspan><tspan fill="#aab4d6"> </tspan><tspan fill="#eef2ff">y</tspan><tspan fill="#aab4d6"> </tspan><tspan fill="#aab4d6">=</tspan><tspan fill="#aab4d6"> </tspan><tspan fill="#eef2ff">r</tspan><tspan fill="#aab4d6"> </tspan><tspan fill="#aab4d6">*</tspan><tspan fill="#aab4d6"> </tspan><tspan fill="#7cc4ff">math</tspan><tspan fill="#aab4d6">.</tspan><tspan fill="#eef2ff">cos</tspan><tspan fill="#aab4d6">(</tspan><tspan fill="#eef2ff">theta</tspan><tspan fill="#aab4d6">)</tspan><tspan fill="#aab4d6">,</tspan><tspan fill="#aab4d6"> </tspan><tspan fill="#eef2ff">r</tspan><tspan fill="#aab4d6"> </tspan><tspan fill="#aab4d6">*</tspan><tspan fill="#aab4d6"> </tspan><tspan fill="#7cc4ff">math</tspan><tspan fill="#aab4d6">.</tspan><tspan fill="#eef2ff">sin</tspan><tspan fill="#aab4d6">(</tspan><tspan fill="#eef2ff">theta</tspan><tspan fill="#aab4d6">)</tspan><tspan fill="#6f7aa3"></tspan></text>
+<clipPath id="ln6"><rect x="94" y="670" height="26" width="0"><animate attributeName="width" values="0.0;8.4;16.8;25.3;33.7;42.1;50.5;58.9;67.4;75.8;84.2;92.6;101.0;109.5;117.9;126.3;134.7;143.1;151.6;160.0;168.4;176.8;185.2;193.7;202.1;210.5;218.9;227.3;235.8;244.2;252.6;261.0;269.4;277.9;286.3;294.7;303.1;311.5;320.0;328.4;336.8;345.2;353.6;362.1;370.5;378.9;387.3;395.7;404.2;412.6;421.0;429.4;437.8;446.3;454.7;463.1;471.5;479.9;488.4" calcMode="discrete" dur="0.81s" begin="4.98s" fill="freeze"/></rect></clipPath>
+<text x="66.0" y="688.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="400" fill="#6f7aa3" text-anchor="start" >7</text>
+<text x="94" y="688" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="14" clip-path="url(#ln6)" xml:space="preserve"><tspan fill="#aab4d6">    </tspan><tspan fill="#eef2ff">gold</tspan><tspan fill="#aab4d6"> </tspan><tspan fill="#ff8fb8">if</tspan><tspan fill="#aab4d6"> </tspan><tspan fill="#eef2ff">g</tspan><tspan fill="#aab4d6">[</tspan><tspan fill="#5ef0c8">&#x27;out&#x27;</tspan><tspan fill="#aab4d6">]</tspan><tspan fill="#aab4d6"> </tspan><tspan fill="#aab4d6">=</tspan><tspan fill="#aab4d6">=</tspan><tspan fill="#aab4d6"> </tspan><tspan fill="#5ef0c8">&#x27;W&#x27;</tspan><tspan fill="#aab4d6"> </tspan><tspan fill="#ff8fb8">else</tspan><tspan fill="#aab4d6"> </tspan><tspan fill="#eef2ff">blue</tspan><tspan fill="#6f7aa3">  # one star per game</tspan></text>
+<rect class="blink" x="94" y="700" width="9" height="17" fill="#ff8fb8" opacity="0"><set attributeName="opacity" to="1" begin="5.87s"/></rect>
+<text x="800.0" y="478.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="15" font-weight="500" fill="#ffd88a" text-anchor="start" letter-spacing="4">EQUIPPED</text>
+<rect x="800" y="500" width="74" height="30" rx="15" fill="rgba(255,255,255,0.05)" stroke="#ffd88a" stroke-opacity="0.55"/>
+<text x="836.8" y="520.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14.5" font-weight="500" fill="#eef2ff" text-anchor="middle" >Python</text>
+<rect x="882.6" y="500" width="65" height="30" rx="15" fill="rgba(255,255,255,0.05)" stroke="#ffd88a" stroke-opacity="0.55"/>
+<text x="915.1" y="520.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14.5" font-weight="500" fill="#eef2ff" text-anchor="middle" >Flask</text>
+<rect x="956.6" y="500" width="99" height="30" rx="15" fill="rgba(255,255,255,0.05)" stroke="#ffd88a" stroke-opacity="0.55"/>
+<text x="1006.3" y="520.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14.5" font-weight="500" fill="#eef2ff" text-anchor="middle" >REST/JSON</text>
+<rect x="1065.0" y="500" width="74" height="30" rx="15" fill="rgba(255,255,255,0.05)" stroke="#ffd88a" stroke-opacity="0.55"/>
+<text x="1101.8" y="520.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14.5" font-weight="500" fill="#eef2ff" text-anchor="middle" >pytest</text>
+<rect x="800" y="540" width="91" height="30" rx="15" fill="rgba(255,255,255,0.05)" stroke="#7cc4ff" stroke-opacity="0.55"/>
+<text x="845.4" y="560.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14.5" font-weight="500" fill="#eef2ff" text-anchor="middle" >three.js</text>
+<rect x="899.8" y="540" width="74" height="30" rx="15" fill="rgba(255,255,255,0.05)" stroke="#7cc4ff" stroke-opacity="0.55"/>
+<text x="936.6" y="560.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14.5" font-weight="500" fill="#eef2ff" text-anchor="middle" >WebGL2</text>
+<rect x="982.4" y="540" width="56" height="30" rx="15" fill="rgba(255,255,255,0.05)" stroke="#7cc4ff" stroke-opacity="0.55"/>
+<text x="1010.6" y="560.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14.5" font-weight="500" fill="#eef2ff" text-anchor="middle" >GLSL</text>
+<rect x="1047.8" y="540" width="142" height="30" rx="15" fill="rgba(255,255,255,0.05)" stroke="#7cc4ff" stroke-opacity="0.55"/>
+<text x="1119.0" y="560.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14.5" font-weight="500" fill="#eef2ff" text-anchor="middle" >Blender Cycles</text>
+<rect x="800" y="580" width="142" height="30" rx="15" fill="rgba(255,255,255,0.05)" stroke="#5ef0c8" stroke-opacity="0.55"/>
+<text x="871.2" y="600.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14.5" font-weight="500" fill="#eef2ff" text-anchor="middle" >GitHub Actions</text>
+<rect x="951.4" y="580" width="108" height="30" rx="15" fill="rgba(255,255,255,0.05)" stroke="#5ef0c8" stroke-opacity="0.55"/>
+<text x="1005.4" y="600.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14.5" font-weight="500" fill="#eef2ff" text-anchor="middle" >Playwright</text>
+<rect x="1068.4" y="580" width="125" height="30" rx="15" fill="rgba(255,255,255,0.05)" stroke="#5ef0c8" stroke-opacity="0.55"/>
+<text x="1131.0" y="600.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14.5" font-weight="500" fill="#eef2ff" text-anchor="middle" >python-chess</text>
+<rect x="800" y="620" width="142" height="30" rx="15" fill="rgba(255,255,255,0.05)" stroke="#b9a6ff" stroke-opacity="0.55"/>
+<text x="871.2" y="640.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14.5" font-weight="500" fill="#eef2ff" text-anchor="middle" >ephemeris math</text>
+<text x="800.0" y="682.0" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="15" font-weight="500" fill="#ff906c" text-anchor="start" letter-spacing="4">WEAKNESS</text>
+<text x="800.0" y="712.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="17" font-weight="400" fill="#eef2ff" text-anchor="start" >hangs the knight. 515 times, says Stockfish.</text>
+<text x="800.0" y="738.0" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14.5" font-weight="400" fill="#aab4d6" text-anchor="start" >also: the middlegame (11.2 blunders per 100 moves)</text>
+</g>
+<rect x=".5" y=".5" width="1279" height="759" rx="28" fill="none" stroke="rgba(255,255,255,0.10)"/>
+</svg>
