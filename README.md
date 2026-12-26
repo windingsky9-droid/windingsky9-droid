@@ -17,7 +17,6 @@
 
 <p align="center">
   <a href="https://github.com/windingsky9-droid?tab=followers"><img src="https://img.shields.io/badge/Follow-%40windingsky9--droid-8a5a1c?logo=github&logoColor=white&style=flat" alt="Follow windingsky9-droid on GitHub"></a>
-  <img src="https://komarev.com/ghpvc/?username=windingsky9-droid&label=profile%20views&color=17408f&style=flat" alt="Profile views">
   <a href="#your-move-one-game-everyone-plays"><img src="https://img.shields.io/badge/%E2%99%9F%20live%20game-your%20move-c9a45c?style=flat" alt="There's a live chess game on this page, and it's your move"></a>
 </p>
 
@@ -335,3 +334,7 @@ From the outside in: the ring of 360 degrees, the star patterns, the twelve sign
 - **Credits.** The beasts on the shields and the figures on the medals started as flat icons by Lorc, Delapouite and Skoll from [game-icons.net](https://game-icons.net) ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)). The gold lettering is a reworked Metamorphous by Sorkin Type ([OFL](play/saxon/OFL.txt)). The star data comes from [d3-celestial](https://github.com/ofrohn/d3-celestial) by Olaf Frohn.
 
 </details>
+
+<p align="center">
+  <img src="https://komarev.com/ghpvc/?username=windingsky9-droid&label=profile%20views&color=17408f&style=flat" alt="Profile views">
+</p>
