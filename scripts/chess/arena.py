@@ -1,8 +1,8 @@
 # The arena behind the board: a night in the Colosseum, torches lit, Rome's red banners on the left and Greece's blue on the right. python arena.py wide|tall [samples] [scale]
-import bpy,sys,os,math,mathutils,numpy as np
+import bpy,sys,os,json,math,mathutils,numpy as np
 from scipy import ndimage as nd
 D=os.path.dirname(os.path.abspath(__file__));kind=sys.argv[1];spp=int(sys.argv[2]) if len(sys.argv)>2 else 40;sc=float(sys.argv[3]) if len(sys.argv)>3 else 1
-bpy.ops.wm.read_factory_settings(use_empty=True);s=bpy.context.scene;s.render.engine='CYCLES';s.cycles.samples=spp;s.cycles.use_denoising=True;s.cycles.denoiser='OPENIMAGEDENOISE';s.cycles.max_bounces=3;s.cycles.use_adaptive_sampling=True;s.cycles.adaptive_threshold=.04;s.cycles.use_light_tree=True;s.render.threads_mode='FIXED';s.render.threads=int(os.environ.get('TH','4'))
+bpy.ops.wm.read_factory_settings(use_empty=True);s=bpy.context.scene;s.render.engine='CYCLES';s.cycles.samples=spp;s.cycles.use_denoising=True;s.cycles.denoiser='OPENIMAGEDENOISE';s.cycles.max_bounces=3;s.cycles.use_adaptive_sampling=True;s.cycles.adaptive_threshold=.04;s.cycles.use_light_tree=True;s.render.threads_mode='FIXED';s.render.threads=int(os.environ.get('TH','4'));s.render.film_transparent=True;FIRES=[]
 W,H=(2400,1350) if kind=='wide' else (1080,1920);s.render.resolution_x=int(W*sc);s.render.resolution_y=int(H*sc);s.view_settings.view_transform='AgX';s.view_settings.exposure=-.62
 def noise(shape,sg,seed,oct=4):
     r=np.random.default_rng(seed);o=np.zeros(shape);a=1
@@ -41,15 +41,33 @@ for k in range(nb+1):
     for t,(y0,hh_) in enumerate(TIER[:2]):
         if (k+t)%2:continue
         p=pol(a,R-1.25,y0+4.3);bpy.ops.mesh.primitive_cone_add(vertices=20,radius1=.10,radius2=.34,depth=.55,location=(p[0],p[1],p[2]-.45));bpy.context.object.data.materials.append(iron)
-        bpy.ops.mesh.primitive_uv_sphere_add(radius=.27,segments=14,ring_count=8,location=(p[0],p[1],p[2]+.12));o=bpy.context.object;o.scale=(1,1,1.75);o.data.materials.append(fire);light((p[0]*.985,p[1]*.985,p[2]+.35),300,(1,.52,.2),.3)
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=.27,segments=14,ring_count=8,location=(p[0],p[1],p[2]+.12));o=bpy.context.object;o.scale=(1,1,1.75);o.data.materials.append(fire);o.visible_camera=False;FIRES.append((p[0],p[1],p[2]-.24,0));light((p[0]*.985,p[1]*.985,p[2]+.35),300,(1,.52,.2),.3)
 for k in range(nb):
     a=((k+.5)/nb-.5)*(BW*nb/R)
     for t,(y0,_) in enumerate(TIER):
         if (k*7+t*3)%4<3:light(pol(a,R+1.4,y0+2.4),42 if t<2 else 26,(1,.48,.18),.2)
 for x,y in((-15.5,20.5),(15.5,20.5),(-10,26.5),(10,26.5)):        # great braziers on the sand
     bpy.ops.mesh.primitive_cylinder_add(vertices=24,radius=.3,depth=2.2,location=(x,y,1.1));bpy.context.object.data.materials.append(iron);bpy.ops.mesh.primitive_cone_add(vertices=28,radius1=.35,radius2=1.05,depth=.8,location=(x,y,2.5));bpy.context.object.data.materials.append(gold)
-    for dx,dz,r in((0,3.35,.6),(.25,3.05,.45),(-.28,3.1,.42)):bpy.ops.mesh.primitive_uv_sphere_add(radius=r,segments=16,ring_count=10,location=(x+dx,y,dz));o=bpy.context.object;o.scale=(.8,.8,1.7);o.data.materials.append(fire)
-    light((x,y-.4,3.9),1150,(1,.5,.18),.6)
+    for dx,dz,r in((0,3.35,.6),(.25,3.05,.45),(-.28,3.1,.42)):bpy.ops.mesh.primitive_uv_sphere_add(radius=r,segments=16,ring_count=10,location=(x+dx,y,dz));o=bpy.context.object;o.scale=(.8,.8,1.7);o.data.materials.append(fire);o.visible_camera=False
+    light((x,y-.4,3.9),1150,(1,.5,.18),.6);FIRES.append((x,y,2.78,1))
+# the crowd: a handful of people in every arch of the two upper storeys, Rome's colours on the left, Greece's on the right
+def lathe(name,prof,m,seg=14):
+    pr=np.array(prof,float);t=np.arange(seg)/seg*2*np.pi;co=np.stack([np.outer(pr[:,0],np.cos(t)),np.outer(pr[:,0],np.sin(t)),np.repeat(pr[:,1:2],seg,1)],-1).reshape(-1,3);n=len(pr);i,j=np.meshgrid(np.arange(n-1),np.arange(seg),indexing='ij');q=np.stack([i*seg+j,i*seg+(j+1)%seg,(i+1)*seg+(j+1)%seg,(i+1)*seg+j],-1).reshape(-1,4).astype(np.int32);o=mk(name,co,q,m);me=o.data;bpy.data.objects.remove(o);return me
+ball=lambda r,z,sz=1,a0=-1.5,a1=1.5:[(max(.001,r*math.cos(t)),z+r*sz*math.sin(t)) for t in np.linspace(a0,a1,9)]
+ROBE=[(.001,0),(.31,.02),(.28,.5),(.25,.9),(.29,1.16),(.23,1.33),(.09,1.43),(.001,1.45)]
+robes=[[lathe(f'r{i}',ROBE,mat(f'r{i}',c,.9)) for i,c in enumerate(L)] for L in(((.62,.05,.05),(.72,.12,.07),(.80,.70,.55),(.45,.04,.06),(.70,.40,.12)),((.05,.20,.62),(.08,.34,.70),(.78,.76,.68),(.04,.12,.42),(.30,.52,.66)))]
+arms=[[lathe(f'a{i}',[(.001,0),(.055,.02),(.05,.55),(.045,.62),(.001,.66)],r.materials[0],8) for i,r in enumerate(L)] for L in robes]
+heads=[lathe(f'h{i}',ball(.135,1.60,1.12),mat(f'h{i}',c,.7)) for i,c in enumerate(((.62,.40,.27),(.46,.28,.18),(.70,.50,.36)))];hair=[lathe(f'k{i}',ball(.15,1.635,1.05,-.15,1.5),mat(f'k{i}',c,.8)) for i,c in enumerate(((.05,.03,.02),(.16,.08,.04),(.30,.20,.10)))]
+rg=np.random.default_rng(21)
+def put(me,loc,rot=(0,0,0),sc=1):o=bpy.data.objects.new('p',me);o.location=loc;o.rotation_euler=rot;o.scale=(sc,)*3;s.collection.objects.link(o)
+for k in range(nb):
+    a=((k+.5)/nb-.5)*(BW*nb/R)
+    for t in(1,2):
+        for row,(rad,n,up) in enumerate(((R+.30,5,.36),(R+1.15,4,.80))):
+            for i in range(n):
+                off=(i-(n-1)/2)*.66+rg.normal(0,.07);aa=a+off/R;side=0 if a+rg.normal(0,.10)<0 else 1;i0=rg.integers(5);p=pol(aa,rad+rg.normal(0,.06),TIER[t][0]+up);sc_=.94+rg.random()*.14;put(robes[side][i0],p,(0,0,rg.random()*6),sc_);put(heads[rg.integers(3)],p,(0,0,0),sc_);put(hair[rg.integers(3)],(p[0],p[1]+.03,p[2]),(0,0,0),sc_)
+                if rg.random()<.42:
+                    for e in((-1,1) if rg.random()<.5 else (1,)):put(arms[side][i0],(p[0]+e*.24*math.cos(aa),p[1]-e*.24*math.sin(aa),p[2]+1.22*sc_),(rg.normal(-.15,.15),e*(.25+rg.random()*.45),-aa),sc_)
 # banners
 from PIL import Image,ImageDraw,ImageFont
 def ban(side):
@@ -63,9 +81,14 @@ for k in range(nb):
 light((-19,14,13),5600,(1,.07,.08),3);light((19,14,13),5600,(.07,.32,1),3)          # Rome's side, Greece's side
 # sky
 w=bpy.data.worlds.new('w');s.world=w;w.use_nodes=True;nt=w.node_tree;SW,SH=2048,1024;u=np.zeros((SH,SW,4),np.float32);el=(np.arange(SH)/SH-.5)*180;g=np.exp(-np.clip(el,0,90)/26)[:,None,None];u[...,:3]=np.array([.006,.011,.034])+g*np.array([.030,.026,.060])
-mw=noise((SH,SW),60,9)*.5+np.exp(-((np.arange(SW)[None]-SW*.42-(np.arange(SH)[:,None]-SH*.5)*.9)/150)**2)*2.1;u[...,:3]+=np.clip(mw-.5,0,3)[...,None]*np.array([.012,.012,.026]);r=np.random.default_rng(4);n=5200;sy=r.integers(SH//2,SH,n);sx=r.integers(0,SW,n);sb=r.pareto(2.2,n)*.35+.12;u[sy,sx,:3]+=np.clip(sb,0,5)[:,None]*np.stack([1+r.normal(0,.12,n),np.ones(n),1+r.normal(0.05,.12,n)],-1);u[...,3]=1
+u[...,3]=1
 i=bpy.data.images.new('sky',SW,SH,float_buffer=True);i.pixels.foreach_set(u.ravel());i.pack();e=nt.nodes.new('ShaderNodeTexEnvironment');e.image=i;nt.links.new(e.outputs[0],nt.nodes['Background'].inputs[0]);nt.nodes['Background'].inputs[1].default_value=2.4
 sun=bpy.data.lights.new('moon','SUN');sun.energy=.22;sun.color=(.55,.68,1);o=bpy.data.objects.new('moon',sun);o.rotation_euler=(math.radians(48),0,math.radians(28));s.collection.objects.link(o)
 c=bpy.data.cameras.new('c');c.lens=21 if kind=='wide' else 24;c.sensor_fit='HORIZONTAL' if kind=='wide' else 'VERTICAL';o=bpy.data.objects.new('c',c);o.location=(0,-7,3.1);o.rotation_euler=(math.radians(101 if kind=='wide' else 103),0,0);s.collection.objects.link(o);s.camera=o
 raw=f'{D}/out/arena-{kind}-raw.png';s.render.image_settings.file_format='PNG';s.render.image_settings.color_depth='16';s.render.filepath=raw;bpy.ops.render.render(write_still=True)
-im=np.asarray(Image.open(raw).convert('RGB'),np.float32)/255;br=np.clip(im-.62,0,1);k=im.shape[0]/1350;gl=sum(nd.gaussian_filter(br,(x*k,x*k,0))*y for x,y in((5,.7),(18,.8),(60,1.1)));o=1-(1-im)*(1-np.clip(gl,0,1));Image.fromarray((np.clip(o,0,1)*255).astype(np.uint8)).save(f'{D}/out/arena-{kind}.png');print('arena',kind,o.shape,o.mean())
+from bpy_extras.object_utils import world_to_camera_view as see
+J=[]
+for x,y,z,big in FIRES:
+    p,q=see(s,o,mathutils.Vector((x,y,z))),see(s,o,mathutils.Vector((x+1,y,z)))
+    if p.z>0 and -.1<p.x<1.1 and -.1<p.y<1.2:J.append((p.x,1-p.y,abs(q.x-p.x),big))
+json.dump(J,open(f'{D}/out/arena-{kind}.json','w'));sys.path.insert(0,D);import firesky;firesky.finish(kind)
