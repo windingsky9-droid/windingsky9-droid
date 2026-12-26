@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sushir Saxon</title>
+<meta name="claude:search" content="Sushir Saxon: a Halo Infinite war-band told as a Saxon shield wall. Seven path-traced shields turn as you scroll, and each teammate has an animated three-step play on a carved war table that shows what they do and what to do with them. Also an angle trainer to drag around, modes, maps, medals and a game plan. A player dossier, squad guide and stats page in one.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A Halo Infinite war-band as a Saxon shield wall: seven hand-built 3D shields, a play for every teammate on a carved war table, an angle trainer, and the numbers behind it.">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%2317408f' stroke='%23b9b3a6' stroke-width='2'/%3E%3Cpath d='M16 4l2 6 5-4-2 6 7 0-6 4 6 4-7 0 2 6-5-4-2 6-2-6-5 4 2-6-7 0 6-4-6-4 7 0-2-6 5 4z' fill='%23ffcf6b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="saxon/saxon.css">
+</head>
+<body>
+<header class="hero">
+  <picture>
+    <source media="(max-aspect-ratio: 1/1)" srcset="saxon/tall.webp" width="1080" height="1240">
+    <img src="saxon/wide.webp" width="2400" height="1000" alt="Seven Saxon warriors with gold visors stand in a shield wall at night. Each shield carries a golden emblem: ravens, a longship, a boar, a sun, a dragon, a wolf and a horse. The name Sushir Saxon is set in gold on an oak beam in front of them." fetchpriority="high">
+  </picture>
+  <canvas id="embers" aria-hidden="true"></canvas>
+</header>
+
+<section class="lead">
+  <h1>Sushir Saxon</h1>
+  <p>Shield-wall marksman in Halo Infinite. Takes the high ground, calls the fight, and lets others haul the flag. These are the seven shields of the war-band, and how to win with each one.</p>
+  <ul class="facts">
+    <li><b>Onyx</b>Ranked Slayer, about 1,585</li>
+    <li><b>76%</b>of kills are headshots</li>
+    <li><b>8.6</b>callouts a game, the most in the band</li>
+    <li><b>98th</b>percentile for kills and assists</li>
+  </ul>
+  <p class="src">Halo Tracker, August 2026, 1,580+ matches</p>
+</section>
+
+<nav id="wall" aria-label="Jump to a shield"></nav>
+<main id="band"></main>
+
+<section class="linen" id="together">
+  <div class="in">
+    <h2>You win most beside the Brawler</h2>
+    <p class="say">Share of decided games won, by who stood next to you. Your own K/D is highest with strangers, because then you fight for yourself.</p>
+    <div id="lineups"></div>
+    <p class="src">Halo Tracker match rosters, August 27, 2026</p>
+  </div>
+</section>
+
+<section class="weld" id="ground">
+  <div class="in two">
+    <div>
+      <h2>Oddball is your mode</h2>
+      <p class="say">Guarding one spot is your game. Strongholds asks you to be in two places, and that is where wins leak.</p>
+      <div id="modes" class="bars"></div>
+      <p class="src">Win rate by mode, career. Halo Tracker, August 2026</p>
+    </div>
+    <div>
+      <h2>Streets is your map</h2>
+      <p class="say">Aquarius is not. You win the gunfights there (1.11 K/D, career) and still lose the map.</p>
+      <div id="maps" class="bars"></div>
+      <p class="src">Win rate by map, last 125 games. Halo Tracker, August 2026</p>
+    </div>
+  </div>
+</section>
+
+<section class="woad" id="angles">
+  <div class="in">
+    <h2>Find the angle where only one can see you</h2>
+    <p class="say">Drag your shield, or focus it and use the arrow keys. A red line means that enemy can shoot you. The best spot has one line and cover a step or two away.</p>
+    <div class="trainer">
+      <div class="yard">
+        <svg id="yard" viewBox="0 0 800 520" role="img" aria-label="A yard seen from above with walls, three enemies and your shield"></svg>
+        <p id="verdict" role="status"></p>
+        <div class="row"><button id="good" type="button">Show me a good spot</button><button id="reset" type="button">Start over</button></div>
+      </div>
+      <ol class="rules" id="rules"></ol>
+    </div>
+  </div>
+</section>
+
+<section class="linen" id="time">
+  <div class="in two">
+    <div>
+      <h2>Sharper every month since June</h2>
+      <p class="say">251 hours of ranked Arena is more than ten full days. Your aim is still climbing.</p>
+      <div id="months" class="cols"></div>
+      <p class="src">K/D by month, last 200 ranked games to late August 2026. Halo Tracker</p>
+    </div>
+    <div>
+      <h2>Stop at nine games</h2>
+      <p class="say">Early in a session your K/D is 1.24. From game ten on it is 1.12. Your best hours are after midnight: 62% of games won and a 1.31 K/D.</p>
+      <div id="session" class="nine" role="img" aria-label="Fourteen games in a row. The first nine are full height, the rest are lower."></div>
+      <p class="src">Same 200 games</p>
+    </div>
+  </div>
+</section>
+
+<section class="garnet" id="medals">
+  <div class="in">
+    <h2>One life went past 40 kills</h2>
+    <p class="say">Every rung from Running Riot to Demon was earned exactly once, so it was a single life that climbed the whole ladder.</p>
+    <div id="spree" class="spree"></div>
+    <ul id="medalrow" class="medals"></ul>
+    <p class="src">4,696 medals in 574 matches. Leaf, October 30, 2026</p>
+  </div>
+</section>
+
+<section class="wood" id="hidden">
+  <div class="in">
+    <h2>What your stats know about you</h2>
+    <dl id="facts"></dl>
+  </div>
+</section>
+
+<section class="weld" id="plan">
+  <div class="in">
+    <h2>Next session: seven orders</h2>
+    <p class="say">Tick them off as you play. The page remembers on this device.</p>
+    <ol id="orders" class="orders"></ol>
+    <h3>Then one skill a week</h3>
+    <div id="weeks" class="weeks"></div>
+  </div>
+</section>
+
+<section class="linen" id="numbers">
+  <div class="in two">
+    <div>
+      <h2>Two trackers, two counts</h2>
+      <p class="say">They cover different matches, so this page never mixes them.</p>
+      <table>
+        <thead><tr><th></th><th>Halo Tracker<br>Aug 2026</th><th>Leaf<br>Oct 30, 2026</th></tr></thead>
+        <tbody>
+          <tr><th>Matches</th><td>1,580+</td><td>574</td></tr>
+          <tr><th>K/D</th><td>1.08 career, 1.23 last 125</td><td>1.14</td></tr>
+          <tr><th>Headshot kills</th><td>76%</td><td>71.1%</td></tr>
+          <tr><th>Accuracy</th><td>56.5%</td><td>54.7%</td></tr>
+          <tr><th>Best rating</th><td>1,720 peak</td><td>1,596 Ranked Snipers, #65</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h2>Builds the maps too</h2>
+      <p class="say"><b>Hayabusa Village.</b> A Slayer arena in a ninja village at the foot of Mount Fuji, picked by Halo Waypoint for its Forge Features on July 16, 2025. Sushir Saxon is one of 23 credited forgers.</p>
+      <p class="say"><b>Covert Bikadinir.</b> A Mandalorian covert in the ruins of a Sith temple, rated 5 out of 5 on Unggoy, built by roughly 50 people.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="in">
+    <p>Every shield, the shield wall and the war table are path-traced in Blender from <a href="https://github.com/windingsky9-droid/windingsky9-droid/tree/main/scripts/saxon">four Python scripts</a>. The rim of each shield spells its animal in Old English runes: <i>eofor</i> boar, <i>wyrm</i> dragon, <i>wulf</i> wolf, <i>hors</i> horse, <i>scip</i> ship, <i>hræfn</i> raven.</p>
+    <p>Emblem drawings by Lorc and Delapouite, <a href="https://game-icons.net">game-icons.net</a>, CC BY 3.0, reshaped into metal. Lettering: Metamorphous and Barlow, SIL Open Font License.</p>
+    <p>The plays on the war table are drawn from each player's role, on an original arena. Halo does not publish player positions. Coaching notes are advice, not measurements.</p>
+    <p>Sources: Halo Tracker, August 3, 17 and 27, 2026. Leaf, October 30, 2026. Halo Waypoint Forge Features, July 16, 2025. Unggoy, November 4, 2026.</p>
+    <p>Fan-made. Not affiliated with Halo Studios or Microsoft. <a href="index.html">Back to the twelve doors</a></p>
+  </div>
+</footer>
+<script src="saxon/saxon.js"></script>
+</body>
+</html>
