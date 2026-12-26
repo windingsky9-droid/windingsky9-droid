@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <title>Winding Sky</title>
+<link rel="manifest" href="app/winding-sky.json">
+<link rel="apple-touch-icon" href="app/winding-sky-180.png">
+<meta name="apple-mobile-web-app-title" content="Winding Sky">
+<link rel="icon" href="app/winding-sky-192.png">
+<script defer src="app/install.js" data-name="Winding Sky" data-at="#installAt" data-cls=""></script>
 <meta name="claude:search" content="A small living planet grown from the words you type, with a river winding through its sky. Fly a paper crane through twelve zodiac gates, past whales and villages, under tonight's real stars, Moon and planets. Plain WebGL2 and JavaScript in one file, no libraries.">
 <meta name="description" content="A small living planet grown from the words you type, with a river winding through its sky.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -37,7 +42,7 @@ label { display: block; font-weight: 700; margin-bottom: .4rem; }
 .go { display: flex; align-items: center; gap: 1.25rem; margin-top: 1.4rem; }
 #fly { min-height: 3.25rem; padding: 0 2.1rem; border: 0; border-radius: .5rem; background: var(--seal); color: #fff; font-size: 1.1875rem; font-weight: 700; transition: background .2s; }
 #fly:hover { background: #e24b33; }
-#sound { min-height: 2.75rem; background: none; border: 0; padding: 0; color: #cfe0ee; text-shadow: inherit; }
+#sound, #installAt button { min-height: 2.75rem; background: none; border: 0; padding: 0; color: #cfe0ee; text-shadow: inherit; }
 #steer { margin-top: .9rem; font-size: .9375rem; color: #aebfce; }
 #poster .busy { display: none; }
 #poster .load { display: none; }
@@ -113,7 +118,7 @@ body:not(.ready) .load { display: block !important; }
   <div class="load"><div class="track"><div id="bar"></div></div><div id="stage" role="status">Folding the paper</div></div>
   <form id="name"><label for="words">Name a world</label><div><input id="words" maxlength="60" autocomplete="off" spellcheck="false" placeholder="autumn islands with whales"><button>Grow it</button></div></form>
   <ul id="ideas" aria-label="Names to try"><li><button type="button">quiet snow</button></li><li><button type="button">blossom islands</button></li><li><button type="button">red canyon at dusk</button></li><li><button type="button">jungle storm</button></li></ul>
-  <div class="go"><button id="fly" type="button">Fly</button><button id="sound" type="button" aria-pressed="true"><span>Sound on</span></button></div>
+  <div class="go"><button id="fly" type="button">Fly</button><button id="sound" type="button" aria-pressed="true"><span>Sound on</span></button><span id="installAt"></span></div>
   <p id="steer">Drag or use the arrow keys to steer. Let go and the river carries you.</p>
 </main>
 <div id="hud" inert>

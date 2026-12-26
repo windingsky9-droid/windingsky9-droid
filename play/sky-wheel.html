@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Sky Wheel: where the real Sun, Moon and planets stand for any moment from 1800 to 2050, with signs, houses, aspects, retrogrades, the Moon's phase and the real stars behind them.">
 <title>Sky Wheel</title>
+<link rel="manifest" href="app/sky-wheel.json">
+<link rel="apple-touch-icon" href="app/sky-wheel-180.png">
+<meta name="apple-mobile-web-app-title" content="Sky Wheel">
+<link rel="icon" href="app/sky-wheel-192.png">
+<meta name="theme-color" content="#070a1c">
+<script defer src="app/install.js" data-name="Sky Wheel" data-at="#installAt" data-cls="btn"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&family=Marcellus&family=Noto+Sans+Symbols&family=Noto+Sans+Symbols+2&display=swap">
@@ -189,6 +195,7 @@ table{width:100%;border-collapse:collapse}
     <div class="field"><label for="tzSel">Time zone</label><select id="tzSel"></select></div>
     <button type="button" class="btn primary" id="nowBtn">Now</button>
     <button type="button" class="btn" id="cmpBtn" aria-pressed="false" aria-controls="cmpBox">Compare</button>
+    <span id="installAt"></span>
   </form>
 
   <form class="cmp" id="cmpBox" autocomplete="off" aria-label="Outer ring: a second moment" hidden>

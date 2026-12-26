@@ -1,0 +1,31 @@
+{
+ "name": "Halo Command",
+ "short_name": "Halo Command",
+ "description": "A tactical room for angles, trades and movement.",
+ "start_url": "../halo.html",
+ "scope": "../halo.html",
+ "display": "standalone",
+ "background_color": "#070914",
+ "theme_color": "#070914",
+ "categories": [
+  "games"
+ ],
+ "icons": [
+  {
+   "src": "halo-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "halo-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "halo-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

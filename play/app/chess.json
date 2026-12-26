@@ -1,0 +1,31 @@
+{
+ "name": "WindingSkyy Chess",
+ "short_name": "Chess Arena",
+ "description": "Rome against Greece. Play real people, the computer, or a friend beside you.",
+ "start_url": "../chess.html",
+ "scope": "../chess.html",
+ "display": "standalone",
+ "background_color": "#0b0c11",
+ "theme_color": "#0b0c11",
+ "categories": [
+  "games"
+ ],
+ "icons": [
+  {
+   "src": "chess-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "chess-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "chess-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

@@ -4,12 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sushir Halo Tactical Command Center V12 Cinematic Operations</title>
+<link rel="manifest" href="app/halo.json">
+<link rel="apple-touch-icon" href="app/halo-180.png">
+<meta name="apple-mobile-web-app-title" content="Halo Command">
+<link rel="icon" href="app/halo-192.png">
+<meta name="theme-color" content="#070914">
+<script defer src="app/install.js" data-name="Halo Command" data-at="#installAt" data-cls="pill model"></script>
 <style>
 :root{--bg:#05070d;--panel:#0b1020;--panel2:#10182b;--line:#273553;--text:#edf4ff;--muted:#8d9ab8;--cyan:#6edfff;--purple:#9c7bff;--pink:#ff72b0;--green:#71efb7;--amber:#ffd166;--red:#ff6576;--blue:#68a8ff}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:radial-gradient(circle at 50% -10%,#131b35 0,#070a13 35%,#04060b 75%);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif}button{font:inherit}
 .app{max-width:1760px;margin:auto;padding:16px}.topbar{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;padding:18px 20px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,rgba(17,25,45,.96),rgba(8,12,22,.96));box-shadow:0 20px 80px rgba(0,0,0,.25)}
 .eyebrow{font:800 11px Consolas,monospace;letter-spacing:2px;color:var(--cyan)}h1{margin:5px 0 0;font-size:30px;letter-spacing:-.025em}.sub{margin-top:7px;color:var(--muted);font-size:13px;max-width:920px}
-.statuses{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.pill{border:1px solid #334563;border-radius:999px;padding:8px 11px;font:800 10px Consolas,monospace;letter-spacing:.9px;background:#0b1220}.pill.live{color:var(--green);border-color:#2b6756}.pill.model{color:var(--amber);border-color:#665530}.pill.webgl{color:var(--cyan)}
+.statuses{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.pill{border:1px solid #334563;border-radius:999px;padding:8px 11px;font:800 10px Consolas,monospace;letter-spacing:.9px;background:#0b1220}.wsky-own .pill{cursor:pointer}@media(max-width:700px){.topbar{grid-template-columns:1fr!important}.statuses{justify-content:flex-start!important}}.pill.live{color:var(--green);border-color:#2b6756}.pill.model{color:var(--amber);border-color:#665530}.pill.webgl{color:var(--cyan)}
 .layout{display:grid;grid-template-columns:220px minmax(0,1fr) 360px;gap:14px;margin-top:14px}.panel{background:linear-gradient(180deg,rgba(14,20,35,.97),rgba(8,12,22,.97));border:1px solid var(--line);border-radius:16px;overflow:hidden}.panelHead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #1d2941}.panelTitle{font:800 11px Consolas,monospace;letter-spacing:1.3px;color:#d2def5}.badge{font:800 9px Consolas,monospace;color:var(--cyan);padding:4px 6px;border:1px solid #2b4763;border-radius:7px}
 .left{display:flex;flex-direction:column;min-height:850px}.roleList{padding:10px;display:grid;gap:8px}.roleBtn{border:1px solid #2a3856;border-radius:11px;background:#0a1120;color:#dfe7f9;padding:10px;text-align:left;cursor:pointer;transition:.15s}.roleBtn:hover,.roleBtn.active{border-color:#765dd0;background:#17142e;transform:translateY(-1px)}.roleBtn strong{display:block;font:800 11px Consolas,monospace;letter-spacing:.5px}.roleBtn span{display:block;margin-top:4px;font-size:11px;color:var(--muted)}.legend{margin-top:auto;padding:12px;border-top:1px solid #1c2942;display:grid;gap:7px;font-size:11px;color:var(--muted)}.dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px}
 .center{display:grid;gap:14px}.scenePanel{position:relative;min-height:590px}.sceneToolbar{display:flex;flex-wrap:wrap;gap:8px;padding:10px 12px;border-bottom:1px solid #1c2942}.sceneToolbar button,.chipBtn{border:1px solid #30405e;background:#0c1322;color:#dce6f9;border-radius:9px;padding:8px 10px;font:800 10px Consolas,monospace;cursor:pointer}.sceneToolbar button.active,.sceneToolbar button:hover,.chipBtn:hover{border-color:#755dd0;background:#17142e}
@@ -102,7 +108,7 @@
 <div class="app">
 <header class="topbar">
 <div><div class="eyebrow">SUSHIR // HALO TACTICAL COMMAND CENTER V12</div><h1>3D Combat Intelligence / Movement / Angle Geometry</h1><div class="sub">CINEMATIC OPERATIONS: freeze-frame tactical analysis with actual vs recommended routes, sector focus, cause classification, projected 3D callouts, and a live tactical verdict.</div></div>
-<div class="statuses"><div class="pill live">● LIVE SCENE</div><div class="pill webgl">WEBGL / ORBIT</div><div class="pill model">MODELED TENDENCY</div></div>
+<div class="statuses"><div class="pill live">● LIVE SCENE</div><div class="pill webgl">WEBGL / ORBIT</div><div class="pill model">MODELED TENDENCY</div><span id="installAt"></span></div>
 </header>
 
 <main class="layout">

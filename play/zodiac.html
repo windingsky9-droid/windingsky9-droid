@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Your sign in gold</title>
+<link rel="manifest" href="app/zodiac.json">
+<link rel="apple-touch-icon" href="app/zodiac-180.png">
+<meta name="apple-mobile-web-app-title" content="Zodiac">
+<script defer src="app/install.js" data-name="Zodiac" data-at="#installAt"></script>
 <meta name="description" content="Twelve zodiac medals in cast gold and engraved enamel that catch the light as you tilt them. Enter a birthday, see the real stars behind it, match two signs, and read the sky by eye.">
 <meta name="claude:search" content="zodiac medals, birthday sign, real constellations, two sign match, star reading game">
 <meta property="og:title" content="Your sign, struck in gold">
@@ -32,6 +36,7 @@
       <p id="bornsay" role="status">Your birthday stays on this page.</p>
     </form>
     <button type="button" id="phone" class="line" hidden>Tilt it with my phone</button>
+    <span id="installAt"></span>
   </div>
 </header>
 

@@ -34,7 +34,7 @@ body:not(.loading) #load{opacity:0;pointer-events:none;visibility:hidden;transit
 .side.w{left:0;background:var(--w);clip-path:polygon(0 0,100% 0,78% 100%,0 100%)}
 .side.b{right:0;background:var(--b);color:var(--bi);clip-path:polygon(0 0,100% 0,100% 100%,22% 100%);justify-content:flex-end;text-align:right}
 .side .nm{padding:26px 22px 34px;width:86%}
-.side h2{font-size:clamp(38px,4.9vw,88px);margin:14px 0 8px}
+.side h2{font-size:clamp(34px,4.25vw,76px);margin:14px 0 8px}
 .side p{font-weight:600;font-size:17px;line-height:1.35}
 .arr{width:52px;height:52px;border:2px solid currentColor;border-radius:5px;font:900 34px/1 var(--disp);margin-right:8px}
 .side.b .arr{margin:0 0 0 8px}.arr:hover{background:currentColor}.side.w .arr:hover::first-letter{color:var(--w)}.arr:hover{background:rgba(255,255,255,.22)}

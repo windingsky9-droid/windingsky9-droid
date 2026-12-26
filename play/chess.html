@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="WindingSkyy Arena: Rome against Greece chess with a built-in engine, war sounds, a move herald, zodiac skins and puzzles from my own games. One file; save it and it plays offline.">
 <title>WindingSkyy Chess</title>
+<link rel="manifest" href="app/chess.json">
+<link rel="apple-touch-icon" href="app/chess-180.png">
+<meta name="apple-mobile-web-app-title" content="Chess Arena">
+<link rel="icon" href="app/chess-192.png">
+<meta name="theme-color" content="#0b0c11">
+<script defer src="app/install.js" data-name="Chess Arena" data-at="#installAt"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>html,body{margin:0}[hidden]{display:none!important}</style>
@@ -298,7 +304,7 @@ a{color:var(--gold2)}
           <button class="btn gold" id="armoryBtn">⚜ Armory &amp; skins</button>
         </div>
         <div class="row" style="margin-top:10px;gap:6px">
-          <button class="btn" id="qSfx" aria-pressed="true">🔊 Sound</button><button class="btn" id="qVoice" aria-pressed="true">🗣 Voice</button><button class="btn" id="qMusic" aria-pressed="true">🥁 Music</button>
+          <button class="btn" id="qSfx" aria-pressed="true">🔊 Sound</button><button class="btn" id="qVoice" aria-pressed="true">🗣 Voice</button><button class="btn" id="qMusic" aria-pressed="true">🥁 Music</button><span id="installAt"></span>
         </div>
       </div>
       <div class="card"><h2>CHRONICLE</h2><div class="moves" id="moves" aria-live="polite"></div>

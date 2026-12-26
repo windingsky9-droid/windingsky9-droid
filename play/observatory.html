@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Celestial Observatory V15</title>
+<link rel="manifest" href="app/observatory.json">
+<link rel="apple-touch-icon" href="app/observatory-180.png">
+<meta name="apple-mobile-web-app-title" content="Observatory">
+<link rel="icon" href="app/observatory-192.png">
+<meta name="theme-color" content="#05040a">
+<script defer src="app/install.js" data-name="Observatory" data-at="#installAt" data-cls=""></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+Symbols&family=Syncopate:wght@400;700&display=swap">
@@ -391,6 +397,7 @@ if (typeof module !== 'undefined') module.exports = SkyStars;
     <button type="button" class="sound" id="soundBtn" aria-pressed="false">Sound</button>
     <button type="button" id="shotBtn">Snapshot</button>
     <button type="button" id="cleanBtn" aria-pressed="false" title="Hide the HUD (H)">Clean view</button>
+    <span id="installAt"></span>
     <button type="button" class="sheet-toggle" id="sheetBtn" aria-controls="stack" aria-expanded="false">Render stack</button>
   </div>
 </nav>
