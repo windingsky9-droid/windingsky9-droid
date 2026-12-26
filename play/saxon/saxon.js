@@ -274,7 +274,7 @@ $('#rules').innerHTML = [['Aim at head height', 'Rest your aim where a head will
   const sees = p => FOES.map(f => !WALLS.some(w => hit(f, p, w)));
   const free = p => p[0] > R0 && p[0] < 800 - R0 && p[1] > 150 && p[1] < 520 - R0 && !WALLS.some(w => hit(p, p, w, R0));
   const cover = p => { for (let r = 0; r <= 180; r += 10) for (let i = 0; i < 24; i++) { const q = [p[0] + r * Math.cos(i * .2618), p[1] + r * Math.sin(i * .2618)]; if (free(q) && !sees(q).includes(true) && !WALLS.some(w => hit(p, q, w, R0 - 4))) return Math.round(r / STEP * 2) / 2; } return 9; };
-  const START = [452, 306]; let at = [...START], pick = 0, glide = 0;
+  const START = [330, 208]; let at = [...START], pick = 0, glide = 0;
   const steps = n => n <= 1 ? 'one step' : n + ' steps';
   const show = () => {
     me.setAttribute('transform', `translate(${at[0]} ${at[1]})`);
