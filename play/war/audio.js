@@ -1,0 +1,59 @@
+/* audio.js: every sound is synthesized in the browser. No files are loaded. */
+const rnd = (a, b) => a + Math.random() * (b - a);
+export class Sfx {
+  constructor() { this.vol = { master: .8, fx: .9, music: .35, voice: .9 }; this.on = true; this.music = 'off'; this.rate = 1; this.space = 1; this.last = {} }
+  /* browsers only allow sound after a tap or key press */
+  wake() { if (this.x) { if (this.x.state === 'suspended') this.x.resume(); return } const X = window.AudioContext || window.webkitAudioContext; if (!X) return; const x = this.x = new X(); this.out = x.createGain(); const cp = x.createDynamicsCompressor(); cp.threshold.value = -14; cp.ratio.value = 5; this.out.connect(cp).connect(x.destination); this.fx = x.createGain(); this.fx.connect(this.out); this.rev = x.createConvolver(); this.wet = x.createGain(); this.fx.connect(this.rev); this.rev.connect(this.wet).connect(this.out); this.mus = x.createGain(); this.mus.connect(this.out); this.mus.connect(this.rev); const n = x.sampleRate * 2, b = this.nb = x.createBuffer(1, n, x.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; this.room(this.space); this.levels(); if (this.music !== 'off') this.play(this.music) }
+  room(s) { this.space = s; if (!this.x) return; const x = this.x, L = .35 + s * 1.5, n = x.sampleRate * L | 0, b = x.createBuffer(2, n, x.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2.8 } this.rev.buffer = b; this.wet.gain.value = .10 + .16 * s }
+  levels() { if (!this.x) return; const t = this.x.currentTime, v = this.vol; this.out.gain.setTargetAtTime(this.on ? v.master : 0, t, .03); this.fx.gain.setTargetAtTime(v.fx, t, .03); this.mus.gain.setTargetAtTime(v.music * .55, t, .2) }
+  gate(k, ms) { const n = performance.now(); if (n - (this.last[k] || 0) < ms) return true; this.last[k] = n; return false }
+  noise(d, type, f0, f1, g, q = 1, t = 0, at = .003, to) { const x = this.x; if (!x || !this.on || this.rate === Infinity) return; const s = x.createBufferSource(), f = x.createBiquadFilter(), a = x.createGain(), n = x.currentTime + t; s.buffer = this.nb; s.loop = true; f.type = type; f.Q.value = q; f.frequency.setValueAtTime(Math.max(20, f0), n); f.frequency.exponentialRampToValueAtTime(Math.max(20, f1), n + d); a.gain.setValueAtTime(0, n); a.gain.linearRampToValueAtTime(g, n + at); a.gain.exponentialRampToValueAtTime(.0008, n + d); s.connect(f).connect(a).connect(to || this.fx); s.start(n, Math.random() * 1.5); s.stop(n + d + .02) }
+  tone(type, f0, f1, d, g, t = 0, at = .003, det = 0, to) { const x = this.x; if (!x || !this.on || this.rate === Infinity) return; const o = x.createOscillator(), a = x.createGain(), n = x.currentTime + t; o.type = type; o.detune.value = det; o.frequency.setValueAtTime(f0, n); o.frequency.exponentialRampToValueAtTime(Math.max(10, f1), n + d); a.gain.setValueAtTime(0, n); a.gain.linearRampToValueAtTime(g, n + at); a.gain.exponentialRampToValueAtTime(.0008, n + d); o.connect(a).connect(to || this.fx); o.start(n); o.stop(n + d + .02) }
+
+  click(hi) { this.tone('sine', hi ? 1250 : 880, hi ? 1500 : 760, .06, .10) }
+  hover() { if (arguments.length) { const d = arguments[0]; this.tone('sine', 190, 320, d, .10, 0, .1); this.tone('triangle', 95, 150, d, .10, 0, .1); return } }
+  bad() { this.tone('square', 170, 130, .12, .05) }
+  step(k = 1) { this.noise(.07, 'bandpass', rnd(240, 420), 160, .13 * k, 1.2) }
+  hoof() { this.noise(.05, 'bandpass', rnd(700, 950), 420, .2, 3); this.tone('sine', rnd(150, 190), 90, .05, .16); this.noise(.05, 'bandpass', rnd(600, 850), 380, .14, 3, .07) }
+  thud(k = 1) { this.tone('sine', 120, 42, .18, .34 * k); this.noise(.12, 'lowpass', 700, 140, .22 * k) }
+  whoosh(k = .6) { this.noise(.32, 'bandpass', 400, 1900, .16 * k, 1.4, 0, .08) }
+  engine(d, k = 1) { this.tone('sawtooth', 48 * k, 92 * k, d, .11, 0, .06); this.tone('square', 24 * k, 47 * k, d, .07, 0, .06, 9); this.noise(d, 'lowpass', 320 * k, 620 * k, .12, 1, 0, .05) }
+  servo(d) { this.tone('sawtooth', 210, 300, d, .03, 0, .05); this.tone('square', 105, 128, d, .025, 0, .05) }
+  grind(d) { this.noise(d, 'bandpass', 190, 260, .30, 2.4, 0, .08); this.noise(d, 'lowpass', 90, 120, .30, 1, 0, .08) }
+  heli(d) { const x = this.x; if (!x || !this.on || this.rate === Infinity) return; const s = x.createBufferSource(), f = x.createBiquadFilter(), a = x.createGain(), l = x.createOscillator(), lg = x.createGain(), n = x.currentTime; s.buffer = this.nb; s.loop = true; f.type = 'lowpass'; f.frequency.value = 520; a.gain.setValueAtTime(0, n); a.gain.linearRampToValueAtTime(.17, n + .2); a.gain.setValueAtTime(.17, n + d * .7); a.gain.linearRampToValueAtTime(0, n + d); l.type = 'square'; l.frequency.value = 13; lg.gain.value = .13; l.connect(lg).connect(a.gain); s.connect(f).connect(a).connect(this.fx); s.start(n); l.start(n); s.stop(n + d + .05); l.stop(n + d + .05) }
+  neigh() { const x = this.x; if (!x || !this.on || this.rate === Infinity || this.gate('ne', 500)) return; const o = x.createOscillator(), v = x.createOscillator(), vg = x.createGain(), f = x.createBiquadFilter(), a = x.createGain(), n = x.currentTime; o.type = 'sawtooth'; o.frequency.setValueAtTime(700, n); o.frequency.linearRampToValueAtTime(1080, n + .12); o.frequency.exponentialRampToValueAtTime(430, n + .62); v.frequency.value = 13; vg.gain.value = 62; v.connect(vg).connect(o.frequency); f.type = 'bandpass'; f.frequency.value = 1250; f.Q.value = 1.6; a.gain.setValueAtTime(0, n); a.gain.linearRampToValueAtTime(.085, n + .05); a.gain.exponentialRampToValueAtTime(.001, n + .64); o.connect(f).connect(a).connect(this.fx); o.start(n); v.start(n); o.stop(n + .66); v.stop(n + .66) }
+  bark() { for (const t of [0, .17]) { this.tone('sawtooth', 430, 190, .10, .14, t); this.noise(.09, 'bandpass', 950, 520, .22, 1.6, t) } }
+  clash(p) { if (p) { this.tone('sawtooth', 330, 120, .24, .12); this.tone('square', 690, 220, .16, .05); this.noise(.2, 'highpass', 2400, 5200, .10); return } for (const [f, g, d] of [[1830, .07, .5], [2740, .055, .42], [3890, .04, .34], [5210, .028, .26]]) this.tone('triangle', f * rnd(.96, 1.05), f * .985, d, g); this.noise(.06, 'highpass', 3000, 6000, .20) }
+  gun(k = 1) { this.noise(.13, 'lowpass', 4200, 420, .30 * k, .7, 0, .001); this.tone('sine', 190, 55, .08, .26 * k) }
+  shotgun() { this.noise(.30, 'lowpass', 3000, 180, .5, .7, 0, .001); this.tone('sine', 150, 38, .20, .45); this.noise(.05, 'bandpass', 1700, 1500, .10, 4, .34); this.noise(.05, 'bandpass', 1200, 1100, .10, 4, .44) }
+  cannon() { this.noise(.7, 'lowpass', 1800, 60, .65, .7, 0, .001); this.tone('sine', 110, 26, .55, .6) }
+  rocket() { this.noise(.55, 'bandpass', 480, 1700, .24, .9, 0, .03); this.noise(.12, 'lowpass', 2600, 300, .30) }
+  boom(k = 1) { if (this.gate('bo', 45)) k *= .5; this.noise(1.1 * (.6 + .4 * k), 'lowpass', 1500, 48, .62 * k, .7, 0, .002); this.tone('sine', 92, 24, .75, .55 * k); this.noise(.5, 'bandpass', 2600, 700, .10 * k, .8, .05, .05) }
+  whistle() { this.tone('sine', 1900, 520, .42, .06, 0, .05) }
+  radio() { this.noise(.07, 'bandpass', 2100, 1900, .16, 5); this.tone('square', 1040, 1040, .06, .03, .08); this.noise(.32, 'bandpass', 1500, 1700, .06, 3, .14, .02); this.tone('square', 1040, 1040, .06, .03, .5) }
+  plasma(k = 1) { this.tone('sawtooth', 1150, 210, .20, .10 * k); this.tone('square', 580, 105, .17, .05 * k) }
+  charge(d) { this.tone('sawtooth', 110, 780, d, .06, 0, d * .8) }
+  beam() { for (const q of [-9, 0, 11]) this.tone('sawtooth', 440, 470, .9, .045, .3, .06, q); this.tone('sine', 1320, 1760, .9, .03, .3, .06) }
+  glitch() { for (let i = 0; i < 9; i++) this.tone('square', rnd(300, 2600), rnd(200, 1800), .04, .045, i * .055) }
+  zap() { for (let i = 0; i < 5; i++) this.noise(.05, 'highpass', rnd(1500, 4000), 6500, .24, .8, i * .05); this.tone('sawtooth', 118, 60, .30, .10) }
+  twang() { this.tone('triangle', 230, 92, .26, .26); this.tone('sawtooth', 460, 184, .13, .06); this.noise(.2, 'bandpass', 700, 2100, .15, 1.3) }
+  magic() { [523, 659, 784, 1047].forEach((f, i) => this.tone('sine', f, f * 1.01, .7, .055, i * .075, .03)) }
+  dissolve() { this.noise(.9, 'bandpass', 900, 3600, .06, 2.4, 0, .2) }
+  fall() { this.noise(.22, 'bandpass', 900, 380, .10, 1.2, .1, .05) }
+  select() { this.tone('triangle', 392, 392, .10, .09); this.tone('triangle', 587, 587, .12, .07, .05) }
+  check() { this.tone('sawtooth', 294, 294, .26, .09, 0, .02); this.tone('sawtooth', 440, 440, .40, .10, .16, .02); this.tone('sine', 73, 60, .5, .30) }
+  mate() { this.tone('sine', 55, 32, 1.8, .55); [147, 175, 220, 294].forEach((f, i) => this.tone('sawtooth', f, f, 1.6, .05, i * .05, .06, i * 3)) }
+  fanfare() { [[392, 0, .16], [523, .16, .16], [659, .32, .16], [784, .48, .7]].forEach(([f, t, d]) => { this.tone('sawtooth', f, f, d, .075, t, .02); this.tone('sawtooth', f / 2, f / 2, d, .06, t, .02, 6) }) }
+  lose() { [[330, 0], [311, .28], [262, .56], [196, .84]].forEach(([f, t]) => this.tone('sawtooth', f, f * .985, .5, .06, t, .03)) }
+  draw() { [[330, 0], [330, .22], [392, .44]].forEach(([f, t]) => this.tone('triangle', f, f, .34, .09, t, .02)) }
+  tick() { this.tone('square', 1700, 1700, .02, .035) }
+  crowd(k = 1) { this.noise(2.6, 'bandpass', 640, 1050, .20 * k, .75, 0, .55); this.noise(2.2, 'bandpass', 1500, 1900, .07 * k, 1.1, .1, .5); for (let i = 0; i < 6; i++) this.tone('sawtooth', rnd(190, 370), rnd(230, 430), rnd(.6, 1.3), .008 * k, rnd(0, .9), .2) }
+  notify() { this.tone('sine', 660, 660, .14, .10); this.tone('sine', 990, 990, .24, .10, .12) }
+
+  /* a quiet score that keeps composing itself: drone, slow chords and a drum */
+  play(name) { this.music = name; clearInterval(this.mt); this.mt = 0; if (!this.x || name === 'off') return; const M = { march: { r: 98, ch: [[0, 3, 7], [-4, 0, 3], [-2, 2, 5], [-5, -1, 2]], b: .62, dr: 1, w: 'sawtooth' }, legend: { r: 110, ch: [[0, 7, 12], [3, 7, 15], [-2, 5, 10], [-4, 3, 8]], b: .8, dr: 0, w: 'triangle' }, night: { r: 73, ch: [[0, 7, 14], [1, 8, 12], [-2, 5, 12], [0, 6, 13]], b: 1.05, dr: 0, w: 'sine' }, choir: { r: 131, ch: [[0, 4, 7], [-3, 0, 4], [-5, -1, 2], [-7, -3, 0]], b: .9, dr: 0, w: 'sine' } }[name]; if (!M) return; let n = 0, next = this.x.currentTime + .1; const st = s => M.r * 2 ** (s / 12);
+    const bar = () => { while (next < this.x.currentTime + .8) { const t = next - this.x.currentTime, beat = n % 4, c = M.ch[(n >> 2) % 4]; if (!beat) { for (const s of c) { this.tone(M.w, st(s), st(s), M.b * 4.4, .055, t, M.b * 1.2, rnd(-5, 5), this.mus); this.tone('sine', st(s) * 2, st(s) * 2, M.b * 4.2, .022, t, M.b * 1.6, rnd(-6, 6), this.mus) } this.tone('sine', st(c[0]) / 2, st(c[0]) / 2, M.b * 4.2, .13, t, .4, 0, this.mus) } if (M.dr) { this.tone('sine', beat ? 78 : 92, 40, .24, beat === 2 ? .13 : beat ? .06 : .26, t, .003, 0, this.mus); if (beat === 3) this.noise(.06, 'bandpass', 1500, 900, .05, 1, t + M.b / 2, .002, this.mus) } if (Math.random() < .34) { const s = c[(Math.random() * 3) | 0] + 12 * (1 + ((Math.random() * 2) | 0)); this.tone(name === 'night' ? 'sine' : 'triangle', st(s), st(s), 1.3, .036, t + rnd(0, M.b / 2), .02, 0, this.mus) } n++; next += M.b } }; bar(); this.mt = setInterval(bar, 300) }
+
+  /* the announcer uses the voice built into the browser */
+  say(text) { const S = window.speechSynthesis; if (!S || !this.on || this.rate === Infinity) return; if (S.speaking && S.pending) S.cancel(); const u = new SpeechSynthesisUtterance(text); if (!this.vc) { const v = S.getVoices().filter(v => /^en/i.test(v.lang)); this.vc = v.find(v => /daniel|george|arthur|guy|ryan|uk english male/i.test(v.name)) || v.find(v => /en-GB/i.test(v.lang)) || v[0] } if (this.vc) u.voice = this.vc; u.rate = Math.min(1.5, 1.02 * Math.max(1, this.rate * .8)); u.pitch = .82; u.volume = this.vol.voice * this.vol.master; S.speak(u) }
+}

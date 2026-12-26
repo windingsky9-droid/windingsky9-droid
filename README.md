@@ -1,7 +1,12 @@
 <a href="https://sushir-3d-studio.floot.app">
   <picture>
+    <source media="(prefers-reduced-motion: reduce) and (max-width: 600px)" srcset="assets/hero-phone.jpg">
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/hero.jpg">
+    <source media="(max-width: 600px)" srcset="assets/hero-phone.avif" type="image/avif">
+    <source media="(max-width: 600px)" srcset="assets/hero-phone.webp" type="image/webp">
+    <source srcset="assets/hero.avif" type="image/avif">
     <source srcset="assets/hero.webp" type="image/webp">
-    <img src="assets/hero.jpg" width="100%" alt="Sushir: a real-time three.js render of my photo inside a gold astrolabe engraved with the twelve zodiac signs, next to the line: I build APIs that behave and skies that actually move" title="Yes, that's a real 3D scene. The zodiac ring is engraved with real glyph outlines.">
+    <img src="assets/hero.jpg" width="100%" alt="Sushir. I fix APIs. I also put planets where the math says they go. Beside it, my photo in the middle of a path-traced gold zodiac wheel: twelve enamel signs, and all 66 lines between them lighting up one angle at a time.">
   </picture>
 </a>
 
@@ -13,7 +18,32 @@
   <a href="https://github.com/windingsky9-droid/Ssushhii/issues/new?template=service-request.yml">Start a project</a>
 </p>
 
-<img src="assets/about.svg" width="100%" alt="About me as a terminal: Python and API dev who also draws planets. Stack: Python, Flask, REST/JSON, pytest. Render: three.js, WebGL2, GLSL. Open to junior, contract and project work. Flask/API fixes from $40.">
+<p align="center">
+  <a href="https://github.com/windingsky9-droid?tab=followers"><img src="https://img.shields.io/badge/Follow-%40windingsky9--droid-0a2540?logo=github&logoColor=white&style=flat" alt="Follow windingsky9-droid on GitHub"></a>
+  <img src="https://komarev.com/ghpvc/?username=windingsky9-droid&label=profile%20views&color=0a2540&style=flat" alt="Profile views">
+  <a href="#your-move-one-game-everyone-plays"><img src="https://img.shields.io/badge/%E2%99%9F%20live%20game-your%20move-c9a45c?style=flat" alt="There's a live chess game on this page, and it's your move"></a>
+</p>
+
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/about-phone.svg">
+  <img src="assets/about.svg" width="100%" alt="What I do, in four pictures. I fix APIs: an API is how two programs talk, and when they stop talking I find out why. I place planets: they speed up near the Sun, equal slices in equal time. I draw in 3D: a ball is 320 flat triangles, the rest is light. I play chess: a knight can visit all 64 squares once and get home. Open to junior, contract and project work. Small Flask or API fixes from $40.">
+</picture>
+
+<img src="assets/me-polaroids.jpg" width="100%" alt="Three polaroids of me, Sushi, pinned on a night sky: the same selfie, lightly filtered, on a strawberry-milk pink background with hearts, a lavender sky with clouds, and a starry night with a crescent moon" title="Same face, three moods.">
+
+<a href="https://raw.githack.com/windingsky9-droid/windingsky9-droid/main/play/room.html">
+  <img src="assets/sushis-room-loop.gif" width="100%" alt="Sushi's room, an isometric diorama path-traced in Blender, looping from sundown to midnight and back: the sun sets behind hills in the window, then the planet lamp, the desk light, the ceiling light, a pink neon sign that says sushi.exe (with a flicker) and the fairy lights come on one by one while a little clock ticks from 6 pm to 6 am" title="Click to walk around it in 3D.">
+</a>
+
+<p align="center"><b><a href="https://raw.githack.com/windingsky9-droid/windingsky9-droid/main/play/room.html">Walk around my room in 3D</a></b> &nbsp;·&nbsp; drag the slider from sundown to midnight, tap the dots for the facts</p>
+
+<details>
+<summary><b>What's in my room</b> (every object is a real fact about me)</summary>
+<br>
+<img src="assets/sushis-room.jpg" width="100%" alt="Sushi's room at night with hand-written labels: a desk whose monitor shows my real sky code, a laptop showing my chess galaxy, a glowing lab flask labelled Flask, literally, three polaroids of me under a pink neon sign that says sushi.exe, a zodiac wheel, fairy lights, a window with a crescent moon, a bed with a blue Python plush, a planet lamp, and a chess table on a starry rug" title="Every object in here is a real fact about me.">
+</details>
+
+<sub>Built entirely in code: <a href="scripts/room/scene.py">scripts/room/scene.py</a> models the room and lights it, Cycles path-traces the still and the 16 frames of the loop, and the same script exports the room for the <a href="play/room.html">three.js page</a>. The photos on the wall come from <a href="scripts/polaroids">scripts/polaroids</a>, which cuts me out with on-device segmentation and matting and only changes the light, never the face.</sub>
 
 ## The sky, right now
 
@@ -21,11 +51,49 @@
   <img src="assets/sky-today.svg" width="100%" alt="Today's real sky drawn as a zodiac wheel: where the Sun, Moon and every planet stand, with their signs, degrees and the aspects between them" title="Not a horoscope. Just where everything actually is.">
 </a>
 
-A GitHub Action redraws this every morning from real planet positions. Click it to open the full Sky Wheel at this exact moment.
+Redrawn every morning from real planet positions. Click it for the full Sky Wheel, set to this exact minute.
+
+## How to read the wheel
+
+<a href="assets/math/dial-4k.jpg">
+  <img src="assets/math/dial.jpg" width="100%" alt="A path-traced gold astrolabe seen from above: a degree ring, the star patterns of the twelve constellations, twelve enamel signs with raised gold glyphs, and 66 glass arches in six colours that together make a dome">
+</a>
+
+From the outside in: the ring of 360 degrees, the star patterns, the twelve signs, and then every line you can draw between two signs. Astrologers call those lines aspects. Counting them needs no astrology:
+
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/aspects-phone.svg">
+  <img src="assets/aspects.svg" width="100%" alt="Six small wheels, one per angle. 30 degrees joins next-door neighbours. 60 degrees makes two hexagons, 90 three squares, 120 four triangles, 150 one twelve-point star, 180 six straight lines. Together 66 lines.">
+</picture>
+
+In the render each line is lifted into a half circle. Stand a half circle on any line across a ring and it always lies on the same invisible ball, so 66 separate arches add up to one clean dome. Nothing was nudged into place.
+
+The star patterns sit about one sign away from their names. Earth wobbles like a slow top, once every 26,000 years, and the names were handed out about 2,000 years ago.
+
+<sub>Path-traced in Blender from <a href="scripts/zodiac_dial.py">one Python script</a>. Click the picture for 4K.</sub>
+
+## Sushi & Ismael, with my GitHub in orbit
+
+<a href="https://raw.githack.com/windingsky9-droid/windingsky9-droid/main/play/github.html">
+  <img src="assets/github-orrery-replay.webp" width="100%" alt="A 3D star system replaying my GitHub history: two stars, Sushi in ice-blue and Ismael in gold, at the centre; my repos as planets orbiting both with pull-request moons; and a gold zodiac wheel where commit columns rise day by day as the date runs from August to today" title="Press Replay on the live page to watch it grow.">
+</a>
+
+**Two stars, one system.** Sushi (ice-blue and lime) and Ismael (gold and rose) orbit each other like a binary star, joined by a lilac double helix. Every repo is a planet circling them both, striped with its own languages. Pull requests are its moons, gold once merged. Each commit stands on a zodiac year wheel at the degree the Sun held that day.
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><a href="https://raw.githack.com/windingsky9-droid/windingsky9-droid/main/play/github.html"><img src="assets/github-orrery.jpg" alt="The whole system: the binary star in its gold armillary, two repo planets with their moons, and the year wheel with commit columns from Leo to Sagittarius and a beam marking today"></a><br><b>The whole system.</b> Every commit on the wheel, every pull request a moon.</td>
+    <td width="50%" valign="top"><a href="https://raw.githack.com/windingsky9-droid/windingsky9-droid/main/play/github.html"><img src="assets/github-orrery-pair.jpg" alt="Close up: Ismael, a gold star with a rose halo, and Sushi, an ice-blue star with a lime halo, joined by a glowing double helix inside gold rings"></a><br><b>Up close.</b> Equal mass and a slightly eccentric orbit: a little closer, a little further, always back.</td>
+  </tr>
+</table>
+
+**[▶ Fly through it live](https://raw.githack.com/windingsky9-droid/windingsky9-droid/main/play/github.html)**. On your first visit a guided tour flies you to each part with a one-line caption, then replays everything from the first commit. Press **✦ Tour** (or **T**) any time to see it again, or **[watch the one-minute tour film](https://raw.githack.com/windingsky9-droid/windingsky9-droid/main/assets/github-orrery-tour.mp4)**. It reads fresh data from the GitHub API, and [a script](scripts/github_orrery.py) bakes a snapshot into [the page](play/github.html) every morning so it also works offline.
 
 ## What I know
 
-<img src="assets/skills.svg" width="100%" alt="My skills drawn as four constellations. The Backend: Python, Flask, REST/JSON, pytest, Gunicorn, Docker. The Renderer: three.js, WebGL2, GLSL, JavaScript, HDR bloom, HTML/CSS. The Automaton: GitHub Actions, Playwright, CI checks, AI/MCP APIs, CodeQL. The Astrolabe: zodiac math, ephemerides, Kepler orbits, PyEphem checks, a real star catalogue." title="Bigger star, more coffee.">
+<img src="assets/skills.svg" width="100%" alt="What I know, drawn as four constellations. The Backend: Python, Flask, REST/JSON, pytest, Gunicorn, Docker. The Renderer: three.js, WebGL2, GLSL, JavaScript, HDR bloom, HTML/CSS. The Automaton: GitHub Actions, Playwright, CI checks, AI/MCP APIs, CodeQL. The Astrolabe: zodiac math, ephemerides, Kepler orbits, PyEphem checks, a real star catalogue.">
+
+<img src="assets/character-sheet.svg" width="100%" alt="My character sheet, every number real. Level 1,014: one level per chess win. Class Backend Mage, subclass Sky Painter. Stats: 2,122 chess games, 76% accuracy, 27% of lost positions saved, Moon position error 0.028 degrees. Special moves, inventory, equipped skills, a weakness (I hang the knight), and a code panel that types out the spiral behind my chess galaxy" title="Silly, but every number on it is true.">
 
 ## Math, path-traced
 
@@ -33,12 +101,12 @@ A GitHub Action redraws this every morning from real planet positions. Click it 
   <img src="assets/math/hopf.jpg" width="100%" alt="The Hopf fibration, path-traced in Blender: 40 pastel rings on three nested tori, every ring linked with every other ring exactly once" title="Four dimensions, flattened to three, flattened again to your screen.">
 </p>
 
-**The Hopf fibration.** Each ring is a single point of an ordinary sphere, lifted into four dimensions and projected back down. No two rings touch, and every pair is linked exactly once.
+**The Hopf fibration.** Every ring here started as one dot on an ordinary ball. Send the dots through four dimensions and back, and each one comes home as a ring. No two rings touch, and every pair is linked like a chain, exactly once.
 
 <table>
   <tr>
-    <td width="50%" valign="top"><img src="assets/math/lorenz.jpg" alt="Two runs of the Lorenz system that start one billionth apart: one pastel tube, then a pearl-white tube peeling away from it after the gold bead where they split" title="The butterfly is literal."><br><b>Two Lorenz runs, 10⁻⁹ apart.</b> Same equations, RK4 at dt = 0.002. They stay within one unit of each other until t ≈ 32.1 (the glowing bead), then go their own way.</td>
-    <td width="50%" valign="top"><img src="assets/math/knot.jpg" alt="The T(3,7) torus knot seen from above: a candy-coloured tube forming a seven-petal rosette" title="Can't untie it. That's proven."><br><b>The T(3,7) torus knot.</b> Three turns around the axis, seven through the hole. It crosses itself 14 times, and no drawing of it gets by with fewer.</td>
+    <td width="50%" valign="top"><img src="assets/math/lorenz.jpg" alt="Two runs of the Lorenz system that start one billionth apart: one pastel tube, then a pearl-white tube peeling away from it after the gold bead where they split" title="The butterfly is literal."><br><b>The butterfly effect.</b> Two weather models with the same rules, started a billionth apart. They fly as one until the glowing bead (t ≈ 32.1), then never agree again.</td>
+    <td width="50%" valign="top"><img src="assets/math/knot.jpg" alt="The T(3,7) torus knot seen from above: a candy-coloured tube forming a seven-petal rosette" title="Can't untie it. That's proven."><br><b>A knot nobody can untie.</b> Three laps round the middle, seven through the hole. It crosses itself 14 times, and there is a proof that you cannot draw it with fewer.</td>
   </tr>
 </table>
 
@@ -46,16 +114,16 @@ A GitHub Action redraws this every morning from real planet positions. Click it 
   <img src="assets/math/complex.jpg" width="100%" alt="A rainbow-coloured slab whose top surface is the graph of a complex function: two sharp spikes, three ringed wells, and colours that cycle around each of them" title="Two spikes, three holes, one theorem.">
 </p>
 
-**The landscape of f(z) = (z² − 1)(z − 2 − i)² / (z² + 2 + 2i).** Height is the size of f and colour is its angle. The two spikes are its poles and the wells are its zeros; the many-ringed well is a double zero, and every ring marks f doubling in size. Go once round the rim and the colours cycle exactly twice: 4 zeros minus 2 poles.
+**One formula as a landscape.** The formula is f(z) = (z² − 1)(z − 2 − i)² / (z² + 2 + 2i). Height is how big the answer is, colour is which way it points. Spikes are where it blows up, wells are where it hits zero. Walk once round the edge and the colours repeat exactly twice, because 4 zeros minus 2 spikes is 2.
 
 <table>
   <tr>
-    <td width="50%" valign="top"><img src="assets/math/klein.jpg" alt="A Klein bottle made of iridescent soap film floating in a starry sky, its neck curving back down through its own wall" title="Holds nothing. Perfectly."><br><b>A Klein bottle in soap film.</b> One surface and no inside: pour water in and it comes out on the outside. The neck only passes through the wall because three dimensions are too few to hold it.</td>
-    <td width="50%" valign="top"><img src="assets/math/menger.jpg" alt="A level-3 Menger sponge balanced on one corner, shaded from mint at the bottom to gold at the top, riddled with square holes at three sizes" title="Mostly holes, all of them on purpose."><br><b>A level-3 Menger sponge.</b> 8,000 cubes, with 11,683 cut away and 40.6% of the block left. Keep carving forever and the volume drops to zero while the surface area becomes infinite. It's 2.727-dimensional.</td>
+    <td width="50%" valign="top"><img src="assets/math/klein.jpg" alt="A Klein bottle made of iridescent soap film floating in a starry sky, its neck curving back down through its own wall" title="Holds nothing. Perfectly."><br><b>A bottle with no inside.</b> Pour water into a Klein bottle and it runs out over the outside, because they are the same side. The neck only cuts through the wall because it needs a fourth dimension to go round.</td>
+    <td width="50%" valign="top"><img src="assets/math/menger.jpg" alt="A level-3 Menger sponge balanced on one corner, shaded from mint at the bottom to gold at the top, riddled with square holes at three sizes" title="Mostly holes, all of them on purpose."><br><b>All surface, no sponge.</b> Cut the middle out of a cube, then out of every smaller cube. After three rounds 40.6% is left. Keep going forever and there is nothing left to weigh and endless wall to paint.</td>
   </tr>
   <tr>
-    <td width="50%" valign="top"><img src="assets/math/zodiac.jpg" alt="A gold armillary sphere around a glowing sun, with a blue zodiac band carrying the twelve sign glyphs" title="Astronomy and astrology, same ring."><br><b>A zodiac armillary.</b> The blue band is tilted 23.44° from the gold equator ring, the real tilt of Earth's axis. Twelve signs, 30° each, with the sun in the middle.</td>
-    <td width="50%" valign="top"><img src="assets/math/mobius.jpg" alt="A checkerboard twisted into a Möbius strip, with a file of pearl and gold pawns that stand upright at the front and hang upside down at the far side" title="Good luck castling."><br><b>Chess on a Möbius strip.</b> Eleven pawns march down one file of a 132-square board without crossing an edge, yet the far ones hang upside down. The board has one side and one edge.</td>
+    <td width="50%" valign="top"><img src="assets/math/zodiac.jpg" alt="A gold armillary sphere around a glowing sun, with a blue zodiac band carrying the twelve sign glyphs" title="Astronomy and astrology, same ring."><br><b>Why there are seasons.</b> Gold is Earth's equator, blue is the path of the Sun through the twelve signs. The gap between them is 23.44°, and that gap is summer and winter.</td>
+    <td width="50%" valign="top"><img src="assets/math/mobius.jpg" alt="A checkerboard twisted into a Möbius strip, with a file of pearl and gold pawns that stand upright at the front and hang upside down at the far side" title="Good luck castling."><br><b>Chess on a Möbius strip.</b> Eleven pawns walk straight ahead on a 132-square board and never cross an edge, yet the far ones hang upside down. The board has one side.</td>
   </tr>
 </table>
 
@@ -140,7 +208,7 @@ Positions were checked against PyEphem at 240 dates:
   </tr>
 </table>
 
-An interactive three.js tactical visualization with camera controls, replay analysis, route overlays and a cinematic Director Mode. Tactical values are modeled demo values, not official Halo telemetry. Low-key version: **I made the angles move, then made them explain themselves.** [Open V12 live](https://rawcdn.githack.com/windingsky9-droid/Ssushhii/577dedc7c30d6bafe16ef8f09178a832e075afe0/showcase/SUSHIR_HALO_TACTICAL_COMMAND_CENTER_V12_CINEMATIC_OPERATIONS.html) · [Source](https://github.com/windingsky9-droid/Ssushhii/tree/main/showcase)
+An interactive three.js tactical visualization with camera controls, replay analysis, route overlays and a cinematic Director Mode. Tactical values are modeled demo values, not official Halo telemetry. [Open V12 live](https://rawcdn.githack.com/windingsky9-droid/Ssushhii/577dedc7c30d6bafe16ef8f09178a832e075afe0/showcase/SUSHIR_HALO_TACTICAL_COMMAND_CENTER_V12_CINEMATIC_OPERATIONS.html) · [Source](https://github.com/windingsky9-droid/Ssushhii/tree/main/showcase)
 
 ### Duo Display, path-traced in Blender
 
@@ -285,7 +353,13 @@ retrograde = speed < 0   # the planet looks like it's moving backwards
 ```
 <sub>From <a href="scripts/sky_today.py">scripts/sky_today.py</a></sub>
 
-## Chess
+## What I play
+
+### Chess
+
+<img src="assets/chess-galaxy.jpg" width="100%" alt="All 2,122 of my chess games as stars in a spiral galaxy: the first game from 2021 at the core and the newest at the rim. Gold stars are wins, blue stars are losses, white stars are draws." title="Every game I've played. Yes, all of them.">
+
+<sub>Every game I've played on chess.com, one star each: <b>2,122 games</b> since September 2021, spiralling out from the core to today at the rim. Gold = 1,014 wins, blue = 1,041 losses, white = 67 draws. The bigger gold stars are wins over higher-rated players. Path-traced in Blender by <a href="scripts/chess_galaxy.py">scripts/chess_galaxy.py</a>.</sub>
 
 <a href="https://www.chess.com/member/WindingSkyy">
   <img src="assets/chess.svg" width="100%" alt="Chess card for WindingSkyy on chess.com: rapid rating with a sparkline, win record, win rates as white and as black, the last ten results and go-to openings with win rates" title="The rating goes up. Slowly. Like a planet.">
@@ -303,6 +377,46 @@ What Stockfish 16 found when it graded 1,987 of my games:
 | Lost positions saved | 27% (279 of 1,026) |
 | Piece I hang most | the knight, 515 times |
 
+### Today's puzzle
+
+<a href="https://raw.githack.com/windingsky9-droid/windingsky9-droid/main/play/chess.html">
+  <img src="assets/puzzle-today.svg" width="100%" alt="Today's chess puzzle: a real position from one of my own games where I had a winning move and missed it, with the move I played instead and the answer printed upside down" title="The answer is upside down. No peeking.">
+</a>
+
+<sub>A new one every morning, from the 30 positions where Stockfish caught me holding a win and letting it go. Turn your screen around for the answer, or play them all in the <a href="https://raw.githack.com/windingsky9-droid/windingsky9-droid/main/play/chess.html">Arena</a>. Drawn by <a href="scripts/puzzle_today.py">scripts/puzzle_today.py</a>.</sub>
+
+<!-- COMMUNITY-CHESS:START -->
+
+### Your move: one game, everyone plays
+
+<p align="center"><img src="assets/live-board.svg" width="440" alt="Community chess, game 1: the current board with White to move"></p>
+
+**Game 1 · move 1 · White to play.** Nobody has moved yet: the first move is yours.
+
+Click a move, then press **Submit new issue** on the page that opens. No typing needed. The board updates in about a minute.
+
+| Piece | Moves |
+| :-- | :-- |
+| ♙ Pawn | [a3](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Ca2a3%7C1&body=Just+press+%2A%2ASubmit+new+issue%2A%2A.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [a4](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Ca2a4%7C1&body=Just+press+%2A%2ASubmit+new+issue%2A%2A.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [b3](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Cb2b3%7C1&body=Just+press+%2A%2ASubmit+new+issue%2A%2A.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [b4](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Cb2b4%7C1&body=Just+press+%2A%2ASubmit+new+issue%2A%2A.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [c3](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Cc2c3%7C1&body=Just+press+%2A%2ASubmit+new+issue%2A%2A.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [c4](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Cc2c4%7C1&body=Just+press+%2A%2ASubmit+new+issue%2A%2A.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [d3](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Cd2d3%7C1&body=Just+press+%2A%2ASubmit+new+issue%2A%2A.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [d4](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Cd2d4%7C1&body=Just+press+%2A%2ASubmit+new+issue%2A%2A.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [e3](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Ce2e3%7C1&body=Just+press+%2A%2ASubmit+new+issue%2A%2A.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [e4](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Ce2e4%7C1&body=Just+press+%2A%2ASubmit+new+issue%2A%2A.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [f3](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Cf2f3%7C1&body=Just+press+%2A%2ASubmit+new+issue%2A%2A.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [f4](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Cf2f4%7C1&body=Just+press+%2A%2ASubmit+new+issue%2A%2A.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [g3](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Cg2g3%7C1&body=Just+press+%2A%2ASubmit+new+issue%2A%2A.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [g4](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Cg2g4%7C1&body=Just+press+%2A%2ASubmit+new+issue%2A%2A.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [h3](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Ch2h3%7C1&body=Just+press+%2A%2ASubmit+new+issue%2A%2A.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [h4](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Ch2h4%7C1&body=Just+press+%2A%2ASubmit+new+issue%2A%2A.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) |
+| ♘ Knight | [Na3](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Cb1a3%7C1&body=Just+press+%2A%2ASubmit+new+issue%2A%2A.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [Nc3](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Cb1c3%7C1&body=Just+press+%2A%2ASubmit+new+issue%2A%2A.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [Nf3](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Cg1f3%7C1&body=Just+press+%2A%2ASubmit+new+issue%2A%2A.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [Nh3](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Cg1h3%7C1&body=Just+press+%2A%2ASubmit+new+issue%2A%2A.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) |
+
+<sub>Be the first name on the board. Moves are checked by <a href="scripts/community_chess.py">scripts/community_chess.py</a> in a GitHub Action.</sub>
+
+<!-- COMMUNITY-CHESS:END -->
+
+### Arma Reforger
+
+<picture>
+  <source media="(max-width: 600px)" srcset="assets/mortar-phone.svg">
+  <img src="assets/mortar.svg" width="100%" alt="Four shells leave a mortar at the same speed. At 45 degrees the shell goes farthest. At 60 degrees it covers 87 percent of that, at 75 degrees half, at 85 degrees 17 percent. The closest one lands last.">
+</picture>
+
+Its island, Everon, is 51 km² with nowhere good to stand. The maths behind the mortars is simple and backwards: the tube only points between 45° and 85°, so to hit something **closer** you aim **higher**.
+
+Army sights count in mils, 6,400 to a circle, because one mil is about one metre wide at one kilometre. A truck two metres wide that covers one mil is two kilometres away.
+
+<sub>The curves leave out air drag, so read them as the idea and not as a range table. The 45° to 85° is the real M252 (800 to 1,515 mils in the US Army manual), island size from the <a href="https://store.steampowered.com/app/1874880/Arma_Reforger/">Steam page</a>.</sub>
+
 ## What I can help with
 
 - Diagnose small Flask and REST endpoint issues.
@@ -317,4 +431,4 @@ What Stockfish 16 found when it graded 1,987 of my games:
 
 Small Flask/API fixes can start at **$40 USD**, subject to confirming the exact issue and scope first.
 
-<sub>This profile redraws its sky, chess card and work board every morning. The scripts live in <a href="scripts">scripts/</a>, and the header is a real three.js scene rendered frame by frame.</sub>
+<sub>This profile redraws its sky, today's puzzle, its chess card and its work board every morning, and the community game moves whenever someone plays. The scripts live in <a href="scripts">scripts/</a>, and the header is a Blender scene, path-traced frame by frame.</sub>
