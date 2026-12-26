@@ -1,10 +1,10 @@
 # The new set: every piece is put together from carved parts. Units: a square is 100 x 100, y goes down.
-import json,sys,numpy as np
+import os,sys,numpy as np
 from PIL import Image,ImageDraw,ImageFont
 from scipy import ndimage as nd
 from svgelements import Path as SVG
 N=800;S=N/100.0;I=np.arange(N)
-SIGN=json.load(open('/home/user/windingsky9-droid/scripts/zodiac/signs.json'))
+HERE=os.path.dirname(os.path.abspath(__file__))+'/'
 def edt(m):return nd.distance_transform_edt(m>.5)/S
 def bev(d,r):
     t=np.clip(d/max(r,1e-3),0,1);return np.sqrt(np.clip(1-(1-t)**2,0,1))
@@ -29,8 +29,8 @@ def icon(name,cx,top,h,parts=None,flip=False,wide=1.0):
         if name.startswith('sign:'):
             im=Image.new('L',(1024,1024))
             from subprocess import run
-            im=Image.open(f'icons/{name[5:]}-sign.png').convert('L')
-        else:im=Image.open(f'icons/{name}.png').convert('L')
+            im=Image.open(f'{HERE}icons/{name[5:]}-sign.png').convert('L')
+        else:im=Image.open(f'{HERE}icons/{name}.png').convert('L')
         a=np.asarray(im,np.float32)/255;lab,n=nd.label(a>.5,np.ones((3,3)));lab=np.where(lab>0,lab,nd.maximum_filter(lab,5));ys,xs=np.nonzero(a>.5);_ic[name]=(a,lab,(xs.min(),ys.min(),xs.max()+1,ys.max()+1))
     a,lab,(x0,y0,x1,y1)=_ic[name];m=a if parts is None else a*np.isin(lab,parts);m=m[y0:y1,x0:x1]
     if flip:m=m[:,::-1]

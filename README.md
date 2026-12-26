@@ -64,7 +64,7 @@
 
 ### Your move: one game, everyone plays
 
-<p align="center"><img src="assets/live-board.svg" width="440" alt="Community chess, game 1: the current board with White to move"></p>
+<p align="center"><img src="assets/live-board.webp" width="560" alt="Community chess, game 1: the current board with White to move"></p>
 
 **Game 1 · move 1 · White to play.** Nobody has moved yet: the first move is yours.
 

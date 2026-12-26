@@ -52,8 +52,6 @@ for x,y in((-15.5,20.5),(15.5,20.5),(-10,26.5),(10,26.5)):        # great brazie
     light((x,y-.4,3.9),1150,(1,.5,.18),.6)
 # banners
 from PIL import Image,ImageDraw,ImageFont
-import json
-gi=json.load(open(D+'/icons/gi.json'))['icons']
 def ban(side):
     w,h=300,860;c=((150,16,26),(96,6,14)) if side=='r' else ((26,88,170),(10,44,104));yy,xx=np.mgrid[0:h,0:w];fold=np.cos(xx/w*np.pi*7+np.sin(yy/140))*.5+.5;im=np.zeros((h,w,4),np.float32);im[...,:3]=(np.array(c[1])+(np.array(c[0])-np.array(c[1]))*fold[...,None])/255;im[...,3]=1;m=np.minimum(xx,w-1-xx);g=((m>14)&(m<24))|((yy>18)&(yy<28)&(m>14))
     tail=yy>h-150;im[...,3]=np.where(tail&((yy-(h-150))>150*np.abs(xx-w/2)/(w/2)*1.0),0,1);ic=np.asarray(Image.open(D+'/icons/'+('laurels' if side=='r' else 'spartan-helmet')+'.png').convert('L').resize((200,200),3),np.float32)/255;e=np.zeros((h,w));e[250:450,50:250]=ic;f=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf',33 if side=='r' else 38);t=Image.new('L',(w,h));ImageDraw.Draw(t).text((w/2,350 if side=='r' else 520),'SPQR' if side=='r' else 'ΕΛΛΑΣ',font=f,fill=255,anchor='mm');e=np.maximum(e,np.asarray(t,np.float32)/255);k=np.maximum(e,g*1.0)[...,None];im[...,:3]=im[...,:3]*(1-k)+np.array([.86,.60,.22])*k;i=bpy.data.images.new('b'+side,w,h,alpha=True);i.pixels.foreach_set(im[::-1].ravel());i.pack();m=bpy.data.materials.new('b'+side);m.use_nodes=True;nt=m.node_tree;b=nt.nodes['Principled BSDF'];x=nt.nodes.new('ShaderNodeTexImage');x.image=i;nt.links.new(x.outputs[0],b.inputs['Base Color']);nt.links.new(x.outputs[1],b.inputs['Alpha']);nt.links.new(x.outputs[0],b.inputs['Emission Color']);b.inputs['Emission Strength'].default_value=.16;b.inputs['Roughness'].default_value=.8;return m

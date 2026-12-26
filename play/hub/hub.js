@@ -7,7 +7,7 @@ const ROSE = { name: 'War Table', text: 'Chess in 3D where every piece is a sold
 const DOORS = [
   { sign: 'Aries', name: 'Sushir Saxon', text: 'My Halo war-band: seven shields, what each one does, and a war table that shows it.', href: 'saxon.html', pic: 'saxon', c: '#d8323f' },
   { sign: 'Taurus', name: 'Sky Wheel', text: 'A chart of the real sky for any moment from 1800 to 2050.', href: 'sky-wheel.html', pic: 'wheel', c: '#1f9d63' },
-  { sign: 'Gemini', name: 'WindingSkyy Arena', text: 'Rome against Greece, war horns, and puzzles from my own games.', href: 'chess.html', pic: 'arena', c: '#e77fae' },
+  { sign: 'Gemini', name: 'WindingSkyy Arena', text: 'Rome against Greece with carved pieces. Play real people, the computer, or a friend beside you.', href: 'chess.html', pic: 'arena', c: '#e77fae' },
   { sign: 'Cancer', name: 'My room', text: 'Walk round it in 3D and drag the slider from sundown to midnight.', href: 'room.html', pic: 'room', c: '#3d6fe0' },
   { sign: 'Leo', name: 'Your sign in gold', text: 'Twelve medals that catch the light, and where the Sun really was on your birthday.', href: 'zodiac.html', pic: 'sign', c: '#d8323f' },
   { sign: 'Virgo', name: 'Systems Lab', text: 'Plain guides on APIs, demo mode, WebGL and working with AI.', href: 'https://sushir-systems-lab.netlify.app', pic: 'lab', c: '#1f9d63' },

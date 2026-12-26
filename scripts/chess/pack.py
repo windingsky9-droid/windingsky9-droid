@@ -1,7 +1,7 @@
 # Packs the renders for the page: strips of six, one armoury sheet, boards, arena.
 import os,sys
 from PIL import Image
-D=os.path.dirname(os.path.abspath(__file__))+'/out/';O=sys.argv[1] if len(sys.argv)>1 else '/home/user/windingsky9-droid/play/chess/';os.makedirs(O,exist_ok=True)
+D=os.path.dirname(os.path.abspath(__file__))+'/out/';O=sys.argv[1] if len(sys.argv)>1 else os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../play/chess/');os.makedirs(O,exist_ok=True)
 F='legion hoplite zodiac classic'.split();P='marble gold crimson ivory jade starlight sushi obsidian bronze aegean onyx basalt ez neonrose neonmint'.split();B='colosseum forum mosaic vase aegean purple olive night tournament walnut obsidian papyrus'.split()
 n=0;sh=Image.new('RGBA',(15*96,8*96));full=True
 for i,f in enumerate(F):

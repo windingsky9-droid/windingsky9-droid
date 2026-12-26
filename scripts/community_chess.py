@@ -27,6 +27,8 @@ ROOT = Path(__file__).resolve().parent.parent
 STATE = ROOT / "chess" / "game.json"
 GAMES = ROOT / "chess" / "games"
 BOARD = ROOT / "assets" / "live-board.svg"
+PICTURE = ROOT / "assets" / "live-board.webp"
+ART = ROOT / "play" / "chess"
 README = ROOT / "README.md"
 REPO = os.environ.get("REPO", "windingsky9-droid/windingsky9-droid")
 START, END = "<!-- COMMUNITY-CHESS:START -->", "<!-- COMMUNITY-CHESS:END -->"
@@ -85,18 +87,68 @@ def draw_board(board: chess.Board) -> None:
     BOARD.write_text(svg)
 
 
+def draw_picture(board: chess.Board) -> bool:
+    """The same position with the carved pieces of Chess Arena. Needs Pillow; without it the plain board is shown."""
+    files = [ART / "board-colosseum.webp", ART / "legion-marble.webp", ART / "hoplite-obsidian.webp"]
+    try:
+        from PIL import Image, ImageDraw, ImageFilter, ImageFont
+    except ImportError:
+        return False
+    if not all(f.exists() for f in files):
+        return False
+    size = 1140
+    cell, edge = size * 150 / 1368, size * 84 / 1368        # one square and the frame, as the board was rendered
+    img = Image.open(files[0]).convert("RGB").resize((size, size), Image.LANCZOS).convert("RGBA")
+
+    def corner(sq: int) -> tuple[float, float]:
+        return edge + chess.square_file(sq) * cell, edge + (7 - chess.square_rank(sq)) * cell
+
+    light = Image.new("RGBA", img.size)
+    pen = ImageDraw.Draw(light)
+    if board.move_stack:
+        for sq in (board.peek().from_square, board.peek().to_square):
+            x, y = corner(sq)
+            pen.rectangle([x, y, x + cell, y + cell], fill=(255, 196, 64, 120))
+    if board.is_check():
+        x, y = corner(board.king(board.turn))
+        glow = Image.new("L", img.size)
+        ImageDraw.Draw(glow).ellipse([x + 4, y + 4, x + cell - 4, y + cell - 4], fill=230)
+        light.paste((226, 34, 34, 255), (0, 0), glow.filter(ImageFilter.GaussianBlur(14)))
+    img.alpha_composite(light)
+    font = ImageFont.load_default(22)
+    pen = ImageDraw.Draw(img)
+    for i in range(8):
+        for sq, text, dx, dy, anchor in ((chess.square(i, 0), "abcdefgh"[i], cell - 7, cell - 5, "rs"),
+                                         (chess.square(0, i), str(i + 1), 7, 5, "la")):
+            x, y = corner(sq)
+            dark = (chess.square_file(sq) + chess.square_rank(sq)) % 2 == 0
+            pen.text((x + dx, y + dy), text, font=font, anchor=anchor,
+                     fill=(255, 236, 196) if dark else (92, 48, 26), stroke_width=1,
+                     stroke_fill=(60, 26, 12) if dark else (255, 246, 226))
+    strips = {chess.WHITE: Image.open(files[1]).convert("RGBA"), chess.BLACK: Image.open(files[2]).convert("RGBA")}
+    n = round(cell)
+    for sq, piece in sorted(board.piece_map().items(), key=lambda kv: -kv[0]):
+        k = "pnbrqk".index(chess.piece_symbol(piece.piece_type))
+        x, y = corner(sq)
+        img.alpha_composite(strips[piece.color].crop((k * 256, 0, k * 256 + 256, 256)).resize((n, n), Image.LANCZOS),
+                            (round(x), round(y)))
+    img.convert("RGB").save(PICTURE, quality=84, method=6)
+    return True
+
+
 def avatar(login: str, size: int = 28) -> str:
     return (f'<a href="https://github.com/{login}"><img src="https://github.com/{login}.png?size={size * 2}" '
             f'width="{size}" height="{size}" alt="@{login}" title="@{login}"></a>')
 
 
-def section(state: dict, board: chess.Board) -> str:
+def section(state: dict, board: chess.Board, picture: bool = False) -> str:
     game = state["game"]
     n_moves = len(state["moves"])
     turn = "White" if board.turn == chess.WHITE else "Black"
     full = board.fullmove_number
     lines = [START, "", "### Your move: one game, everyone plays", ""]
-    lines.append('<p align="center"><img src="assets/live-board.svg" width="440" '
+    src, width = ("live-board.webp", 560) if picture else ("live-board.svg", 440)
+    lines.append(f'<p align="center"><img src="assets/{src}" width="{width}" '
                  f'alt="Community chess, game {game}: the current board with {turn} to move"></p>')
     lines.append("")
     status = f"**Game {game} · move {full} · {turn} to play.**"
@@ -148,9 +200,9 @@ def section(state: dict, board: chess.Board) -> str:
     return "\n".join(lines)
 
 
-def write_readme(state: dict, board: chess.Board) -> None:
+def write_readme(state: dict, board: chess.Board, picture: bool = False) -> None:
     text = README.read_text()
-    block = section(state, board)
+    block = section(state, board, picture)
     if START in text and END in text:
         pre, rest = text.split(START, 1)
         _, post = rest.split(END, 1)
@@ -223,7 +275,7 @@ def play() -> int:
             f"Send the [profile](https://github.com/{REPO}#your-move-one-game-everyone-plays) to a friend to answer it.")
     save(state)
     draw_board(board)
-    write_readme(state, board)
+    write_readme(state, board, draw_picture(board))
     comment.write_text(msg)
     return 0
 
@@ -233,7 +285,7 @@ def render() -> int:
     board = replay(state)
     save(state)
     draw_board(board)
-    write_readme(state, board)
+    write_readme(state, board, draw_picture(board))
     return 0
 
 

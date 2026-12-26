@@ -28,8 +28,8 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install python-chess
-        run: pip install chess==1.11.2
+      - name: Install python-chess and Pillow
+        run: pip install chess==1.11.2 pillow==12.0.0
 
       - name: Play the move
         env:
@@ -44,7 +44,7 @@ jobs:
         env:
           ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
         run: |
-          git add chess assets/live-board.svg README.md
+          git add chess assets/live-board.svg assets/live-board.webp README.md
           if git diff --cached --quiet; then echo "Nothing changed"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

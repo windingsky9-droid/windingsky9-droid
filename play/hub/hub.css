@@ -64,8 +64,8 @@ footer p { margin: 0 0 10px }
   #sound { position: absolute; top: calc(3.0 * var(--u)); left: 8px; right: auto; bottom: auto; font-size: 13px; padding: 9px 12px }
   #window .cat { display: none }
   .lead br { display: none }
-  .now { position: absolute; left: 16px; right: 16px; top: calc(var(--cy) + 6.45 * var(--u) + 26px); text-align: center; font-size: 13.5px }
-  .now { background: none; padding: 0 } .now br { display: none }
+  .now { position: absolute; left: 16px; right: 16px; top: calc(var(--cy) + 6.45 * var(--u) + 24px); text-align: center; font-size: 13.5px }
+  .now { padding: 6px 12px; background: #1b0b22d9 } .now br { display: none }
   .plaque { top: calc(var(--cy) + 6.45 * var(--u) + 80px); transform: translateX(-50%); padding: 12px 14px; gap: 12px }
   .plaque b { font-size: 24px }
   main { top: calc(var(--cy) + 6.45 * var(--u) + 236px); padding-inline: 16px }
