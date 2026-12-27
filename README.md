@@ -76,7 +76,7 @@ I play as **[WindingSkyy](https://www.chess.com/member/WindingSkyy)** on chess.c
 
 Too far to see: **Uranus** in Gemini (moving backwards) · **Neptune** in Aries · **Pluto** in Aquarius
 
-**Moon:** waning gibbous, 86% lit. Full moon in 26 days, new moon in 12 days.
+**Moon:** waning gibbous, 82% lit. Full moon in 26 days, new moon in 11 days.
 <!-- SKY:END -->
 
 GitHub works out where everything is and renders this again every morning. Click it for the live wheel.
