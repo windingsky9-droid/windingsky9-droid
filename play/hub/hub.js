@@ -14,7 +14,7 @@ const DOORS = [
   { sign: 'Libra', name: 'Market Observatory', text: 'A research dashboard. The numbers are demo data and say so.', href: 'market/index.html', pic: 'market', c: '#e77fae' },
   { sign: 'Scorpio', name: 'Erebus', text: 'A black hole that bends the light behind it into a ring.', href: 'observatory.html?shot=erebus', pic: 'erebus', c: '#3d6fe0' },
   { sign: 'Sagittarius', name: 'Halo Command Center', text: 'A 3D tactics map with replays and a Director Mode. Fan made, modelled numbers.', href: 'halo.html', pic: 'halo', c: '#d8323f' },
-  { sign: 'Capricorn', name: 'GitHub orrery', text: 'My GitHub as a star system: every repo a planet, every pull request a moon.', href: 'github.html', pic: 'orrery', c: '#1f9d63' },
+  { sign: 'Capricorn', name: '3D Chess', text: 'Six boards, moving skies and an easy-to-see mode. It can even play by itself.', href: 'chess3d.html', pic: 'chess3d', c: '#1f9d63' },
   { sign: 'Aquarius', name: 'Celestial Observatory', text: 'Six worlds round one sun, with 3,232 real stars behind them.', href: 'observatory.html', pic: 'observatory', c: '#e77fae' },
   { sign: 'Pisces', name: 'Winding Sky', text: 'Type a few words and a small living planet grows from them.', href: 'winding-sky.html', pic: 'planet', c: '#3d6fe0' },
 ];

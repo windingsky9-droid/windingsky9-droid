@@ -8,6 +8,7 @@ as PGN under chess/games/ and a new game starts.
 
     python scripts/community_chess.py move     # needs ISSUE_TITLE, ISSUE_NUMBER, ISSUE_AUTHOR
     python scripts/community_chess.py render   # redraw board + README from chess/game.json
+    python scripts/community_chess.py words    # only the README; the 3D picture comes from scripts/render/pictures.py live
 """
 from __future__ import annotations
 
@@ -22,6 +23,9 @@ from pathlib import Path
 import chess
 import chess.pgn
 import chess.svg
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "render"))
+from pictures import pieces  # noqa: E402  (the whole position in words, for screen readers)
 
 ROOT = Path(__file__).resolve().parent.parent
 STATE = ROOT / "chess" / "game.json"
@@ -72,7 +76,7 @@ def replay(state: dict) -> chess.Board:
 
 def move_link(uci: str, game: int, label: str) -> str:
     title = f"chess|move|{uci}|{game}"
-    body = ("Just press **Submit new issue**. You don't need to write anything.\n\n"
+    body = ("Just press the green button. You don't need to write anything.\n\n"
             "The board on the profile updates in about a minute, and your move "
             "and avatar show up next to it.")
     q = urllib.parse.urlencode({"title": title, "body": body})
@@ -147,11 +151,12 @@ def section(state: dict, board: chess.Board, picture: bool = False) -> str:
     turn = "White" if board.turn == chess.WHITE else "Black"
     full = board.fullmove_number
     lines = [START, "", "### Your move: one game, everyone plays", ""]
-    src, width = ("live-board.webp", 560) if picture else ("live-board.svg", 440)
-    lines.append(f'<p align="center"><img src="assets/{src}" width="{width}" '
-                 f'alt="Community chess, game {game}: the current board with {turn} to move"></p>')
+    src = "live-board.webp" if picture else "live-board.svg"
+    last = f" The last move was {state['moves'][-1]['san']}." if state["moves"] else ""
+    lines.append(f'<p align="center"><img src="assets/{src}" width="92%" '
+                 f'alt="The live chess board, game {game}. {turn} moves next.{last} {pieces(board)}"></p>')
     lines.append("")
-    status = f"**Game {game} · move {full} · {turn} to play.**"
+    status = f"**Game {game}, move {full}. {turn} to play.**"
     if state["moves"]:
         m = state["moves"][-1]
         status += f" Last move: **{m['san']}** by @{m['by']}."
@@ -160,9 +165,9 @@ def section(state: dict, board: chess.Board, picture: bool = False) -> str:
     if board.is_check():
         status += " Check!"
     lines += [status, ""]
-    lines.append("Click a move, then press **Submit new issue** on the page that opens. "
-                 "No typing needed. The board updates in about a minute.")
-    lines.append("")
+    lines += ["<details>", "<summary><b>Make a move</b></summary>", "<br>", ""]
+    lines += ["1. Click a move below.", "2. Press the green button on the page that opens. No typing needed.", "",
+              "The board changes in about a minute. A few minutes later GitHub renders it again in 3D.", ""]
     groups: dict[int, list[chess.Move]] = {}
     for mv in board.legal_moves:
         groups.setdefault(board.piece_type_at(mv.from_square), []).append(mv)
@@ -172,7 +177,7 @@ def section(state: dict, board: chess.Board, picture: bool = False) -> str:
         if mvs:
             links = " · ".join(move_link(m.uci(), game, board.san(m)) for m in mvs)
             lines.append(f"| {PIECE[pt]} | {links} |")
-    lines.append("")
+    lines += ["", "</details>", ""]
     if state["moves"]:
         recent = state["moves"][-6:]
         start_ply = n_moves - len(recent)
@@ -194,9 +199,7 @@ def section(state: dict, board: chess.Board, picture: bool = False) -> str:
     n_players = len(state["players"])
     who = (f"{n_players} player{'s' if n_players != 1 else ''} so far." if n_players
            else "Be the first name on the board.")
-    lines += [f"<sub>{who} Moves are checked by "
-              f"<a href=\"scripts/community_chess.py\">scripts/community_chess.py</a> in a GitHub Action.</sub>",
-              "", END]
+    lines += [f"{who} A small robot on GitHub checks every move, moves the piece and renders the board again.", "", END]
     return "\n".join(lines)
 
 
@@ -289,6 +292,12 @@ def render() -> int:
     return 0
 
 
+def words() -> int:
+    state = load()
+    write_readme(state, replay(state), PICTURE.exists())
+    return 0
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "render"
-    sys.exit(play() if cmd == "move" else render())
+    sys.exit({"move": play, "words": words}.get(cmd, render)())

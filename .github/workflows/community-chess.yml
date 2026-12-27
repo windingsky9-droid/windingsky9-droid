@@ -1,24 +1,26 @@
 name: Community chess
 
 # A visitor clicks a move in the README, which opens an issue titled
-# "chess|move|<uci>|<game>". This plays the move, redraws the board,
-# answers the issue and closes it.
+# "chess|move|<uci>|<game>". The first job plays the move, draws a quick board,
+# answers the issue and closes it. The second one renders the board again in 3D.
 on:
   issues:
     types: [opened]
 
 permissions:
-  contents: write
-  issues: write
-
-concurrency:
-  group: community-chess
-  cancel-in-progress: false
+  contents: read
 
 jobs:
   move:
     if: startsWith(github.event.issue.title, 'chess|')
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: write
+    concurrency:
+      group: community-chess
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
         with:
@@ -75,3 +77,14 @@ jobs:
         run: |
           gh issue comment "$ISSUE_NUMBER" --repo "$REPO" --body "Something went wrong on my side and your move wasn't saved. Please pick it again from the profile in a minute."
           gh issue close "$ISSUE_NUMBER" --repo "$REPO"
+
+  picture:
+    needs: move
+    permissions:
+      contents: write
+    concurrency:                     # only the newest position is worth a picture
+      group: community-chess-picture
+      cancel-in-progress: true
+    uses: ./.github/workflows/render-3d.yml
+    with:
+      what: live

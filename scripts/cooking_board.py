@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Draw the 'shipped vs cooking' board: assets/board.svg.
+"""Write the 'still cooking' list into README.md, and draw the old board: assets/board.svg.
 
-Shipped is a hand-kept list. Cooking is read live from the open pull
-requests in the project repo, so the board shows what is actually being
-built this week. Runs every morning in .github/workflows/profile-live.yml.
+The list is read live from the open pull requests in the project repo, so it
+shows what is actually being built. It is real text, so it can be enlarged, read
+out loud, and can never turn into a broken picture. Runs every morning in
+.github/workflows/profile-live.yml.
 """
 import datetime as dt
 import json
@@ -87,11 +88,35 @@ def draw(prs):
     return "\n".join(s)
 
 
+def words(prs, keep=5):
+    """The newest work as a list between the BOARD markers in README.md."""
+    path = os.path.join(ROOT, "README.md")
+    with open(path, encoding="utf-8") as fh:
+        page = fh.read()
+    start, end = "<!-- BOARD:START -->", "<!-- BOARD:END -->"
+    if start not in page or end not in page:
+        return
+    unit = {"d": "day", "w": "week", "mo": "month"}
+    lines = []
+    for p in [p for p in prs if not p.get("title", "").lower().startswith(("bump ", "build(deps"))][:keep]:
+        a = age(p["created_at"])
+        if a != "today":
+            n, u = int("".join(c for c in a if c.isdigit())), unit["".join(c for c in a if c.isalpha())]
+            a = f"{n} {u}{'s' if n > 1 else ''} ago"
+        title = p["title"].replace("[", "(").replace("]", ")").replace("|", "/").replace("<", "").replace("@", "")
+        lines.append(f"- [{title}]({p['html_url']}), started {a}")
+    body = "\n".join(lines) or "- Nothing on the stove today."
+    page = page.split(start)[0] + f"{start}\n{body}\n{end}" + page.split(end, 1)[1]
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(page)
+
+
 def main():
     src = sys.argv[1] if len(sys.argv) > 1 else None
     prs = json.load(open(src)) if src else open_prs()
     with open(OUT, "w", encoding="utf-8") as fh:
         fh.write(draw(prs))
+    words(prs)
     print("wrote", OUT, len(prs), "open PRs")
 
 

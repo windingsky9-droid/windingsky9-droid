@@ -128,7 +128,6 @@ CARDS = {   # name: (title, one line, picture for w x h)
     "worlds": ("Observatory", "Six worlds going round one sun.", lambda w, h: cover(pic("assets/gallery/observatory-ringed-world.jpg"), w, h, .55, .42, 1.0)),
     "hole": ("Black Hole", "It bends the light behind it.", lambda w, h: cover(pic("assets/gallery/observatory-erebus.jpg"), w, h, .515, .56, 2.0 if w > h else 1.75)),
     "planet": ("Living Planet", "Type a few words and it grows.", lambda w, h: cover(pic("assets/cards/src/planet.jpg"), w, h, .50, .40, 1.0)),
-    "stars": ("Two Stars", "My GitHub as a star system.", lambda w, h: cover(pic("assets/github-orrery-pair.jpg"), w, h, .505, .53, 1.42)),
     "room": ("My Room", "Walk round it, sundown to midnight.", None),
 }
 
