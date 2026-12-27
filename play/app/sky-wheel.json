@@ -1,0 +1,31 @@
+{
+ "name": "Sky Wheel",
+ "short_name": "Sky Wheel",
+ "description": "Where every planet is right now, drawn from real astronomy.",
+ "start_url": "../sky-wheel.html",
+ "scope": "../sky-wheel.html",
+ "display": "standalone",
+ "background_color": "#070a1c",
+ "theme_color": "#070a1c",
+ "categories": [
+  "education"
+ ],
+ "icons": [
+  {
+   "src": "sky-wheel-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "sky-wheel-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "sky-wheel-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

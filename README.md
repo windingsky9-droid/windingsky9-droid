@@ -1,211 +1,146 @@
 <a href="https://sushir-3d-studio.floot.app">
   <picture>
-    <source srcset="assets/hero.webp" type="image/webp">
-    <img src="assets/hero.jpg" width="100%" alt="Sushir: a real-time three.js render of my photo inside a gold astrolabe engraved with the twelve zodiac signs, next to the line: I build APIs that behave and skies that actually move" title="Yes, that's a real 3D scene. The zodiac ring is engraved with real glyph outlines.">
+    <source media="(max-width: 600px)" srcset="assets/sushir-phone.svg">
+    <img src="assets/sushir.svg" width="100%" alt="Sushir. My portrait in the middle of a turning gold wheel with the twelve zodiac signs and their constellations. Small planets go round it on gold rings, with a galaxy behind. I build APIs that behave and skies that actually move. Open to work, API fixes from 40 dollars.">
   </picture>
 </a>
 
-<p align="center">
-  <a href="https://sushir-3d-studio.floot.app"><b>Visit the live studio</b></a> &nbsp;·&nbsp;
-  <a href="https://rawcdn.githack.com/windingsky9-droid/Ssushhii/577dedc7c30d6bafe16ef8f09178a832e075afe0/portfolio/demos/celestial-observatory-cinematic.html"><b>Launch the Observatory</b></a> &nbsp;·&nbsp;
-  <a href="https://rawcdn.githack.com/windingsky9-droid/Ssushhii/577dedc7c30d6bafe16ef8f09178a832e075afe0/portfolio/demos/sky-wheel.html"><b>Open the Sky Wheel</b></a> &nbsp;·&nbsp;
-  <a href="https://rawcdn.githack.com/windingsky9-droid/Ssushhii/577dedc7c30d6bafe16ef8f09178a832e075afe0/portfolio/index.html">Portfolio</a> &nbsp;·&nbsp;
-  <a href="https://github.com/windingsky9-droid/Ssushhii/issues/new?template=service-request.yml">Start a project</a>
-</p>
+# Hi, I'm Sushi.
 
-<img src="assets/about.svg" width="100%" alt="About me as a terminal: Python and API dev who also draws planets. Stack: Python, Flask, REST/JSON, pytest. Render: three.js, WebGL2, GLSL. Open to junior, contract and project work. Flask/API fixes from $40.">
+I build APIs, and 3D worlds you can open and play. Apart from my photo, every picture on this page is made by code. **Click a world and walk in.**
 
-## The sky, right now
+### [Play my 3D chess](https://raw.githack.com/windingsky9-droid/windingsky9-droid/main/play/chess3d.html) &nbsp;·&nbsp; [My studio](https://sushir-3d-studio.floot.app) &nbsp;·&nbsp; [Work with me](#work-with-me)
 
-<a href="https://rawcdn.githack.com/windingsky9-droid/Ssushhii/577dedc7c30d6bafe16ef8f09178a832e075afe0/portfolio/demos/sky-wheel.html">
-  <img src="assets/sky-today.svg" width="100%" alt="Today's real sky drawn as a zodiac wheel: where the Sun, Moon and every planet stand, with their signs, degrees and the aspects between them" title="Not a horoscope. Just where everything actually is.">
-</a>
+## Play my 3D chess
 
-A GitHub Action redraws this every morning from real planet positions. Click it to open the full Sky Wheel at this exact moment.
+<a href="https://raw.githack.com/windingsky9-droid/windingsky9-droid/main/play/chess3d.html"><img src="assets/chess-3d.jpg" width="100%" alt="A 3D chess board of blue and amber stone under a galaxy. White marble pieces with gold bands face black ones with silver bands. The black queen stands in the corner next to the white king: checkmate."></a>
+
+Six boards, five sets of pieces, eight moving skies. Play the computer, play a friend, or let it play by itself while you watch.
+
+### [▶ Play](https://raw.githack.com/windingsky9-droid/windingsky9-droid/main/play/chess3d.html) &nbsp;·&nbsp; [👁 Easy to see](https://raw.githack.com/windingsky9-droid/windingsky9-droid/main/play/chess3d.html#easy) &nbsp;·&nbsp; [✨ Watch the show](https://raw.githack.com/windingsky9-droid/windingsky9-droid/main/play/chess3d.html#show)
+
+**Hard to see small things?** [Easy-to-see chess](https://raw.githack.com/windingsky9-droid/windingsky9-droid/main/play/chess3d.html#easy) has big flat pieces, strong colours and big buttons. Turn on **Speak moves** and it says every move out loud.
+
+The picture is a real one: the last position of my cleanest win. I had Black, and the queen in the corner is checkmate.
+
+<!-- PUZZLE:START -->
+### White to move. Find the winning capture.
+
+<img src="assets/puzzle-3d.webp" width="100%" alt="Today's chess puzzle, seen from White's side. White: king c1, queen g7, rooks d1 h1, bishops d3 f4, pawns b2 h2 a3 g3 d4. Black: king e7, queen d8, rooks a8 h8, bishop f5, knights f2 a6, pawns d5 a7 b7 c7 f7 h7.">
+
+<details><summary><b>Show me the answer</b></summary>
+
+**The bishop on d3 goes to f5 and takes the bishop.** In chess writing: `Bxf5`. I missed this one in my own game.
+
+</details>
+<!-- PUZZLE:END -->
+
+A new puzzle every morning, from my own games. I missed every one of them. [Play them all](https://raw.githack.com/windingsky9-droid/windingsky9-droid/main/play/chess3d.html#puzzle).
+
+<!-- COMMUNITY-CHESS:START -->
+
+### Your move: one game, everyone plays
+
+<p align="center"><img src="assets/live-board.webp" width="92%" alt="The live chess board, game 1. White moves next. White: king e1, queen d1, rooks a1 h1, bishops c1 f1, knights b1 g1, pawns a2 b2 c2 d2 e2 f2 g2 h2. Black: king e8, queen d8, rooks a8 h8, bishops c8 f8, knights b8 g8, pawns a7 b7 c7 d7 e7 f7 g7 h7."></p>
+
+**Game 1, move 1. White to play.** Nobody has moved yet: the first move is yours.
+
+<details>
+<summary><b>Make a move</b></summary>
+<br>
+
+1. Click a move below.
+2. Press the green button on the page that opens. No typing needed.
+
+The board changes in about a minute. A few minutes later GitHub renders it again in 3D.
+
+| Piece | Moves |
+| :-- | :-- |
+| ♙ Pawn | [a3](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Ca2a3%7C1&body=Just+press+the+green+button.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [a4](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Ca2a4%7C1&body=Just+press+the+green+button.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [b3](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Cb2b3%7C1&body=Just+press+the+green+button.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [b4](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Cb2b4%7C1&body=Just+press+the+green+button.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [c3](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Cc2c3%7C1&body=Just+press+the+green+button.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [c4](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Cc2c4%7C1&body=Just+press+the+green+button.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [d3](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Cd2d3%7C1&body=Just+press+the+green+button.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [d4](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Cd2d4%7C1&body=Just+press+the+green+button.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [e3](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Ce2e3%7C1&body=Just+press+the+green+button.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [e4](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Ce2e4%7C1&body=Just+press+the+green+button.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [f3](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Cf2f3%7C1&body=Just+press+the+green+button.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [f4](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Cf2f4%7C1&body=Just+press+the+green+button.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [g3](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Cg2g3%7C1&body=Just+press+the+green+button.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [g4](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Cg2g4%7C1&body=Just+press+the+green+button.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [h3](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Ch2h3%7C1&body=Just+press+the+green+button.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [h4](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Ch2h4%7C1&body=Just+press+the+green+button.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) |
+| ♘ Knight | [Na3](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Cb1a3%7C1&body=Just+press+the+green+button.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [Nc3](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Cb1c3%7C1&body=Just+press+the+green+button.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [Nf3](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Cg1f3%7C1&body=Just+press+the+green+button.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) · [Nh3](https://github.com/windingsky9-droid/windingsky9-droid/issues/new?title=chess%7Cmove%7Cg1h3%7C1&body=Just+press+the+green+button.+You+don%27t+need+to+write+anything.%0A%0AThe+board+on+the+profile+updates+in+about+a+minute%2C+and+your+move+and+avatar+show+up+next+to+it.) |
+
+</details>
+
+Be the first name on the board. A small robot on GitHub checks every move, moves the piece and renders the board again.
+
+<!-- COMMUNITY-CHESS:END -->
+
+I play as **[WindingSkyy](https://www.chess.com/member/WindingSkyy)** on chess.com. Come and beat me.
+
+## The sky right now
+
+<!-- SKY:START -->
+<a href="https://raw.githack.com/windingsky9-droid/windingsky9-droid/main/play/sky-wheel.html"><img src="assets/sky-3d.webp" width="100%" alt="Today's real sky as a gold table. Earth is in the middle. Sun in Capricorn. Moon in Leo. Mercury in Capricorn. Venus in Scorpio. Mars in Virgo. Jupiter in Leo (moving backwards). Saturn in Aries."></a>
+
+**Sun** in Capricorn · **Moon** in Leo · **Mercury** in Capricorn · **Venus** in Scorpio · **Mars** in Virgo · **Jupiter** in Leo (moving backwards) · **Saturn** in Aries
+
+Too far to see: **Uranus** in Gemini (moving backwards) · **Neptune** in Aries · **Pluto** in Aquarius
+
+**Moon:** waning gibbous, 86% lit. Full moon in 26 days, new moon in 12 days.
+<!-- SKY:END -->
+
+GitHub works out where everything is and renders this again every morning. Click it for the live wheel.
 
 ## What I know
 
-<img src="assets/skills.svg" width="100%" alt="My skills drawn as four constellations. The Backend: Python, Flask, REST/JSON, pytest, Gunicorn, Docker. The Renderer: three.js, WebGL2, GLSL, JavaScript, HDR bloom, HTML/CSS. The Automaton: GitHub Actions, Playwright, CI checks, AI/MCP APIs, CodeQL. The Astrolabe: zodiac math, ephemerides, Kepler orbits, PyEphem checks, a real star catalogue." title="Bigger star, more coffee.">
+<img src="assets/skills-gems.jpg" width="100%" alt="Eight cut gems set in gold on black marble, each with a name: Python is a sapphire, Flask API an emerald, JavaScript a yellow diamond, three.js a white diamond, Blender an orange hexagon, Testing an amethyst, Automation a ruby and Sky maths a blue pear.">
 
-## Math, path-traced
+**Python** and **Flask** for APIs. **JavaScript** and **three.js** for 3D in the browser. **Blender** for pictures like these. **Testing** and **automation**, so it all keeps working while I sleep. **Sky maths**, because I like knowing where Saturn is.
+
+## Painted with maths
+
+<a href="assets/math/dial-4k.jpg"><img src="assets/math/dial.jpg" width="100%" alt="A gold astrolabe seen from above: a ring of 360 degrees, the star patterns of the twelve constellations, twelve enamel signs with gold glyphs, and 66 glass arches in six colours that together make a dome."></a>
+
+**A dome nobody drew.** Join every pair of the twelve signs and you get 66 lines. Lift each line into a half circle, and all 66 land on the same invisible ball. Click it for 4K.
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="assets/math/bulb.jpg" alt="A golden planet covered in frills, flowers and beads, with blue seams and purple pits, glowing in front of a purple nebula."><br><b>A planet from one line of maths.</b> Take a point. Multiply its angles by eight, raise its distance to the eighth power, add where it started, repeat. The points that never fly away make this.</td>
+    <td width="50%" valign="top"><img src="assets/math/rings.jpg" alt="Forty-two rings of gold, silver and coloured enamel, woven through each other into a round basket."><br><b>Forty-two rings, all linked.</b> Each ring is one dot on an ordinary ball, sent through four dimensions and back. No two touch, and every pair is linked exactly once.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="assets/math/lorenz.jpg" alt="A butterfly shape drawn by one glowing tube, which splits into two at a gold bead."><br><b>The butterfly effect.</b> Two weather models, started a billionth apart. They fly as one until the glowing bead, then never agree again.</td>
+    <td width="50%" valign="top"><img src="assets/math/mobius.jpg" alt="A chess board twisted into a strip with one side. Pawns stand upright at the front and hang upside down at the back."><br><b>Chess on one side.</b> Eleven pawns walk straight ahead and never cross an edge, yet the far ones hang upside down.</td>
+  </tr>
+</table>
+
+## More worlds to open
 
 <p align="center">
-  <img src="assets/math/hopf.jpg" width="100%" alt="The Hopf fibration, path-traced in Blender: 40 pastel rings on three nested tori, every ring linked with every other ring exactly once" title="Four dimensions, flattened to three, flattened again to your screen.">
+<a href="https://raw.githack.com/windingsky9-droid/windingsky9-droid/main/play/war-table.html"><picture><source media="(max-width: 600px)" srcset="assets/cards/war-phone.webp"><img src="assets/cards/war.webp" width="49%" alt="War Table. 3D chess where every piece is a soldier and every capture is a fight."></picture></a>
+<a href="https://raw.githack.com/windingsky9-droid/windingsky9-droid/main/play/chess.html"><picture><source media="(max-width: 600px)" srcset="assets/cards/chess-phone.webp"><img src="assets/cards/chess.webp" width="49%" alt="Chess Arena. Rome against Greece, with war horns."></picture></a>
+<a href="https://raw.githack.com/windingsky9-droid/windingsky9-droid/main/play/zodiac.html"><picture><source media="(max-width: 600px)" srcset="assets/cards/sign-phone.webp"><img src="assets/cards/sign.webp" width="49%" alt="Your Sign. Twelve gold medals, and the real sky behind your birthday."></picture></a>
+<a href="https://raw.githack.com/windingsky9-droid/windingsky9-droid/main/play/observatory.html?shot=erebus"><picture><source media="(max-width: 600px)" srcset="assets/cards/hole-phone.webp"><img src="assets/cards/hole.webp" width="49%" alt="Black Hole. It bends the light behind it into a ring."></picture></a>
+<a href="https://raw.githack.com/windingsky9-droid/windingsky9-droid/main/play/observatory.html"><picture><source media="(max-width: 600px)" srcset="assets/cards/worlds-phone.webp"><img src="assets/cards/worlds.webp" width="49%" alt="Observatory. Six worlds going round one sun, with real stars behind them."></picture></a>
+<a href="https://raw.githack.com/windingsky9-droid/windingsky9-droid/main/play/sky-wheel.html"><picture><source media="(max-width: 600px)" srcset="assets/cards/wheel-phone.webp"><img src="assets/cards/wheel.webp" width="49%" alt="Sky Wheel. The real sky for any day from 1800 to 2050."></picture></a>
+<a href="https://raw.githack.com/windingsky9-droid/windingsky9-droid/main/play/winding-sky.html"><picture><source media="(max-width: 600px)" srcset="assets/cards/planet-phone.webp"><img src="assets/cards/planet.webp" width="49%" alt="Living Planet. Type a few words and a small world grows from them."></picture></a>
+<a href="https://raw.githack.com/windingsky9-droid/windingsky9-droid/main/play/room.html"><picture><source media="(max-width: 600px)" srcset="assets/cards/room-phone.webp"><img src="assets/cards/room.webp" width="49%" alt="My Room. Walk round it in 3D from sundown to midnight."></picture></a>
 </p>
 
-**The Hopf fibration.** Each ring is a single point of an ordinary sphere, lifted into four dimensions and projected back down. No two rings touch, and every pair is linked exactly once.
+<a href="https://raw.githack.com/windingsky9-droid/windingsky9-droid/main/play/saxon.html"><img src="assets/saxon-wall.jpg" width="100%" alt="Sushir Saxon. A shield wall at night with a fire on one side and the moon on the other: seven painted round shields with golden beasts on them, helmets and spears behind, and the name in gold on an oak beam."></a>
 
-<table>
-  <tr>
-    <td width="50%" valign="top"><img src="assets/math/lorenz.jpg" alt="Two runs of the Lorenz system that start one billionth apart: one pastel tube, then a pearl-white tube peeling away from it after the gold bead where they split" title="The butterfly is literal."><br><b>Two Lorenz runs, 10⁻⁹ apart.</b> Same equations, RK4 at dt = 0.002. They stay within one unit of each other until t ≈ 32.1 (the glowing bead), then go their own way.</td>
-    <td width="50%" valign="top"><img src="assets/math/knot.jpg" alt="The T(3,7) torus knot seen from above: a candy-coloured tube forming a seven-petal rosette" title="Can't untie it. That's proven."><br><b>The T(3,7) torus knot.</b> Three turns around the axis, seven through the hole. It crosses itself 14 times, and no drawing of it gets by with fewer.</td>
-  </tr>
-</table>
+**Sushir Saxon** is my Halo war-band. Seven shields, seven jobs. [Meet the seven](https://raw.githack.com/windingsky9-droid/windingsky9-droid/main/play/saxon.html).
 
-<p align="center">
-  <img src="assets/math/complex.jpg" width="100%" alt="A rainbow-coloured slab whose top surface is the graph of a complex function: two sharp spikes, three ringed wells, and colours that cycle around each of them" title="Two spikes, three holes, one theorem.">
-</p>
+## What I've made
 
-**The landscape of f(z) = (z² − 1)(z − 2 − i)² / (z² + 2 + 2i).** Height is the size of f and colour is its angle. The two spikes are its poles and the wells are its zeros; the many-ringed well is a double zero, and every ring marks f doubling in size. Go once round the rim and the colours cycle exactly twice: 4 zeros minus 2 poles.
+- **[Celestial Observatory](https://raw.githack.com/windingsky9-droid/windingsky9-droid/main/play/observatory.html)**: a solar system in your browser, with 3,232 real stars. The black hole bends light.
+- **[Sky Wheel](https://raw.githack.com/windingsky9-droid/windingsky9-droid/main/play/sky-wheel.html)**: real planets from 1800 to 2050, checked against PyEphem at 240 dates.
+- **[Halo Command Center](https://raw.githack.com/windingsky9-droid/windingsky9-droid/main/play/halo.html)**: a 3D tactics map with replays that explain the angles.
+- **[Market Observatory](https://raw.githack.com/windingsky9-droid/windingsky9-droid/main/play/market/index.html)**: a Flask research dashboard with a demo mode and tests.
 
-<table>
-  <tr>
-    <td width="50%" valign="top"><img src="assets/math/klein.jpg" alt="A Klein bottle made of iridescent soap film floating in a starry sky, its neck curving back down through its own wall" title="Holds nothing. Perfectly."><br><b>A Klein bottle in soap film.</b> One surface and no inside: pour water in and it comes out on the outside. The neck only passes through the wall because three dimensions are too few to hold it.</td>
-    <td width="50%" valign="top"><img src="assets/math/menger.jpg" alt="A level-3 Menger sponge balanced on one corner, shaded from mint at the bottom to gold at the top, riddled with square holes at three sizes" title="Mostly holes, all of them on purpose."><br><b>A level-3 Menger sponge.</b> 8,000 cubes, with 11,683 cut away and 40.6% of the block left. Keep carving forever and the volume drops to zero while the surface area becomes infinite. It's 2.727-dimensional.</td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top"><img src="assets/math/zodiac.jpg" alt="A gold armillary sphere around a glowing sun, with a blue zodiac band carrying the twelve sign glyphs" title="Astronomy and astrology, same ring."><br><b>A zodiac armillary.</b> The blue band is tilted 23.44° from the gold equator ring, the real tilt of Earth's axis. Twelve signs, 30° each, with the sun in the middle.</td>
-    <td width="50%" valign="top"><img src="assets/math/mobius.jpg" alt="A checkerboard twisted into a Möbius strip, with a file of pearl and gold pawns that stand upright at the front and hang upside down at the far side" title="Good luck castling."><br><b>Chess on a Möbius strip.</b> Eleven pawns march down one file of a 132-square board without crossing an edge, yet the far ones hang upside down. The board has one side and one edge.</td>
-  </tr>
-</table>
+**Still cooking:**
 
-<sub>Rendered in Blender's Cycles from <a href="scripts/math_renders.py">scripts/math_renders.py</a>. The numbers in these captions come out of the same script.</sub>
+<!-- BOARD:START -->
+- [Turn the README into a live showcase and fix the Halo pages](https://github.com/windingsky9-droid/Ssushhii/pull/22), started 4 weeks ago
+- [Add the Duo Display build log, making-of, installers and a visual README](https://github.com/windingsky9-droid/Ssushhii/pull/21), started 7 weeks ago
+- [Add Winding Sky real-time 3D render showcase](https://github.com/windingsky9-droid/Ssushhii/pull/20), started 8 weeks ago
+- [Add a copyable GPT code walkthrough prompt](https://github.com/windingsky9-droid/Ssushhii/pull/18), started 2 months ago
+- [Harden live comparison handling and add OMEN/VS Code verification](https://github.com/windingsky9-droid/Ssushhii/pull/19), started 2 months ago
+<!-- BOARD:END -->
 
-## Things I've built
-
-Every picture below is a screenshot of code that runs in your browser right now. Click one to open it live.
-
-### Celestial Observatory
-
-<a href="https://rawcdn.githack.com/windingsky9-droid/Ssushhii/577dedc7c30d6bafe16ef8f09178a832e075afe0/portfolio/demos/celestial-observatory-cinematic.html">
-  <img src="assets/gallery/observatory-solar-system.jpg" width="100%" alt="Celestial Observatory: a real-time solar system with a glowing sun, ringed and rocky worlds, and a comet tail across real stars">
-</a>
-
-A real-time WebGL2 scene built on three.js. Six procedural worlds are lit by one 5772&nbsp;K sun, with HDR bloom, filmic tone mapping and 3,232 real stars behind them. Each world wears its zodiac sign and degree, live.
-
-<table>
-  <tr>
-    <td width="50%"><a href="https://rawcdn.githack.com/windingsky9-droid/Ssushhii/577dedc7c30d6bafe16ef8f09178a832e075afe0/portfolio/demos/celestial-observatory-cinematic.html?shot=erebus"><img src="assets/gallery/observatory-erebus.jpg" alt="EREBUS, a black hole whose accretion disk bends over the shadow into an Einstein ring" title="It bends light. It does not bend deadlines."></a><br><b>EREBUS.</b> A black hole whose lens bends light into a true Einstein ring.</td>
-    <td width="50%"><a href="https://rawcdn.githack.com/windingsky9-droid/Ssushhii/577dedc7c30d6bafe16ef8f09178a832e075afe0/portfolio/demos/celestial-observatory-cinematic.html?shot=pulsar"><img src="assets/gallery/observatory-pulsar.jpg" alt="A pulsar sweeping its beams through a glowing nebula"></a><br><b>The pulsar.</b> It sweeps its beams past the camera inside its own nebula.</td>
-  </tr>
-  <tr>
-    <td><a href="https://rawcdn.githack.com/windingsky9-droid/Ssushhii/577dedc7c30d6bafe16ef8f09178a832e075afe0/portfolio/demos/celestial-observatory-cinematic.html?shot=ringed"><img src="assets/gallery/observatory-ringed-world.jpg" alt="A ringed gas giant lit from one side, rings casting light across the dark half"></a><br><b>The ringed world.</b> One sun, real terminator, rings that catch the light.</td>
-    <td><a href="https://rawcdn.githack.com/windingsky9-droid/Ssushhii/577dedc7c30d6bafe16ef8f09178a832e075afe0/portfolio/demos/celestial-observatory-cinematic.html?shot=comet"><img src="assets/gallery/observatory-comet.jpg" alt="The system from the comet's path, with the sun flaring and planets in a line"></a><br><b>The comet.</b> A Keplerian comet on a real elliptical orbit.</td>
-  </tr>
-  <tr>
-    <td><a href="https://rawcdn.githack.com/windingsky9-droid/Ssushhii/577dedc7c30d6bafe16ef8f09178a832e075afe0/portfolio/demos/celestial-observatory-cinematic.html?shot=top"><img src="assets/gallery/observatory-orrery-hud.jpg" alt="The observatory from above with its orrery, render stack panel and mission log"></a><br><b>Top-down, with the HUD.</b> Turn each render technique off to see what it adds.</td>
-    <td><a href="https://rawcdn.githack.com/windingsky9-droid/Ssushhii/577dedc7c30d6bafe16ef8f09178a832e075afe0/portfolio/demos/celestial-observatory-cinematic.html?wheel&shot=ringed"><img src="assets/gallery/observatory-chart-wheel.jpg" alt="The chart wheel HUD showing each body's sign and degree with an aspect web"></a><br><b>The chart wheel.</b> Every body shows its sign and degree, with aspect chords.</td>
-  </tr>
-</table>
-
-<a href="https://rawcdn.githack.com/windingsky9-droid/Ssushhii/577dedc7c30d6bafe16ef8f09178a832e075afe0/portfolio/demos/celestial-observatory-cinematic.html?compare">
-  <img src="assets/gallery/observatory-flat-vs-full.jpg" width="100%" alt="Compare mode: the left half is a flat render, the right half is the full render with light, bloom and atmosphere">
-</a>
-
-<p align="center"><sub><b>Compare mode.</b> Left: a flat render. Right: the full stack. Same scene, same frame.</sub></p>
-
-<p align="center">
-  <img src="assets/erebus-loop.gif" width="49%" alt="The EREBUS black hole: the accretion disk bends over the shadow into an Einstein ring">
-  <img src="assets/celestial-observatory-v15-sky.jpg" width="49%" alt="The real sky behind the observatory: Leo behind its sign tile">
-</p>
-
-<b><a href="https://rawcdn.githack.com/windingsky9-droid/Ssushhii/577dedc7c30d6bafe16ef8f09178a832e075afe0/portfolio/demos/celestial-observatory-cinematic.html">▶ Launch it live</a></b> in your browser. Or jump straight to
-<a href="https://rawcdn.githack.com/windingsky9-droid/Ssushhii/577dedc7c30d6bafe16ef8f09178a832e075afe0/portfolio/demos/celestial-observatory-cinematic.html?shot=erebus">the black hole</a>,
-<a href="https://rawcdn.githack.com/windingsky9-droid/Ssushhii/577dedc7c30d6bafe16ef8f09178a832e075afe0/portfolio/demos/celestial-observatory-cinematic.html?shot=pulsar">the pulsar</a>,
-<a href="https://rawcdn.githack.com/windingsky9-droid/Ssushhii/577dedc7c30d6bafe16ef8f09178a832e075afe0/portfolio/demos/celestial-observatory-cinematic.html?shot=sky">the real sky</a> or
-<a href="https://rawcdn.githack.com/windingsky9-droid/Ssushhii/577dedc7c30d6bafe16ef8f09178a832e075afe0/portfolio/demos/celestial-observatory-cinematic.html?tour">the narrated tour</a>.
-
-### Sky Wheel
-
-<table>
-  <tr>
-    <td width="50%"><a href="https://rawcdn.githack.com/windingsky9-droid/Ssushhii/577dedc7c30d6bafe16ef8f09178a832e075afe0/portfolio/demos/sky-wheel.html"><img src="assets/gallery/sky-wheel-today.jpg" alt="Sky Wheel showing today's chart: Sun in Sagittarius, Moon in Taurus, with the ephemeris and aspects"></a><br><b>Today.</b> Sun, Moon and planets with signs, retrogrades and aspects.</td>
-    <td width="50%"><a href="https://rawcdn.githack.com/windingsky9-droid/Ssushhii/577dedc7c30d6bafe16ef8f09178a832e075afe0/portfolio/demos/sky-wheel.html?cmp=1&d=1969-07-20T15:17&tz=America/Chicago&place=Houston&n1=Moon%20landing&n2=Today"><img src="assets/gallery/sky-wheel-moon-landing.jpg" alt="Sky Wheel in Compare mode: the Moon landing chart with today's sky as an outer ring"></a><br><b>Compare.</b> The Moon landing, with today's sky as an outer ring.</td>
-  </tr>
-</table>
-
-A chart of the real sky for any moment from 1800 to 2050, running entirely in the browser. It shows the Sun, Moon and planets through Pluto with signs, retrogrades and aspects, set against 3,232 real stars and the constellation figures. It also has a Compare mode for two moments and a 2400×3200 print poster.
-
-Positions were checked against PyEphem at 240 dates:
-
-| Body | RMS error |
-|---|---|
-| Sun | 0.006° |
-| Moon | 0.028° |
-| Every planet | under 0.1° |
-
-**[▶ Open it live](https://rawcdn.githack.com/windingsky9-droid/Ssushhii/577dedc7c30d6bafe16ef8f09178a832e075afe0/portfolio/demos/sky-wheel.html)** · [Moon landing vs. today](https://rawcdn.githack.com/windingsky9-droid/Ssushhii/577dedc7c30d6bafe16ef8f09178a832e075afe0/portfolio/demos/sky-wheel.html?cmp=1&d=1969-07-20T15:17&tz=America/Chicago&place=Houston&n1=Moon%20landing&n2=Today) · [Source](https://github.com/windingsky9-droid/Ssushhii/blob/main/portfolio/demos/sky-wheel.html)
-
-### Sushir Halo Tactical Command Center
-
-<a href="https://rawcdn.githack.com/windingsky9-droid/Ssushhii/577dedc7c30d6bafe16ef8f09178a832e075afe0/showcase/SUSHIR_HALO_TACTICAL_COMMAND_CENTER_V12_CINEMATIC_OPERATIONS.html">
-  <img src="assets/gallery/halo-v12-director.jpg" width="100%" alt="Halo Tactical Command Center V12 in Director Mode: a close 3D camera on the arena with route and trade callouts">
-</a>
-
-<table>
-  <tr>
-    <td width="33%"><img src="assets/gallery/halo-v12-overview.jpg" alt="V12 overview: player roles, the 3D tactical arena, a live mini-map and the decision flow"><br><b>V12 overview.</b> Roles, arena, mini-map, decision flow.</td>
-    <td width="33%"><img src="assets/gallery/halo-v12-heat-zones.jpg" alt="V12 with heat zones turned on over the arena"><br><b>Heat zones.</b> Where the pressure actually is.</td>
-    <td width="33%"><img src="assets/gallery/halo-v9-showpiece.jpg" alt="The V9 showpiece build of the command center"><br><b>V9 showpiece.</b> Where it started looking good.</td>
-  </tr>
-</table>
-
-An interactive three.js tactical visualization with camera controls, replay analysis, route overlays and a cinematic Director Mode. Tactical values are modeled demo values, not official Halo telemetry. Low-key version: **I made the angles move, then made them explain themselves.** [Open V12 live](https://rawcdn.githack.com/windingsky9-droid/Ssushhii/577dedc7c30d6bafe16ef8f09178a832e075afe0/showcase/SUSHIR_HALO_TACTICAL_COMMAND_CENTER_V12_CINEMATIC_OPERATIONS.html) · [Source](https://github.com/windingsky9-droid/Ssushhii/tree/main/showcase)
-
-### Duo Display, path-traced in Blender
-
-<a href="https://github.com/windingsky9-droid/Ssushhii/pull/21">
-  <img src="assets/gallery/duo-display-hero.jpg" width="100%" alt="Duo Display: two hex-pedestal displays reading SUSHIR and STUDIO, joined by a glowing arc, over a reflective grid floor with god rays">
-</a>
-
-<table>
-  <tr>
-    <td width="62%"><img src="assets/gallery/duo-display-build-sheet.jpg" alt="Six build stages of the Duo Display, from clay blockout to the graded final"><br><b>Built in six passes.</b> Clay, materials, light, set dressing, haze, lens.</td>
-    <td width="38%"><img src="assets/gallery/duo-display-before-after.jpg" alt="Split view: clay blockout on the left, final render on the right"><br><b>Before / after.</b> Same camera, eight minutes apart.</td>
-  </tr>
-</table>
-
-My first path-traced piece. One Python script builds the whole scene in Blender 4.2 and renders it with Cycles. No hand modelling, and the two names are command-line arguments.
-
-### Market Observatory
-
-<a href="https://rawcdn.githack.com/windingsky9-droid/Ssushhii/577dedc7c30d6bafe16ef8f09178a832e075afe0/public-demo/index.html">
-  <img src="assets/gallery/market-observatory.jpg" width="100%" alt="Market Observatory: Research the setup, not the hype. A ticker search and an orbital factor map for SPY">
-</a>
-
-A Flask research dashboard with a provider boundary, deterministic demo data, JSON endpoints and automated tests. Demo mode runs without paid API credentials.
-
-- 15 existing tests passed during cloud setup.
-- Live health, ticker research, invalid-input and pricing checks passed.
-- Desktop and mobile browser flows were verified.
-- Live data providers and payment integrations are optional; the verified demo uses synthetic data.
-
-### The studio site, and the shop
-
-<table>
-  <tr>
-    <td width="34%"><a href="https://rawcdn.githack.com/windingsky9-droid/Ssushhii/577dedc7c30d6bafe16ef8f09178a832e075afe0/portfolio/index.html"><img src="assets/gallery/studio-portfolio.jpg" alt="Sushir 3D Studio landing page: Make the work impossible to ignore"></a><br><b>Sushir 3D Studio.</b> One page, two live WebGL demos.</td>
-    <td width="33%"><img src="assets/gallery/shop-zodiac-prints.jpg" alt="Zodiac Constellations: 12 star map prints in Midnight and Ivory"><br><b>12 zodiac star-map prints.</b> Real star positions, 3600×4800.</td>
-    <td width="33%"><img src="assets/gallery/shop-wallpapers.jpg" alt="Celestial Observatory wallpaper pack for desktop and phone"><br><b>Observatory wallpaper pack.</b> Eight scenes, desktop and phone.</td>
-  </tr>
-</table>
-
-The prints and wallpapers are finished. The checkout isn't set up yet, which is very on brand for a developer.
-
-## Still cooking
-
-<a href="https://github.com/windingsky9-droid/Ssushhii/pull/20">
-  <img src="assets/gallery/cooking-winding-sky-3d.jpg" width="100%" alt="Winding Sky real-time 3D render: a holographic core inside rings, surrounded by floating dashboard panels">
-</a>
-
-<table>
-  <tr>
-    <td width="33%"><a href="https://github.com/windingsky9-droid/Ssushhii/pull/5"><img src="assets/gallery/cooking-3d-configurator.jpg" alt="A live 3D product configurator showing headphones with colour and material options"></a><br><b>3D product configurator.</b> Pick colours, see it live.</td>
-    <td width="33%"><a href="https://github.com/windingsky9-droid/Ssushhii/pull/5"><img src="assets/gallery/cooking-store-demo.jpg" alt="The configurator embedded in a demo store page with price and add to cart"></a><br><b>Store demo.</b> The same configurator inside a shop page.</td>
-    <td width="33%"><a href="https://github.com/windingsky9-droid/Ssushhii/pull/6"><img src="assets/gallery/cooking-product-renders.jpg" alt="Studio Product Renders Volume One: headphone renders in four colourways"></a><br><b>Product renders, vol. 1.</b> 600 renders from one WebGL rig.</td>
-  </tr>
-  <tr>
-    <td><a href="https://github.com/windingsky9-droid/Ssushhii/pull/8"><img src="assets/gallery/cooking-factor-terrain.jpg" alt="Factor Terrain: market factors drawn as a 3D landscape of glass columns"></a><br><b>Factor Terrain.</b> Market factors as a 3D landscape.</td>
-    <td><a href="https://github.com/windingsky9-droid/Ssushhii/pull/6"><img src="assets/gallery/cooking-astral-vault.jpg" alt="Astral Vault: a birth chart wheel with planets and an aspect web"></a><br><b>Astral Vault.</b> A birth-chart wheel you can explore.</td>
-    <td><a href="https://github.com/windingsky9-droid/Ssushhii/pull/10"><img src="assets/gallery/cooking-publisher-site.jpg" alt="A technical publisher site: Build things that survive contact with reality"></a><br><b>Publisher site.</b> Guides on APIs, demo mode and WebGL.</td>
-  </tr>
-</table>
-
-<img src="assets/board.svg" width="100%" alt="Work board. Shipped: Celestial Observatory V15, Sky Wheel, Halo Tactical Command Center V12, Market Observatory, Cargo Profit Engine, Sushir 3D Studio. Cooking: my open pull requests, updated every morning.">
-
-## Code I'm proud of
-
-Short excerpts from the projects above. The real files are linked under each one.
+<details>
+<summary><b>Code I'm proud of</b></summary>
+<br>
 
 **Bending light around a black hole.** A point lens maps every pixel at angle θ to the source at θ − θE²/θ. That one line is the Einstein ring.
 
@@ -270,30 +205,11 @@ class DemoResearchProvider:
 ```
 <sub>From <a href="https://github.com/windingsky9-droid/Ssushhii/blob/main/src/research.py">src/research.py</a></sub>
 
-**This page's own sky.** Every morning a GitHub Action asks where everything is, then draws the wheel at the top of this page.
+</details>
 
-```python
-def lon(body, t):
-    if body == ae.Body.Sun:
-        return ae.SunPosition(t).elon % 360
-    if body == ae.Body.Moon:
-        return ae.EclipticGeoMoon(t).lon % 360
-    return ae.Ecliptic(ae.GeoVector(body, t, True)).elon % 360
-
-speed = signed(lon(body, t.AddDays(0.5)) - lon(body, t.AddDays(-0.5)))
-retrograde = speed < 0   # the planet looks like it's moving backwards
-```
-<sub>From <a href="scripts/sky_today.py">scripts/sky_today.py</a></sub>
-
-## Chess
-
-<a href="https://www.chess.com/member/WindingSkyy">
-  <img src="assets/chess.svg" width="100%" alt="Chess card for WindingSkyy on chess.com: rapid rating with a sparkline, win record, win rates as white and as black, the last ten results and go-to openings with win rates" title="The rating goes up. Slowly. Like a planet.">
-</a>
-
-**[Play the WindingSkyy Arena](https://raw.githack.com/windingsky9-droid/windingsky9-droid/main/play/chess.html)**: Rome against Greece in the browser, with a built-in engine, war horns and a herald that calls every move, zodiac piece skins, and puzzles cut from positions where I missed the winning move. It is [one HTML file](play/chess.html), so you can save it and play offline.
-
-What Stockfish 16 found when it graded 1,987 of my games:
+<details>
+<summary><b>What Stockfish found in 1,987 of my games</b></summary>
+<br>
 
 | Measure | Result |
 |---|---|
@@ -303,18 +219,20 @@ What Stockfish 16 found when it graded 1,987 of my games:
 | Lost positions saved | 27% (279 of 1,026) |
 | Piece I hang most | the knight, 515 times |
 
-## What I can help with
+</details>
 
-- Diagnose small Flask and REST endpoint issues.
-- Connect documented APIs and handle errors clearly.
-- Build focused dashboards and internal tools.
-- Explore bounded AI/MCP integrations.
-- Create browser-based visualization prototypes, from a chart to a full 3D scene.
+## Work with me
 
-## Start a conversation
+Stuck on an API? Want a 3D page people remember? Small API fixes start at **$40**.
 
-[Open a service brief](https://github.com/windingsky9-droid/Ssushhii/issues/new?template=service-request.yml) with your goal, expected behavior and relevant constraints. Please leave passwords and API keys out of public issues.
+### [Tell me what you need](https://github.com/windingsky9-droid/Ssushhii/issues/new?template=service-request.yml)
 
-Small Flask/API fixes can start at **$40 USD**, subject to confirming the exact issue and scope first.
+It opens a public page on GitHub, so please leave passwords and keys out.
 
-<sub>This profile redraws its sky, chess card and work board every morning. The scripts live in <a href="scripts">scripts/</a>, and the header is a real three.js scene rendered frame by frame.</sub>
+<details>
+<summary><b>How this page runs itself</b></summary>
+<br>
+
+Every morning GitHub looks up where the planets are, starts Blender, and renders today's sky and today's puzzle. When somebody moves in the live game, it checks the move and renders the board again. If a render fails, the old picture stays. The code is in [scripts/render](scripts/render).
+
+</details>

@@ -1,0 +1,31 @@
+{
+ "name": "Winding Sky",
+ "short_name": "Winding Sky",
+ "description": "Name a world and it grows from the words.",
+ "start_url": "../winding-sky.html",
+ "scope": "../winding-sky.html",
+ "display": "standalone",
+ "background_color": "#04060b",
+ "theme_color": "#04060b",
+ "categories": [
+  "games"
+ ],
+ "icons": [
+  {
+   "src": "winding-sky-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "winding-sky-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "winding-sky-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

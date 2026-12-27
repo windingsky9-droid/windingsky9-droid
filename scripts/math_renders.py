@@ -1,17 +1,20 @@
 """Math, path-traced: the Hopf fibration, a Lorenz attractor, a T(3,7) torus knot, a zodiac armillary,
 chess on a Mobius strip, a Klein bottle, a complex-function landscape, a Menger sponge and the profile avatar.
 
-Rendered with Blender's Cycles:
+Rendered with Blender's Cycles (tested with 4.x and 5.3):
     blender -b -P scripts/math_renders.py -- <scene> <out.png> [width height samples]
+or, with the bpy wheel instead of the app:
+    python scripts/math_renders.py -- <scene> <out.png> [width height samples]
 Scenes: hopf, lorenz, knot, zodiac, mobius, klein, complex, menger, avatar
+The zodiac dial with every aspect has its own file, zodiac_dial.py.
 """
 import colorsys
 import json
 import math
 import sys
 
+import bpy      # first: the bpy wheel only offers bmesh and mathutils once it is loaded
 import bmesh
-import bpy
 from mathutils import Matrix, Quaternion, Vector
 
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
@@ -61,6 +64,8 @@ def setup():
     sc.render.resolution_percentage = 100
     sc.render.image_settings.file_format = "PNG"
     sc.render.filepath = OUT
+    if hasattr(sc.render, "compositor_device"):
+        sc.render.compositor_device = "CPU"                   # works on a machine with no graphics card
     sc.view_settings.view_transform = "AgX"
     for look in ("AgX - Medium High Contrast", "Medium High Contrast"):
         try:
@@ -211,16 +216,28 @@ def punchy():
             pass
 
 
-def glow(threshold=1.2, size=7):
-    """Compositor fog glow, so emissive things bloom a little."""
+def glow(threshold=1.2, size=7, strength=1.0):
+    """Compositor fog glow, so emissive things bloom a little. `size` is the old 1-9 scale."""
     sc = bpy.context.scene
-    sc.use_nodes = True
-    nt = sc.node_tree
-    nt.nodes.clear()
-    rl, gl, out = nt.nodes.new("CompositorNodeRLayers"), nt.nodes.new("CompositorNodeGlare"), nt.nodes.new("CompositorNodeComposite")
-    gl.glare_type, gl.quality, gl.threshold, gl.size = "FOG_GLOW", "HIGH", threshold, size
+    if hasattr(sc, "compositing_node_group"):                 # Blender 5: the compositor is a node group
+        nt = bpy.data.node_groups.new("Glow", "CompositorNodeTree")
+        sc.compositing_node_group = nt
+        nt.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+        out = nt.nodes.new("NodeGroupOutput")
+    else:
+        sc.use_nodes = True
+        nt = sc.node_tree
+        nt.nodes.clear()
+        out = nt.nodes.new("CompositorNodeComposite")
+    rl, gl = nt.nodes.new("CompositorNodeRLayers"), nt.nodes.new("CompositorNodeGlare")
+    if "Type" in gl.inputs:                                   # settings became sockets, and size a 0-1 share
+        for name, value in (("Type", "Fog Glow"), ("Quality", "High"), ("Threshold", threshold),
+                            ("Size", 2.0 ** (size - 9)), ("Strength", strength)):
+            gl.inputs[name].default_value = value
+    else:
+        gl.glare_type, gl.quality, gl.threshold, gl.size = "FOG_GLOW", "HIGH", threshold, size
     nt.links.new(rl.outputs["Image"], gl.inputs["Image"])
-    nt.links.new(gl.outputs["Image"], out.inputs["Image"])
+    nt.links.new(gl.outputs["Image"], out.inputs[0])
 
 
 # ---------- the Hopf fibration ----------
@@ -752,10 +769,12 @@ def scene_menger(level=3, side=3.0):
             "faces": len(faces), "dimension": round(math.log(20) / math.log(3), 4)}
 
 
-facts = {"hopf": scene_hopf, "lorenz": scene_lorenz, "knot": scene_knot, "avatar": scene_avatar,
-         "zodiac": scene_zodiac, "mobius": scene_mobius, "klein": scene_klein, "complex": scene_complex,
-         "menger": scene_menger}
-sc = setup()
-info = facts[SCENE]()
-print("FACTS", json.dumps({SCENE: info}))
-bpy.ops.render.render(write_still=True)
+SCENES = {"hopf": scene_hopf, "lorenz": scene_lorenz, "knot": scene_knot, "avatar": scene_avatar,
+          "zodiac": scene_zodiac, "mobius": scene_mobius, "klein": scene_klein, "complex": scene_complex,
+          "menger": scene_menger}
+
+if __name__ == "__main__":
+    setup()
+    info = SCENES[SCENE]()
+    print("FACTS", json.dumps({SCENE: info}))
+    bpy.ops.render.render(write_still=True)

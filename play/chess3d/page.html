@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Winding Sky Chess</title>
+<meta name="claude:search" content="A 3D chess game you play in the browser against a computer, a friend or yourself. Marble pieces with gold bands stand on a glossy board floating in space, each piece moves its own way, and captured ones orbit the board. Has replays, a daily puzzle, a non-stop show mode, and an easy-to-see mode with big pieces, strong contrast and spoken moves.">
+<meta name="description" content="3D chess with an easy-to-see mode: big pieces, strong contrast and spoken moves. One file, works offline.">
+<meta name="theme-color" content="#070b1e">
+<style>
+@font-face{font-family:Cinzel;font-weight:700;src:url(data:font/woff2;base64,/*FONT*/) format("woff2")}
+:root{color-scheme:dark;--ink:#fff8e8;--dim:#c9cfe8;--gold:#ffc65e;--deep:#070b1e;--btn:#1a2450;--line:#5a68ab;--fs:17px}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--deep);color:var(--ink);font:var(--fs)/1.4 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none;touch-action:none}
+#c:focus-visible{box-shadow:inset 0 0 0 5px var(--gold)}
+button,select,input{font:inherit;color:inherit}
+button,select{min-height:48px;border:1px solid var(--line);background:var(--btn);border-radius:12px;padding:8px 14px;font-weight:650;cursor:pointer}
+button:hover{background:#28356f}button[aria-pressed=true]{background:var(--gold);color:#1c1300;border-color:var(--gold)}
+:is(button,select,input):focus-visible{outline:4px solid #fff;outline-offset:2px}
+h1{margin:2px 0 -4px;font:700 25px/1.1 Cinzel,Georgia,serif;color:var(--gold);text-align:center}
+#say{position:fixed;top:12px;left:calc((100% - 364px)/2);transform:translateX(-50%);width:max-content;max-width:min(760px,calc(100% - 400px));padding:10px 20px;border-radius:14px;background:rgba(7,11,30,.86);border:1px solid var(--line);font-size:20px;font-weight:650;text-align:center}
+#panel{position:fixed;right:14px;top:14px;bottom:14px;width:340px;overflow:auto;padding:16px;border-radius:20px;background:rgba(9,14,38,.88);border:1px solid var(--line);display:flex;flex-direction:column;gap:18px;scrollbar-color:var(--line) transparent}
+#panel h2{margin:0 0 8px;font:700 19px/1.2 Cinzel,Georgia,serif;color:var(--gold)}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.row>.w{grid-column:1/-1}
+label{display:block;font-size:15px;color:var(--dim)}label select{width:100%;margin-top:4px;color:var(--ink)}select option{background:#121a3e}
+#easy{width:100%;min-height:64px;font-size:21px;border:2px solid #fff;display:flex;justify-content:space-between;align-items:center}
+.main{background:var(--gold);color:#1c1300;border-color:var(--gold)}.main:hover{background:#ffd685}
+.chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.chips button{display:flex;align-items:center;gap:9px;padding:6px 10px;font-size:15px;line-height:1.15;text-align:left}.chips i{flex:none;width:28px;height:28px;border-radius:8px;border:1px solid #fff8}
+#type{display:flex;gap:8px;flex-wrap:wrap}#word{flex:1 1 150px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:#0c1230;padding:8px 12px}
+#list{max-height:130px;overflow:auto;color:var(--dim);line-height:1.7}#list b{color:var(--gold)}#list span{color:var(--ink);margin-right:6px}
+#bar{position:fixed;left:0;right:0;bottom:0;display:none;gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:rgba(7,11,30,.92);border-top:1px solid var(--line)}#bar button{flex:1;padding:8px 4px}
+#big{position:fixed;left:calc((100% - 364px)/2);top:44%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;text-shadow:0 4px 30px #000,0 0 6px #000}#big b{display:block;font:700 clamp(46px,8vw,104px)/1 Cinzel,Georgia,serif;color:var(--gold)}#big span{font-size:clamp(24px,3vw,38px);font-weight:700}
+#promo{position:fixed;inset:0;display:grid;place-content:center;background:rgba(4,6,18,.72)}#promo div{display:grid;grid-template-columns:repeat(2,minmax(130px,1fr));gap:12px;padding:24px;background:var(--deep);border:2px solid var(--gold);border-radius:20px}#promo p{grid-column:1/-1;margin:0;font-size:22px;font-weight:700;text-align:center}#promo button{min-height:72px;font-size:22px}
+#wait{position:fixed;inset:0;display:grid;place-content:center;background:var(--deep);color:var(--gold);font:700 30px Cinzel,Georgia,serif}
+.easy{--fs:21px;--btn:#000;--line:#fff;--dim:#fff;--deep:#000;--gold:#ffd84a}
+.easy #panel{background:#000;border-width:3px;width:380px}.easy button,.easy select,.easy #word{border-width:3px;min-height:60px}.easy .chips button{font-size:18px}.easy .chips{grid-template-columns:1fr}
+.easy #say{font-size:clamp(25px,2.7vw,42px);line-height:1.15;background:#000;border:4px solid var(--gold);color:#fff;left:calc((100% - 404px)/2);max-width:calc(100% - 450px);width:max-content}
+@media (max-width:979px){#say,.easy #say{left:50%;max-width:calc(100% - 20px);width:max-content;top:8px;font-size:18px;padding:8px 14px}.easy #say{font-size:25px}#big{left:50%}#bar{display:flex}#panel,.easy #panel{left:0;right:0;top:auto;bottom:0;width:auto;max-height:76vh;border-radius:22px 22px 0 0;padding-bottom:90px;transform:translateY(105%);visibility:hidden;transition:transform .25s,visibility .25s}.open #panel{transform:none;visibility:visible}#bar{z-index:2}.easy #bar button{font-size:18px;min-height:64px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" role="application" aria-label="Chess board. Arrow keys move from square to square. Enter picks a piece and puts it down."></canvas>
+<div id="say" role="status" aria-live="polite">Setting up the board…</div>
+<div id="big" hidden><b></b><span></span></div>
+<aside id="panel" aria-label="Game controls">
+  <h1>Winding Sky Chess</h1>
+  <button type="button" id="easy" data-do="easy" aria-pressed="false">Easy to see <span>Off</span></button>
+  <section><h2>Play</h2><div class="row">
+    <button type="button" class="main w" data-do="new">New game</button>
+    <label class="w">Against<select id="foe"><option value="1">Computer, very easy</option><option value="2">Computer, easy</option><option value="3">Computer, medium</option><option value="4">Computer, hard</option><option value="5">Computer, expert</option><option value="two">A friend, same screen</option></select></label>
+    <label>You are<select id="you"><option value="w">White</option><option value="b">Black</option><option value="r">Surprise me</option></select></label><button type="button" style="align-self:end" data-do="turn">Turn board</button>
+    <button type="button" class="pl" data-do="undo">Take back</button><button type="button" class="pl" data-do="hint">Give a hint</button>
+    <button type="button" class="w" data-do="puzzle">Today's puzzle</button><button type="button" class="w" id="again" data-do="again" hidden>Another puzzle</button><button type="button" class="w" data-do="full">Full screen</button>
+  </div></section>
+  <section><h2>Watch</h2><div class="row">
+    <button type="button" class="w" id="show" data-do="show" aria-pressed="false">Non-stop show</button>
+    <button type="button" class="w" data-do="watch">Computer against itself</button>
+    <label class="w">Real games<select id="games"></select></label><button type="button" class="w" data-do="replay">Replay this game</button>
+    <button type="button" class="rp" data-do="undo" hidden>Back</button><button type="button" class="rp" data-do="next" hidden>Next</button><button type="button" class="rp w" id="run" data-do="run" hidden>Pause</button>
+  </div></section>
+  <section><h2>Type or say a move</h2><form id="type"><input id="word" autocomplete="off" placeholder="knight to f3" aria-label="Type a move, such as knight to f3"><button>Play it</button><button type="button" id="mic" hidden>Say a move</button></form></section>
+  <section><h2>Helpers</h2><div class="row"><button type="button" id="tAsp" aria-pressed="false">Attack lines</button><button type="button" id="tVoi" aria-pressed="false">Speak moves</button><button type="button" id="tSnd" aria-pressed="true">Sound</button><button type="button" id="tFly" aria-pressed="true">Camera moves</button></div></section>
+  <section><h2>Sky</h2><div class="chips" id="skies"></div></section>
+  <section><h2>Board</h2><div class="chips" id="boards"></div></section>
+  <section><h2>Pieces</h2><div class="chips" id="sets"></div><div class="row" style="margin-top:8px"><button type="button" class="w" data-do="mix">Surprise me</button></div></section>
+  <section><h2>Moves</h2><div id="list" tabindex="0" aria-label="Moves so far">No moves yet.</div></section>
+</aside>
+<nav id="bar" aria-label="Quick buttons"><button type="button" class="pl" data-do="undo">Take back</button><button type="button" class="pl" data-do="hint">Hint</button><button type="button" class="rp" data-do="undo" hidden>Back</button><button type="button" class="rp" data-do="next" hidden>Next</button><button type="button" data-do="turn">Turn</button><button type="button" class="main" data-do="menu">Menu</button></nav>
+<div id="promo" role="dialog" aria-modal="true" aria-label="Choose a piece" hidden><div><p>Your pawn becomes</p><button type="button" data-p="q">Queen</button><button type="button" data-p="r">Rook</button><button type="button" data-p="b">Bishop</button><button type="button" data-p="n">Knight</button></div></div>
+<div id="wait">Winding Sky Chess</div>
+<script id="engine">/*ENGINE*/</script>
+<script>/*VENDOR*/</script>
+<script type="module">/*APP*/</script>
+</body>
+</html>

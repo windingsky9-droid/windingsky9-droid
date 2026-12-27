@@ -1,0 +1,68 @@
+name: Render the 3D pictures
+
+# Blender runs here, on GitHub's own computers, without a window. It is started by the
+# other two workflows, or by hand from the Actions tab. If a render fails, the old picture stays.
+on:
+  workflow_call:
+    inputs:
+      what:
+        type: string
+        default: daily
+  workflow_dispatch:
+    inputs:
+      what:
+        description: "daily = today's sky and puzzle, live = the live chess board, all = everything"
+        type: choice
+        options: [daily, live, all]
+        default: all
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install Blender as a Python module
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-dejavu-core libxrender1 libxi6 libxfixes3 libxxf86vm1 libxkbcommon0 libsm6 libice6 libgl1 libegl1
+          pip install -q bpy==5.3.1 numpy pillow chess==1.11.2 astronomy-engine==2.1.19
+
+      - name: The live chess board
+        if: inputs.what != 'daily'
+        continue-on-error: true
+        run: python scripts/render/pictures.py live
+
+      - name: Today's puzzle
+        if: inputs.what != 'live'
+        continue-on-error: true
+        run: python scripts/render/pictures.py puzzle
+
+      - name: Today's sky
+        if: inputs.what != 'live'
+        continue-on-error: true
+        run: python scripts/render/sky3d.py
+
+      - name: Save the pictures
+        run: |
+          git add README.md assets/live-board.webp assets/puzzle-3d.webp assets/sky-3d.webp
+          if git diff --cached --quiet; then echo "Nothing changed"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Render the 3D pictures again"
+          for i in 1 2 3 4; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            git rebase --abort 2>/dev/null || true          # a newer picture got there first
+            sleep $((i * 7))
+          done
+          echo "Another run saved newer pictures"

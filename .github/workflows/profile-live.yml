@@ -1,6 +1,6 @@
-name: Redraw the live profile cards
+name: Redraw the live profile
 
-# Every morning: today's sky, the chess card and the work board.
+# Every morning: the chess card, the list of open work, then today's sky and today's puzzle in 3D.
 on:
   schedule:
     - cron: "23 7 * * *"
@@ -16,6 +16,7 @@ concurrency:
 jobs:
   redraw:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -23,27 +24,49 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install Astronomy Engine
-        run: pip install astronomy-engine==2.1.19
+      - name: Install Astronomy Engine and python-chess
+        run: pip install astronomy-engine==2.1.19 chess==1.11.2
 
-      - name: Redraw today's sky
+      - name: Redraw the flat sky
         run: python scripts/sky_today.py
+        continue-on-error: true
 
       - name: Redraw the chess card
         run: python scripts/chess_card.py
         continue-on-error: true
 
-      - name: Redraw the work board
+      - name: List the open work
         run: python scripts/cooking_board.py
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         continue-on-error: true
 
-      - name: Commit the new cards
+      # The play links go through githack, which shows its own page first. Once GitHub Pages is switched on
+      # (Settings, Pages, branch main), the same pages open directly, so the links change by themselves.
+      - name: Use the direct links once GitHub Pages is on
         run: |
-          git add assets/sky-today.svg assets/chess.svg assets/board.svg
+          if curl -sfI --max-time 20 "https://windingsky9-droid.github.io/windingsky9-droid/play/chess3d.html" > /dev/null; then
+            sed -i 's#https://raw.githack.com/windingsky9-droid/windingsky9-droid/main/#https://windingsky9-droid.github.io/windingsky9-droid/#g' README.md scripts/render/sky3d.py scripts/render/pictures.py
+          fi
+
+      - name: Save them
+        run: |
+          git add README.md scripts assets/sky-today.svg assets/chess.svg assets/board.svg
           if git diff --cached --quiet; then echo "Nothing changed"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Redraw today's sky, chess card and work board"
-          git push
+          git commit -m "Redraw the chess card, the sky and the list of open work"
+          for i in 1 2 3 4; do
+            git pull --rebase origin main && git push && exit 0
+            sleep $((i * 5))
+          done
+          exit 1
+
+  render:
+    needs: redraw
+    if: always()
+    permissions:
+      contents: write
+    uses: ./.github/workflows/render-3d.yml
+    with:
+      what: daily
