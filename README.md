@@ -26,11 +26,11 @@ The picture is a real one: the last position of my cleanest win. I had Black, an
 <!-- PUZZLE:START -->
 ### White to move. Find the winning capture.
 
-<img src="assets/puzzle-3d.webp" width="100%" alt="Today's chess puzzle, seen from White's side. White: king c1, queen g7, rooks d1 h1, bishops d3 f4, pawns b2 h2 a3 g3 d4. Black: king e7, queen d8, rooks a8 h8, bishop f5, knights f2 a6, pawns d5 a7 b7 c7 f7 h7.">
+<img src="assets/puzzle-3d.webp" width="100%" alt="Today's chess puzzle, seen from White's side. White: king d4, rook a4, pawn e4. Black: king c6, rook e5.">
 
 <details><summary><b>Show me the answer</b></summary>
 
-**The bishop on d3 goes to f5 and takes the bishop.** In chess writing: `Bxf5`. I missed this one in my own game.
+**The king on d4 goes to e5 and takes the rook.** In chess writing: `Kxe5`. I missed this one in my own game.
 
 </details>
 <!-- PUZZLE:END -->
@@ -70,13 +70,13 @@ I play as **[WindingSkyy](https://www.chess.com/member/WindingSkyy)** on chess.c
 ## The sky right now
 
 <!-- SKY:START -->
-<a href="https://raw.githack.com/windingsky9-droid/windingsky9-droid/main/play/sky-wheel.html"><img src="assets/sky-3d.webp" width="100%" alt="Today's real sky as a gold table. Earth is in the middle. Sun in Capricorn. Moon in Leo. Mercury in Capricorn. Venus in Scorpio. Mars in Virgo. Jupiter in Leo (moving backwards). Saturn in Aries."></a>
+<a href="https://raw.githack.com/windingsky9-droid/windingsky9-droid/main/play/sky-wheel.html"><img src="assets/sky-3d.webp" width="100%" alt="Today's real sky as a gold table. Earth is in the middle. Sun in Capricorn. Moon in Virgo. Mercury in Capricorn. Venus in Scorpio. Mars in Virgo. Jupiter in Leo (moving backwards). Saturn in Aries."></a>
 
-**Sun** in Capricorn · **Moon** in Leo · **Mercury** in Capricorn · **Venus** in Scorpio · **Mars** in Virgo · **Jupiter** in Leo (moving backwards) · **Saturn** in Aries
+**Sun** in Capricorn · **Moon** in Virgo · **Mercury** in Capricorn · **Venus** in Scorpio · **Mars** in Virgo · **Jupiter** in Leo (moving backwards) · **Saturn** in Aries
 
 Too far to see: **Uranus** in Gemini (moving backwards) · **Neptune** in Aries · **Pluto** in Aquarius
 
-**Moon:** waning gibbous, 82% lit. Full moon in 26 days, new moon in 11 days.
+**Moon:** waning gibbous, 72% lit. Full moon in 25 days, new moon in 10 days.
 <!-- SKY:END -->
 
 GitHub works out where everything is and renders this again every morning. Click it for the live wheel.
