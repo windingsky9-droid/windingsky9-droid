@@ -26,11 +26,11 @@ The picture is a real one: the last position of my cleanest win. I had Black, an
 <!-- PUZZLE:START -->
 ### White to move. Find the winning capture.
 
-<img src="assets/puzzle-3d.webp" width="100%" alt="Today's chess puzzle, seen from White's side. White: king d4, rook a4, pawn e4. Black: king c6, rook e5.">
+<img src="assets/puzzle-3d.webp" width="100%" alt="Today's chess puzzle, seen from White's side. White: king e1, queen b3, rook a4, bishops c1 f1, knights d2 f3, pawns f2 e3 h3 d4 h4 c5. Black: king e8, queen b5, rooks a8 h8, bishop h6, knights b4 f6, pawns a5 d5 h5 c6 g6 e7 f7.">
 
 <details><summary><b>Show me the answer</b></summary>
 
-**The king on d4 goes to e5 and takes the rook.** In chess writing: `Kxe5`. I missed this one in my own game.
+**The bishop on f1 goes to b5 and takes the queen.** In chess writing: `Bxb5`. I missed this one in my own game.
 
 </details>
 <!-- PUZZLE:END -->
@@ -76,7 +76,7 @@ I play as **[WindingSkyy](https://www.chess.com/member/WindingSkyy)** on chess.c
 
 Too far to see: **Uranus** in Gemini (moving backwards) · **Neptune** in Aries · **Pluto** in Aquarius
 
-**Moon:** waning gibbous, 72% lit. Full moon in 25 days, new moon in 10 days.
+**Moon:** last quarter, 62% lit. Full moon in 24 days, new moon in 9 days.
 <!-- SKY:END -->
 
 GitHub works out where everything is and renders this again every morning. Click it for the live wheel.
