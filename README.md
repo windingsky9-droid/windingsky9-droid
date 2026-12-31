@@ -132,7 +132,7 @@ GitHub works out where everything is and renders this again every morning. Click
 
 <!-- BOARD:START -->
 - [Turn the README into a live showcase and fix the Halo pages](https://github.com/windingsky9-droid/Ssushhii/pull/22), started 5 weeks ago
-- [Add the Duo Display build log, making-of, installers and a visual README](https://github.com/windingsky9-droid/Ssushhii/pull/21), started 7 weeks ago
+- [Add the Duo Display build log, making-of, installers and a visual README](https://github.com/windingsky9-droid/Ssushhii/pull/21), started 8 weeks ago
 - [Add Winding Sky real-time 3D render showcase](https://github.com/windingsky9-droid/Ssushhii/pull/20), started 2 months ago
 - [Add a copyable GPT code walkthrough prompt](https://github.com/windingsky9-droid/Ssushhii/pull/18), started 2 months ago
 - [Harden live comparison handling and add OMEN/VS Code verification](https://github.com/windingsky9-droid/Ssushhii/pull/19), started 2 months ago
