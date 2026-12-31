@@ -24,13 +24,13 @@ Six boards, five sets of pieces, eight moving skies. Play the computer, play a f
 The picture is a real one: the last position of my cleanest win. I had Black, and the queen in the corner is checkmate.
 
 <!-- PUZZLE:START -->
-### Black to move. Find checkmate in 2.
+### Black to move. Find checkmate in 1.
 
-<img src="assets/puzzle-3d.webp" width="100%" alt="Today's chess puzzle, seen from Black's side. White: king c1, rooks a1 a5, bishops b2 f3, pawns a2 d2 g2. Black: king h7, rooks b6 e8, bishop b3, pawns f5 g6 h6 b7.">
+<img src="assets/puzzle-3d.webp" width="100%" alt="Today's chess puzzle, seen from Black's side. White: king e1, queen c3, rooks a1 h1, bishops c1 f1, knights e4 e5, pawns a2 b2 f2 g2 h2. Black: king e8, queen d5, rooks a8 h8, bishop g4, knight g8, pawns a7 b7 c7 f7 g7 h7.">
 
 <details><summary><b>Show me the answer</b></summary>
 
-**The rook on e8 goes to e1.** In chess writing: `Re1+`. I missed this one in my own game.
+**The queen on d5 goes to d1.** In chess writing: `Qd1#`. I missed this one in my own game.
 
 </details>
 <!-- PUZZLE:END -->
@@ -76,7 +76,7 @@ I play as **[WindingSkyy](https://www.chess.com/member/WindingSkyy)** on chess.c
 
 Too far to see: **Uranus** in Gemini (moving backwards) · **Neptune** in Aries · **Pluto** in Aquarius
 
-**Moon:** last quarter, 52% lit. Full moon in 23 days, new moon in 8 days.
+**Moon:** last quarter, 41% lit. Full moon in 22 days, new moon in 7 days.
 <!-- SKY:END -->
 
 GitHub works out where everything is and renders this again every morning. Click it for the live wheel.
