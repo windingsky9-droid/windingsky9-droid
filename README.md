@@ -26,11 +26,11 @@ The picture is a real one: the last position of my cleanest win. I had Black, an
 <!-- PUZZLE:START -->
 ### Black to move. Find checkmate in 1.
 
-<img src="assets/puzzle-3d.webp" width="100%" alt="Today's chess puzzle, seen from Black's side. White: king e1, queen c3, rooks a1 h1, bishops c1 f1, knights e4 e5, pawns a2 b2 f2 g2 h2. Black: king e8, queen d5, rooks a8 h8, bishop g4, knight g8, pawns a7 b7 c7 f7 g7 h7.">
+<img src="assets/puzzle-3d.webp" width="100%" alt="Today's chess puzzle, seen from Black's side. White: king e1, queen d1, rooks a1 h1, bishop f4, knights g1 c3, pawns a2 b2 c2 f2 g3 h3 d5 c6. Black: king e8, queen b6, rooks a8 h8, bishops f5 f8, knight g4, pawns a6 g6 a7 e7 f7 h7.">
 
 <details><summary><b>Show me the answer</b></summary>
 
-**The queen on d5 goes to d1.** In chess writing: `Qd1#`. I missed this one in my own game.
+**The queen on b6 goes to f2 and takes the pawn.** In chess writing: `Qxf2#`. I missed this one in my own game.
 
 </details>
 <!-- PUZZLE:END -->
@@ -70,13 +70,13 @@ I play as **[WindingSkyy](https://www.chess.com/member/WindingSkyy)** on chess.c
 ## The sky right now
 
 <!-- SKY:START -->
-<a href="https://raw.githack.com/windingsky9-droid/windingsky9-droid/main/play/sky-wheel.html"><img src="assets/sky-3d.webp" width="100%" alt="Today's real sky as a gold table. Earth is in the middle. Sun in Capricorn. Moon in Libra. Mercury in Capricorn. Venus in Scorpio. Mars in Virgo. Jupiter in Leo (moving backwards). Saturn in Aries."></a>
+<a href="https://raw.githack.com/windingsky9-droid/windingsky9-droid/main/play/sky-wheel.html"><img src="assets/sky-3d.webp" width="100%" alt="Today's real sky as a gold table. Earth is in the middle. Sun in Capricorn. Moon in Scorpio. Mercury in Capricorn. Venus in Scorpio. Mars in Virgo. Jupiter in Leo (moving backwards). Saturn in Aries."></a>
 
-**Sun** in Capricorn · **Moon** in Libra · **Mercury** in Capricorn · **Venus** in Scorpio · **Mars** in Virgo · **Jupiter** in Leo (moving backwards) · **Saturn** in Aries
+**Sun** in Capricorn · **Moon** in Scorpio · **Mercury** in Capricorn · **Venus** in Scorpio · **Mars** in Virgo · **Jupiter** in Leo (moving backwards) · **Saturn** in Aries
 
 Too far to see: **Uranus** in Gemini (moving backwards) · **Neptune** in Aries · **Pluto** in Aquarius
 
-**Moon:** last quarter, 41% lit. Full moon in 22 days, new moon in 7 days.
+**Moon:** last quarter, 31% lit. Full moon in 21 days, new moon in 6 days.
 <!-- SKY:END -->
 
 GitHub works out where everything is and renders this again every morning. Click it for the live wheel.
